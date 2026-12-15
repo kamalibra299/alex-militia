@@ -385,7 +385,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button class="btn primary" id="btn-back2" data-i="back">رجوع</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
-    <div class="foot" id="buildId">build 0.9.14</div>
+    <div class="foot" id="buildId">build 0.9.15</div>
   </section>
 
   <!-- PAUSE -->
@@ -1265,7 +1265,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var k = KART[c.id] || {};
     var look = c.look;
     var h = hash(c.id);
-    look.style = 'kart';
+    // fighter renderer: cel-shaded bodies with team palettes and the drawn weapons
+    look.style = 'fighter';
     look.kart = {
       hairStyle: k.hairStyle || HAIR_STYLES[(h >> 3) % HAIR_STYLES.length],
       beardStyle: k.beardStyle || BEARDS[(h >> 6) % BEARDS.length],
@@ -7489,6 +7490,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var pal = PAL[TEAM_PAL[teamIdx]] || PAL[look.palette] || PAL.olive;
     var teamCol = TEAM_PAL[teamIdx] === 'red' ? '#ff5a4a' : TEAM_PAL[teamIdx] === 'gold' ? '#ffcf5b' : '#5ea8ff';
     var accent = look.accent ? boost(look.accent) : '#ffb347';
+    // the accent is trim only: the body colour is the team's, so nobody reads as
+    // a purple or gold blob
+    var accentSoft = accent;
     var skin = look.skin || '#c98d5c';
     var skinD = shade(skin, -46);
     var hairC = look.hair ? shade(look.hair, 42) : '#3a2a1e';
@@ -8678,6 +8682,21 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       ctx.restore();
       ART.drawFighter(ctx, pl, look, t, { band: band, teamIdx: teamIdx });
       ctx.globalAlpha = 1;
+      // team colour across the chest, drawn by the world renderer so it shows
+      // whichever body painter the cast uses: you read friend or enemy at a glance
+      if (pl.alive) {
+        var bw = pl.w * 0.78, bh = Math.max(4, pl.h * 0.10);
+        var bx = pl.x + pl.w / 2 - bw / 2, by = pl.y + pl.h * 0.40;
+        ctx.save();
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = tcol;
+        if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, bh * 0.4); ctx.fill(); }
+        else ctx.fillRect(bx, by, bw, bh);
+        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = '#000';
+        ctx.fillRect(bx, by + bh - 1.5, bw, 1.5);
+        ctx.restore();
+      }
       // no name labels over fighters; a thin health bar only once they are hurt
       if (!pl.alive) continue;
       var nx = pl.x + pl.w / 2, ny = pl.y - 9;
