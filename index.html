@@ -385,7 +385,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button class="btn primary" id="btn-back2" data-i="back">رجوع</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
-    <div class="foot" id="buildId">build 0.9.31</div>
+    <div class="foot" id="buildId">build 0.9.32</div>
   </section>
 
   <!-- PAUSE -->
@@ -2171,6 +2171,265 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
 </script>
 <script>
+/* ==== src/gunart.js ==== */
+/* ============================================================
+   ALEX MILITIA - long-gun silhouettes (step 4)
+
+   Five families, drawn as side profiles in world units, sized so the rendered
+   silhouette at 1x lands on the required CSS px dimensions including the 2 px
+   ink. The hand sits at the origin, the barrel points along +x, and the tip of
+   the barrel is the muzzle the simulation fires from.
+
+   Shape language, the same for all five so they read as one family:
+     short stock at the back, a tall receiver in the middle, and the barrel as
+     the longest element, dark and narrow with a lighter top edge. One large
+     identifying feature per family sits on or under the receiver.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var PX = 1 / 0.848;          // world units per CSS px at zoom 1
+  var OUT_PX = 2;              // the ink the renderer draws around every shape
+
+  // family: target silhouette (CSS px, ink included), grip position as a
+  // fraction of the body length from the back, and the vertical span the
+  // drawing covers above (negative) and below the bore line
+  var FAMILY = {
+    AR:      { len: 66, thick: 16, grip: 0.16, gripY: 0.30, cal: 0.889, calL: 0.985, span: [-0.74, 1.06] },
+    SMG:     { len: 48, thick: 14, grip: 0.18, gripY: 1.85, cal: 0.871, calL: 0.98, span: [-0.74, 1.24] },
+    SHOTGUN: { len: 56, thick: 18, grip: 0.16, gripY: 0.70, cal: 1.093, calL: 0.985, span: [-0.74, 1.00] },
+    SNIPER:  { len: 94, thick: 14, grip: 0.14, gripY: 0.82, cal: 0.736, calL: 1.00, span: [-0.74, 0.66] },
+    LMG:     { len: 80, thick: 18, grip: 0.14, gripY: 1.95, cal: 0.807, calL: 0.988, span: [-0.80, 1.26] }
+  };
+
+  // every weapon that is a long gun, by its actual gameplay role
+  var OF_WEAPON = {
+    rifle: 'AR', burst: 'AR', br: 'AR',
+    smg: 'SMG', pistol: 'SMG',
+    shotgun: 'SHOTGUN',
+    sniper: 'SNIPER',
+    lmg: 'LMG', minigun: 'LMG'
+  };
+
+  // materials: two metal tones and a polymer, separated in luminance so the
+  // difference survives rasterising at 1x (verdict 48 section 3)
+  var METAL = '#7d8792', METAL_HI = '#d2dae4', METAL_DK = '#4a525c';
+  var POLY = '#24282e', POLY_HI = '#3a4048';
+
+  function familyOf(id) { return OF_WEAPON[id] || null; }
+
+  function body(fam, H) {
+    var f = FAMILY[fam];
+    var out = H * 0.042;
+    var span = f.span[1] - f.span[0];
+    var lenW = (f.len * PX - 2 * out) * (f.calL || 1);
+    var thickW = (((f.thick + 0.6) * PX - 2 * out) / span) * (f.cal || 1);
+    return { len: lenW, thick: thickW, out: out, grip: f.grip };
+  }
+
+  function muzzleOffset(fam, H) {
+    var b = body(fam, H);
+    return ((1 - b.grip) * b.len) / H;
+  }
+
+  function muzzleLocal(fam, H) {
+    var b = body(fam, H);
+    return { x: (1 - b.grip) * b.len, y: -FAMILY[fam].gripY * b.thick };
+  }
+
+  function mount(aim, face, H) {
+    var s = Math.sin(aim), c = Math.cos(aim);
+    var k = 0.08 + 0.55 * Math.abs(s);
+    var ax = face * k * H * s * s;
+    var ay = -face * k * H * s * c;
+    var push = (0.10 + 0.22 * Math.abs(s)) * H;
+    ax += face * c * push;
+    ay += s * push;
+    return { x: ax, y: ay, localY: -k * H * s };
+  }
+
+  function part(ctx, build, fill, out) {
+    ctx.beginPath();
+    build();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#100e0c';
+    ctx.lineWidth = out * 2;
+    ctx.stroke();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  }
+
+  function box(ctx, x, y, w, h, r) {
+    r = Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+  }
+
+  /* ---- shared anatomy: stock, receiver, grip, barrel, muzzle, sight ----
+     Every family draws these, then adds its own feed and furniture. */
+  function anatomy(ctx, L, T, o, cfg) {
+    var t = T;
+    var back = (1 - cfg.stockK) * cfg.stockEnd * L * 0.85;
+    var sE = cfg.stockEnd * L, rE = cfg.recvEnd * L, mE = cfg.muzzleAt * L;
+
+    // one silhouette for the whole weapon, so the 2 px ink sits on the outside
+    // and the materials inside keep their own tone
+    part(ctx, function () {
+      ctx.moveTo(back, -0.22 * t);
+      ctx.lineTo(sE, -0.34 * t);
+      ctx.lineTo(rE, -0.50 * t);
+      ctx.lineTo(mE, -0.13 * t);
+      ctx.lineTo(L, -0.24 * t);
+      ctx.lineTo(L, 0.24 * t);
+      ctx.lineTo(mE, 0.13 * t);
+      ctx.lineTo(rE, 0.50 * t);
+      ctx.lineTo(sE, 0.38 * t);
+      ctx.lineTo(back + 0.01 * L, 0.46 * t);
+      ctx.closePath();
+    }, METAL, o);
+
+    // furniture inside the silhouette: stock and grip, no ink of their own
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(back, -0.22 * t); ctx.lineTo(sE, -0.34 * t);
+    ctx.lineTo(sE, 0.38 * t); ctx.lineTo(back + 0.01 * L, 0.46 * t); ctx.closePath();
+    ctx.fillStyle = POLY; ctx.fill();
+    // pistol grip, raked back so it reads as a grip and not a handle
+    ctx.beginPath();
+    ctx.moveTo(0.20 * L, 0.28 * t); ctx.lineTo(0.29 * L, 0.28 * t);
+    ctx.lineTo(0.22 * L, 1.02 * t); ctx.lineTo(0.13 * L, 0.94 * t); ctx.closePath();
+    ctx.fillStyle = POLY; ctx.fill();
+    // trigger guard: a hook of ink between the grip and the magazine
+    ctx.beginPath();
+    ctx.moveTo(0.29 * L, 0.34 * t);
+    ctx.quadraticCurveTo(0.36 * L, 0.46 * t, 0.34 * L, 0.66 * t);
+    ctx.lineWidth = Math.max(1, t * 0.16); ctx.strokeStyle = '#100e0c'; ctx.stroke();
+    ctx.restore();
+
+
+    // muzzle device, drawn dark so the end boundary reads
+    ctx.save();
+    ctx.beginPath(); ctx.rect(mE, -0.24 * t, L - mE, 0.48 * t);
+    ctx.fillStyle = METAL_DK; ctx.fill();
+    ctx.lineWidth = Math.max(1, t * 0.09); ctx.strokeStyle = '#100e0c';
+    ctx.strokeRect(mE, -0.24 * t, L - mE, 0.48 * t);
+    ctx.restore();
+
+    // sight above the receiver
+    if (cfg.sight !== 'none') {
+      var sy = cfg.sight === 'bead' ? -0.58 : -0.78;
+      var sh = cfg.sight === 'bead' ? 0.14 : 0.30;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0.20 * L, sy * t, Math.max(2, 0.05 * L), sh * t);
+      ctx.fillStyle = METAL_DK; ctx.fill();
+      ctx.lineWidth = Math.max(1, t * 0.08); ctx.strokeStyle = '#100e0c'; ctx.stroke();
+      ctx.restore();
+    }
+    if (cfg.extra) cfg.extra(ctx, L, T, o);
+
+    // metal catching light: drawn last so the ink cannot swallow it
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(rE, -0.40 * t); ctx.lineTo(sE + 0.02 * L, -0.42 * t);
+    ctx.lineWidth = Math.max(1, t * 0.13); ctx.strokeStyle = METAL_HI; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(rE + 0.01 * L, -0.05 * t); ctx.lineTo(mE - 0.02 * L, -0.04 * t);
+    ctx.lineWidth = Math.max(1, t * 0.22); ctx.strokeStyle = METAL_HI; ctx.stroke();
+    // front sight post at the muzzle end of the barrel
+    ctx.beginPath(); ctx.rect(mE - 0.05 * L, -0.34 * t, Math.max(1, 0.03 * L), 0.24 * t);
+    ctx.fillStyle = METAL_DK; ctx.fill();
+    ctx.restore();
+  }
+
+  var DRAW = {
+    // AR: handguard and a curved magazine ahead of the grip
+    AR: function (ctx, L, T, o, sk) {
+      var t = T;
+      anatomy(ctx, L, T, o, { stockEnd: 0.16, recvEnd: 0.44, muzzleAt: 0.90, stockK: sk,
+        extra: function (c, LL, TT, oo) {
+          var tt = TT;
+          part(c, function () { box(c, 0.46 * L, -0.26 * tt, 0.34 * L, 0.52 * tt, 0.06 * tt); }, POLY, oo * 0.85);
+          part(c, function () { box(c, 0.30 * L, 0.42 * tt, 0.12 * L, 0.95 * tt, 0.04 * tt); }, METAL_DK, oo * 0.8);
+        } });
+    },
+    // SMG: magazine through the grip, cocking tube, no separate handguard
+    SMG: function (ctx, L, T, o, sk) {
+      var t = T;
+      anatomy(ctx, L, T, o, { stockEnd: 0.12, recvEnd: 0.56, muzzleAt: 0.90, stockK: sk,
+        extra: function (c, LL, TT, oo) {
+          var tt = TT;
+          part(c, function () { box(c, 0.18 * L, 0.42 * tt, 0.12 * L, 1.05 * tt, 0.04 * tt); }, METAL_DK, oo * 0.85);
+          part(c, function () { box(c, 0.56 * L, -0.30 * tt, 0.22 * L, 0.26 * tt, 0.04 * tt); }, METAL_DK, oo * 0.7);
+        } });
+    },
+    // shotgun: tube magazine, broad pump fore-end, wide muzzle
+    SHOTGUN: function (ctx, L, T, o, sk) {
+      var t = T;
+      anatomy(ctx, L, T, o, { stockEnd: 0.24, recvEnd: 0.42, muzzleAt: 0.90, stockK: sk, sight: 'bead',
+        extra: function (c, LL, TT, oo) {
+          var tt = TT;
+          part(c, function () { box(c, 0.40 * L, 0.04 * tt, 0.48 * L, 0.22 * tt, 0.06 * tt); }, METAL_DK, oo * 0.8);
+          part(c, function () { box(c, 0.46 * L, 0.18 * tt, 0.34 * L, 0.86 * tt, 0.10 * tt); }, POLY, oo * 0.9);
+          part(c, function () { box(c, 0.88 * L, -0.46 * tt, 0.11 * L, 0.92 * tt, 0.05 * tt); }, METAL_DK, oo * 0.8);
+        } });
+    },
+    // sniper: long scope on two rings, bipod, slim fore-end
+    SNIPER: function (ctx, L, T, o, sk) {
+      var t = T;
+      anatomy(ctx, L, T, o, { stockEnd: 0.14, recvEnd: 0.38, muzzleAt: 0.92, stockK: sk,
+        extra: function (c, LL, TT, oo) {
+          var tt = TT;
+          part(c, function () { box(c, 0.40 * L, -0.16 * tt, 0.32 * L, 0.34 * tt, 0.06 * tt); }, POLY, oo * 0.85);
+          part(c, function () { box(c, 0.38 * L, -0.86 * tt, 0.36 * L, 0.46 * tt, 0.12 * tt); }, METAL_DK, oo * 0.9);
+          part(c, function () { box(c, 0.44 * L, -0.66 * tt, 0.03 * L, 0.18 * tt, 0.03 * tt); }, METAL_HI, oo * 0.4);
+          part(c, function () { box(c, 0.64 * L, -0.66 * tt, 0.03 * L, 0.18 * tt, 0.03 * tt); }, METAL_HI, oo * 0.4);
+          part(c, function () { box(c, 0.72 * L, 0.14 * tt, 0.06 * L, 0.74 * tt, 0.03 * tt); }, METAL_DK, oo * 0.7);
+        } });
+    },
+    // LMG: box magazine, heavy shrouded barrel, carry handle
+    LMG: function (ctx, L, T, o, sk) {
+      var t = T;
+      anatomy(ctx, L, T, o, { stockEnd: 0.14, recvEnd: 0.42, muzzleAt: 0.90, stockK: sk,
+        extra: function (c, LL, TT, oo) {
+          var tt = TT;
+          part(c, function () { box(c, 0.24 * L, 0.42 * tt, 0.24 * L, 1.08 * tt, 0.06 * tt); }, METAL_DK, oo * 0.9);
+          part(c, function () { box(c, 0.46 * L, -0.30 * tt, 0.40 * L, 0.56 * tt, 0.08 * tt); }, POLY, oo * 0.85);
+          part(c, function () { box(c, 0.18 * L, -0.92 * tt, 0.26 * L, 0.30 * tt, 0.05 * tt); }, METAL_DK, oo * 0.7);
+        } });
+    }
+  };
+
+  function draw(ctx, id, H, out, recoil, aim) {
+    var fam = familyOf(id);
+    if (!fam) return false;
+    var b = body(fam, H);
+    ctx.save();
+    ctx.translate(-(recoil || 0) * H * 0.05, 0);
+    ctx.translate(-b.grip * b.len,
+      -(FAMILY[fam].span[0] + FAMILY[fam].span[1]) * 0.5 * b.thick + FAMILY[fam].gripY * b.thick);
+    // the stock shortens as the aim leaves horizontal, so nothing sits
+    // behind the hand to reach the head
+    var sk = 1 - 0.62 * Math.abs(Math.sin(aim || 0));
+    DRAW[fam](ctx, b.len, b.thick, b.out, sk);
+    ctx.restore();
+    return true;
+  }
+
+  globalThis.GUNART = {
+    FAMILY: FAMILY, OF_WEAPON: OF_WEAPON, familyOf: familyOf, draw: draw,
+    muzzleOffset: muzzleOffset, muzzleLocal: muzzleLocal, mount: mount, PX: PX
+  };
+})();
+
+</script>
+<script>
 /* ==== src/sim.js ==== */
 /* ============================================================
    ALEX MILITIA - simulation core (no DOM, runs in browser + node)
@@ -2661,11 +2920,24 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var face = p.face || (Math.cos(p.aim) >= 0 ? 1 : -1);
     var hx = 0.06 * H * face + Math.cos(p.aim) * 0.34 * H;
     var hy = -0.66 * H + Math.sin(p.aim) * 0.34 * H;
-    var bar = (WEAPONS[p.weapon] && WEAPONS[p.weapon].barrel) || 0.20;
-    var bx = hx + Math.cos(p.aim) * bar * H;
-    var by = hy + Math.sin(p.aim) * bar * H;
+    // the five long-gun families own their barrel length: the tip of the shape
+    // that was actually drawn, so flash and round leave the same point
+    var fam = globalThis.GUNART && GUNART.familyOf(p.weapon);
+    var bar = fam ? GUNART.muzzleOffset(fam, H)
+      : ((WEAPONS[p.weapon] && WEAPONS[p.weapon].barrel) || 0.20);
+    var lx = bar * H, ly = 0;
+    if (fam) { var ml = GUNART.muzzleLocal(fam, H); lx = ml.x; ly = ml.y; }
+    var bx = hx + Math.cos(p.aim) * lx - Math.sin(p.aim) * ly;
+    var by = hy + Math.sin(p.aim) * lx + Math.cos(p.aim) * ly;
+    // the same sideways mount the draw uses, so the flash stays on the barrel
+    if (globalThis.GUNART) {
+      var mo = GUNART.mount(p.aim, face, H);
+      bx += mo.x; by += mo.y;
+    }
     return { x: p.x + p.w / 2 + bx, y: p.y + p.h + by };
   }
+
+  globalThis.SIM_MUZZLE = muzzlePoint;   // tests read the same muzzle the flash uses
 
   function muzzle(s, p, w) {
     p.flashT = 0.055;
@@ -7533,6 +7805,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         x: shNear.x + Math.cos(aim) * handD * 0.55 - Math.sin(aim) * 0.030 * H,
         y: shNear.y + Math.sin(aim) * handD * 0.55 + Math.cos(aim) * 0.030 * H
       };
+      // near-vertical aims push the whole hand (and the weapon with it) out to
+      // the side, so the barrel never crosses the face or the chest
+      if (globalThis.GUNART) {
+        var mo = GUNART.mount(aim, 1, H);
+        // the jet pose folds the body under the head; hold the weapon lower and
+        // further out there, so the head never comes down onto it
+        if (o.state === 'jet') { mo = { x: mo.x + 0.10 * H, y: mo.y + 0.12 * H }; }
+        else if (o.state === 'prone') { mo = { x: mo.x + 0.06 * H, y: mo.y - 0.02 * H }; }
+        hand = { x: hand.x + mo.x, y: hand.y + mo.y };
+        elbow = { x: elbow.x + mo.x * 0.55, y: elbow.y + mo.y * 0.55 };
+      }
       var fs = (pose.farSwing || 0) * H;
       farHand = { x: hand.x - Math.cos(aim) * 0.060 * H, y: hand.y - Math.sin(aim) * 0.060 * H + 0.014 * H + fs };
       farElbow = {
@@ -8150,7 +8433,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     melee: 1.00, rocket: 1.20, slipper: 1.00
   };
 
-  function gun(ctx, id, H, out, recoil) {
+  function gun(ctx, id, H, out, recoil, aim) {
+    // the five long-gun families draw their own silhouettes
+    if (globalThis.GUNART && GUNART.draw(ctx, id, H, out, recoil, aim)) return;
     var back = (recoil || 0) * H * 0.05;
     var steel = '#3f454d', steelL = '#6b737d', steelD = '#22262c';
     var poly = '#2b2f35', wood = '#7a4f28', woodD = '#4a2e14';
@@ -8478,7 +8763,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       thrust: (globalThis.CHAR && CHAR.thrustOf) ? CHAR.thrustOf(p) : (p.jetOn ? 1 : 0),
       recoil: p.recoil || 0,
       out: out,
-      gun: globalThis.__CAPBARE ? null : function (g, hh, oo, rc) { gun(g, p.weapon, hh, oo, rc); }
+      state: animState,
+      noHead: !!opts.noHead,   // tests render the head alone to measure overlap
+      gun: globalThis.__CAPBARE ? null : function (g, hh, oo, rc) { gun(g, p.weapon, hh, oo, rc, aim); },
     });
     // team pip above the head: identity without relying on colour alone
     if (opts.band) {
