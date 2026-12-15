@@ -385,7 +385,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button class="btn primary" id="btn-back2" data-i="back">رجوع</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
-    <div class="foot" id="buildId">build 0.9.22</div>
+    <div class="foot" id="buildId">build 0.9.25</div>
   </section>
 
   <!-- PAUSE -->
@@ -7403,6 +7403,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var st = STANCE[o.stance] || STANCE.stand;
     var pose = o.pose || {};
     var lean = st.lean + (pose.lean || 0) * 0.6;
+    var headTilt = (st.headTilt || 0) + (pose.headTilt || 0);
     var hip = { x: st.hipX * H, y: st.hipY * H };
 
     var chest = (function () {
@@ -7457,8 +7458,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         kneeY = st.kneeY * H - lift * 0.4;
       }
       if (st.prone) {
-        kneeX = hipJ.x - (0.150 + 0.20 * Math.abs(s)) * H;
-        ankleX = hipJ.x - (0.300 + 0.24 * Math.abs(s)) * H;
+        kneeX = hipJ.x - (0.150 + 0.42 * s) * H;
+        ankleX = hipJ.x - (0.300 + 0.60 * s) * H;
         kneeY = st.kneeY * H - (0.030 + 0.02 * Math.abs(s)) * H;
         ankleY = st.ankleY * H - (0.012 + 0.01 * Math.abs(s)) * H;
       }
@@ -7493,15 +7494,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         x: shNear.x + Math.cos(aim) * handD * 0.55 - Math.sin(aim) * 0.030 * H,
         y: shNear.y + Math.sin(aim) * handD * 0.55 + Math.cos(aim) * 0.030 * H
       };
-      farHand = { x: hand.x - Math.cos(aim) * 0.060 * H, y: hand.y - Math.sin(aim) * 0.060 * H + 0.014 * H };
+      var fs = (pose.farSwing || 0) * H;
+      farHand = { x: hand.x - Math.cos(aim) * 0.060 * H, y: hand.y - Math.sin(aim) * 0.060 * H + 0.014 * H + fs };
       farElbow = {
         x: shFar.x + (farHand.x - shFar.x) * 0.5 - Math.sin(aim) * 0.020 * H,
-        y: shFar.y + (farHand.y - shFar.y) * 0.5 + 0.035 * H
+        y: shFar.y + (farHand.y - shFar.y) * 0.5 + 0.035 * H + fs * 0.6
       };
     }
 
     return {
-      H: H, st: st, lean: lean, hip: hip, chest: chest, neck: neck, head: head, headR: headR,
+      H: H, st: st, lean: lean, headTilt: headTilt, bob: (pose.bob || 0) * H,
+      hip: hip, chest: chest, neck: neck, head: head, headR: headR,
       shNear: shNear, shFar: shFar, legN: legN, legF: legF,
       hand: hand, elbow: elbow, farHand: farHand, farElbow: farElbow, aim: aim
     };
@@ -7520,11 +7523,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     ctx.translate(px, py);
     ctx.rotate(S.lean + (pk.rot || 0));
 
-    if (o.jetOn) {
-      var fl = H * (0.20 + Math.random() * 0.13);
+    var thrust = o.thrust === undefined ? (o.jetOn ? 1 : 0) : Math.max(0, Math.min(1, o.thrust));
+    if (thrust > 0.01) {
+      var fl = H * (0.10 + 0.34 * thrust) * (0.9 + Math.random() * 0.2);
       var fg = ctx.createLinearGradient(0, 0.11 * H, 0, 0.11 * H + fl);
-      fg.addColorStop(0, 'rgba(255,248,205,0.95)');
-      fg.addColorStop(0.35, 'rgba(255,170,60,0.92)');
+      fg.addColorStop(0, 'rgba(255,248,205,' + (0.55 + 0.4 * thrust).toFixed(2) + ')');
+      fg.addColorStop(0.35, 'rgba(255,170,60,' + (0.45 + 0.47 * thrust).toFixed(2) + ')');
       fg.addColorStop(1, 'rgba(255,80,25,0)');
       ctx.fillStyle = fg;
       ctx.beginPath();
@@ -7696,7 +7700,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var R = S.headR;
     ctx.save();
     ctx.translate(S.head.x, S.head.y);
-    ctx.rotate(S.lean * 0.85 + (S.st.headTilt || 0));
+    ctx.rotate(S.lean * 0.85 + (S.headTilt || 0));
 
     var skin = look.skin || '#d9a06a';
     var skinD = shade(skin, -40);
@@ -7822,6 +7826,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var wArm = 0.074 * H;
 
     ctx.save();
+    // the pose table's body bob, applied to the whole fighter
+    if (S.bob) ctx.translate(0, S.bob);
     if (!o.noArms) drawArm(ctx, S.shFar, S.farElbow, S.farHand, wArm * 0.95, o, true);
     if (!o.noLegs) drawLeg(ctx, S, { x: S.hip.x - 0.042 * H, y: S.hip.y }, S.legF, true, o);
     if (!o.noPack) drawPack(ctx, S, o);
@@ -7838,7 +7844,147 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       ctx.restore();
     }
     ctx.restore();
+    if (globalThis.CHAR) globalThis.CHAR.last = S;   // last drawn skeleton, for tests
     return S;
+  }
+
+
+  /* ============================================================
+     ANIMATION - eleven states, frame counts and rates fixed by the
+     step-2 instruction. The clock lives here, on simulation time,
+     advanced by dt from the game loop. drawFighter only reads it.
+     ============================================================ */
+  var ANIM = {
+    idle:   { frames: 6, fps: 6 },
+    run:    { frames: 8, fps: 12 },
+    jump:   { frames: 3, fps: 8 },
+    fall:   { frames: 3, fps: 8 },
+    jet:    { frames: 4, fps: 12 },
+    aim:    { frames: 2, fps: 8 },
+    fire:   { frames: 3, fps: 12 },
+    damage: { frames: 2, fps: 10 },
+    death:  { frames: 6, fps: 10 },
+    reload: { frames: 4, fps: 8 },
+    crouch: { frames: 3, fps: 8 },
+    prone:  { frames: 3, fps: 8 }
+  };
+
+  // pose per state and frame: leg swing, lean, head tilt, body bob, far-arm swing
+  function P(ls, rs, lean, headTilt, bob, farSwing) {
+    return { ls: ls, rs: rs, lean: lean, headTilt: headTilt || 0, bob: bob || 0, farSwing: farSwing || 0 };
+  }
+  var POSES = {
+    // every consecutive pair, including the wrap, has to move a joint far
+    // enough to read at 50 px tall: the bar is about 4 CSS px of limb travel
+    idle: [P(0.04, -0.04, 0.020, 0.00, 0.000), P(0.06, -0.02, 0.040, 0.02, -0.080),
+           P(0.02, -0.06, 0.060, 0.03, -0.160), P(0.05, -0.03, 0.030, 0.01, -0.080),
+           P(0.03, -0.05, 0.010, -0.01, 0.000), P(0.05, -0.03, 0.030, 0.02, 0.080)],
+    run: [P(0.24, -0.24, 0.06, 0.02, -0.004, -0.05), P(0.17, -0.17, 0.06, 0.01, 0.000, -0.03),
+          P(0.00, 0.00, 0.05, 0.00, 0.004, 0.00), P(-0.17, 0.17, 0.05, -0.01, 0.000, 0.03),
+          P(-0.24, 0.24, 0.06, -0.02, -0.004, 0.05), P(-0.17, 0.17, 0.06, -0.01, 0.000, 0.03),
+          P(0.00, 0.00, 0.05, 0.00, 0.004, 0.00), P(0.17, -0.17, 0.05, 0.01, 0.000, -0.03)],
+    jump: [P(-0.06, 0.22, -0.02, -0.03, 0.000), P(-0.22, 0.06, -0.05, -0.06, -0.040), P(0.10, -0.06, -0.03, -0.04, -0.010)],
+    fall: [P(0.22, -0.06, 0.02, 0.02, 0.000), P(-0.06, 0.22, 0.04, 0.05, -0.030), P(0.10, -0.20, 0.03, 0.03, -0.010)],
+    jet:  [P(0.06, -0.22, -0.03, 0.03, 0.000), P(0.22, -0.06, -0.05, 0.05, -0.030),
+           P(0.10, -0.18, -0.04, 0.04, -0.010), P(0.20, -0.08, -0.05, 0.05, -0.030)],
+    aim:  [P(0.02, -0.02, 0.000, 0.00, 0.000), P(0.03, -0.03, 0.050, 0.02, -0.100)],
+    fire: [P(0.02, -0.02, 0.000, 0.00, 0.000), P(0.03, -0.03, -0.060, -0.03, -0.090), P(0.02, -0.02, -0.030, -0.01, -0.180)],
+    damage: [P(0.05, -0.05, -0.020, 0.04, 0.000), P(0.03, -0.03, -0.100, 0.14, -0.100)],
+    death: [P(0.04, -0.04, 0.02, 0.04, 0.002), P(0.10, -0.02, 0.08, 0.10, 0.006),
+            P(0.16, 0.00, 0.14, 0.16, 0.010), P(0.20, 0.02, 0.20, 0.22, 0.014),
+            P(0.22, 0.04, 0.24, 0.26, 0.017), P(0.24, 0.06, 0.26, 0.28, 0.019)],
+    reload: [P(0.02, -0.02, 0.020, 0.02, 0.000), P(0.03, -0.03, 0.050, 0.05, -0.080),
+             P(0.02, -0.02, 0.070, 0.06, -0.160), P(0.03, -0.03, 0.040, 0.03, -0.080)],
+    crouch: [P(0.06, -0.06, 0.02, 0.02, 0.000), P(0.10, -0.02, 0.04, 0.04, -0.080), P(0.04, -0.08, 0.02, 0.02, -0.160)],
+    prone: [P(0.10, -0.14, 0.01, 0.01, 0.000), P(-0.14, 0.10, 0.03, 0.03, -0.010), P(0.02, -0.02, 0.01, 0.01, 0.000)]
+  };
+
+  // what the simulation says about thrust, not what the button says
+  function thrustOf(p) {
+    // test hook: a forced thrust value, so the flame can be measured against
+    // the same pose instead of against a different state
+    if (typeof p.__thrust === 'number') return Math.max(0, Math.min(1, p.__thrust));
+    if (!p.jetOn) return 0;
+    var ramp = typeof p.jetRamp === 'number' ? p.jetRamp : 1;
+    return Math.max(0, Math.min(1, 0.45 + 0.55 * ramp));
+  }
+
+  // deterministic priority, death above everything
+  function pickState(p) {
+    if (!p.alive) return 'death';
+    if (p.hurt > 0) return 'damage';
+    if (p.reloading) return 'reload';
+    if (p.fireT > 0 || (p.recoil || 0) > 0.2) return 'fire';
+    if (p.jetOn) return 'jet';
+    if (!p.onGround) return (p.vy < 0 ? 'jump' : 'fall');
+    if (p.stance === 'prone') return 'prone';
+    if (p.stance === 'crouch' || p.stance === 'cover') return 'crouch';
+    if (p.aiming) return 'aim';
+    if (Math.abs(p.vx || 0) > 40) return 'run';
+    return 'idle';
+  }
+
+  var CLOCK = new WeakMap();
+
+  function animOf(p) {
+    var a = CLOCK.get(p);
+    if (!a) {
+      a = { state: null, t: 0, frame: 0, deathDone: false, prevAlive: p.alive !== false, thrust: 0 };
+      CLOCK.set(p, a);
+    }
+    return a;
+  }
+
+  function reset(a, st) {
+    a.state = st;
+    a.t = 0;
+    a.frame = 0;
+    if (st === 'death') a.deathDone = false;
+  }
+
+  // advance one player's animation by dt seconds of simulation time
+  function tickPlayer(p, dt) {
+    var a = animOf(p);
+    dt = dt > 0 ? dt : 0;
+    if (p.alive && a.prevAlive === false) reset(a, null);   // respawn starts clean
+    a.prevAlive = p.alive !== false;
+    a.thrust = thrustOf(p);
+
+    var st = pickState(p);
+    if (st !== a.state) reset(a, st);
+    var def = ANIM[st] || ANIM.idle;
+    if (st === 'death' && a.deathDone) { a.frame = def.frames - 1; return a; }
+
+    a.t += dt;
+    var fr = Math.floor(a.t * def.fps + 1e-9);
+    if (st === 'death') {
+      if (fr >= def.frames) { fr = def.frames - 1; a.deathDone = true; }
+    } else {
+      fr = ((fr % def.frames) + def.frames) % def.frames;
+    }
+    a.frame = fr;
+    return a;
+  }
+
+  function tick(match, dt) {
+    if (!match || !match.players) return;
+    for (var i = 0; i < match.players.length; i++) {
+      var p = match.players[i];
+      if (p && !p.hidden) tickPlayer(p, dt);
+    }
+  }
+
+  function poseAt(state, frame) {
+    var list = POSES[state] || POSES.idle;
+    var def = ANIM[state] || ANIM.idle;
+    var f = Math.max(0, Math.min(def.frames - 1, frame | 0));
+    return list[f % list.length];
+  }
+
+  function stanceAt(state) {
+    if (state === 'crouch') return 'crouch';
+    if (state === 'prone') return 'prone';
+    return 'stand';
   }
 
   // palette table from the step-1 instruction: primary / secondary / accent.
@@ -7849,7 +7995,11 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     gold: { base: '#d9a83c', dark: '#8a7040', light: '#f0c96a', pants: '#5f5130', boot: '#332a1a', pack: '#b0872a', trim: '#fff2c0' }
   };
 
-  globalThis.CHAR = { draw: draw, skeleton: skeleton, PALETTES: PALETTES, STANCE: STANCE, shade: shade };
+  globalThis.CHAR = {
+    draw: draw, skeleton: skeleton, PALETTES: PALETTES, STANCE: STANCE, shade: shade,
+    ANIM: ANIM, POSES: POSES, tick: tick, tickPlayer: tickPlayer, animOf: animOf,
+    pickState: pickState, poseAt: poseAt, stanceAt: stanceAt, thrustOf: thrustOf
+  };
 })();
 
 </script>
@@ -8235,7 +8385,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // alone, so a fighter running left still looked right.
     var face = p.face || (Math.cos(p.aim) >= 0 ? 1 : -1);
     var out = Math.max(1.1, H * 0.045);
-    var pose = poseFor(p, t);
+    // animation state comes from the clock in char.js, which the game loop
+    // advances on simulation time; this function only reads it
+    var A = (globalThis.CHAR && CHAR.animOf) ? CHAR.animOf(p) : null;
+    var animState = (opts.forceState) || (A && A.state) || 'idle';
+    var animFrame = opts.forceState ? (opts.frame || 0) : ((A && A.frame) || 0);
+    var stance = (globalThis.CHAR && CHAR.stanceAt) ? CHAR.stanceAt(animState) : 'stand';
+    if (p.stance && !opts.forceState) stance = p.stance;
+    var pose = (globalThis.CHAR && CHAR.poseAt) ? CHAR.poseAt(animState, animFrame) : poseFor(p, t);
     var walk = pose.ls;
     var air = !p.onGround;
     var bob = pose.bob * H;
@@ -8254,9 +8411,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     ctx.save();
     ctx.translate(cx, feet);
     if (!p.alive) {
+      var deadP = (globalThis.CHAR && CHAR.ANIM) ? (animFrame + 1) / CHAR.ANIM.death.frames : 1;
       ctx.globalAlpha = 0.9;
-      ctx.rotate(1.45 * (p.face < 0 ? -1 : 1));
-      ctx.translate(0, -H * 0.18);
+      ctx.rotate(1.45 * deadP * (p.face < 0 ? -1 : 1));
+      ctx.translate(0, -H * 0.18 * deadP);
     }
     if (face < 0) ctx.scale(-1, 1);
     var aim = face < 0 ? Math.PI - p.aim : p.aim;
@@ -8273,11 +8431,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       team: teamName,
       look: look,
       accent: accent,
-      stance: p.stance || 'stand',
+      stance: stance,
       pose: pose,
       aim: aim,
       air: air,
       jetOn: p.jetOn,
+      thrust: (globalThis.CHAR && CHAR.thrustOf) ? CHAR.thrustOf(p) : (p.jetOn ? 1 : 0),
       recoil: p.recoil || 0,
       out: out,
       gun: function (g, hh, oo, rc) { gun(g, p.weapon, hh, oo, rc); }
@@ -13846,8 +14005,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (id === 'anim') {
       ctx.textAlign = 'left';
       var ka = 50 / 60;
-      var states = [['idle', 'idle 5'], ['run', 'run 7'], ['jump', 'jump 3'], ['fall', 'fall 3'],
-                    ['jet', 'jetpack 5'], ['shoot', 'shoot 3'], ['hurt', 'hurt 3'], ['death', 'death 6'], ['reload', 'reload 5']];
+      var states = [['idle', 'idle 6@6'], ['run', 'run 8@12'], ['jump', 'jump 3@8'], ['fall', 'fall 3@8'],
+                    ['jet', 'jetpack 4@12'], ['aim', 'aim 2@8'], ['fire', 'fire 3@12'], ['damage', 'damage 2@10'],
+                    ['death', 'death 6@10'], ['reload', 'reload 4@8'], ['crouch', 'crouch 3@8'], ['prone', 'prone 3@8']];
       var lk = CAST.get('kamal').look;
       for (var si = 0; si < states.length; si++) {
         var stName = states[si][0];
@@ -13870,7 +14030,19 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
           ctx.save();
           ctx.translate(120 + fi * 92, rowY + 30);
           ctx.scale(ka, ka);
-          ART.drawFighter(ctx, p2, lk, fi / FIGHTER.ANIM[stName].fps, { band: null, bake: false });
+          if (stName === 'jet') p2.jetRamp = 1;
+          if (stName === 'fire') p2.recoil = 1;
+          if (stName === 'damage') p2.hurt = 0.3;
+          if (stName === 'crouch') p2.stance = 'crouch';
+          if (stName === 'prone') p2.stance = 'prone';
+          if (stName === 'aim') p2.aiming = true;
+          if (stName === 'reload') p2.reloading = true;
+          if (stName === 'run') p2.vx = 300;
+          if (stName === 'jump') { p2.onGround = false; p2.vy = -300; }
+          if (stName === 'fall') { p2.onGround = false; p2.vy = 300; }
+          if (stName === 'death') p2.alive = false;
+          ART.drawFighter(ctx, p2, lk, fi / (CHAR.ANIM[stName] || FIGHTER.ANIM[stName]).fps,
+            { band: null, bake: false, forceState: stName, frame: fi });
           ctx.restore();
         }
       }
@@ -13975,6 +14147,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     S.t += dt;
 
     var s = S.match;
+    if (s && globalThis.CHAR && CHAR.tick) CHAR.tick(s, dt);
     var w = canvas.clientWidth, h = canvas.clientHeight;
 
     if (/[?&]charsheet=1/.test(location.search)) { drawCharsheet(); return; }
