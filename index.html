@@ -385,7 +385,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button class="btn primary" id="btn-back2" data-i="back">رجوع</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
-    <div class="foot" id="buildId">build 0.9.19</div>
+    <div class="foot" id="buildId">build 0.9.20</div>
   </section>
 
   <!-- PAUSE -->
@@ -2246,23 +2246,23 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       kick: 4.0, tracer: '#e8d7b0', len: 3, kind: 'slipper', life: 0.9, sound: 'slipper'
     },
     burst: {
-      id: 'burst', slot: 1, barrel: 0.20, dmg: 17, interval: 0.62, mag: 21, reload: 1.9,
+      id: 'burst', slot: 1, barrel: 0.24, dmg: 17, interval: 0.62, mag: 21, reload: 1.9,
       speed: 1900, spread: 0.030, reserve: 63, auto: true, pellets: 1,
       kick: 2.4, tracer: '#ffe08a', len: 8, sound: 'rifle',
       burst: 3, burstGap: 0.075
     },
     br: {
-      id: 'br', slot: 1, barrel: 0.46, dmg: 36, interval: 0.55, mag: 8, reload: 2.3,
+      id: 'br', slot: 1, barrel: 0.6, dmg: 36, interval: 0.55, mag: 8, reload: 2.3,
       speed: 2350, spread: 0.010, reserve: 24, auto: false, pellets: 1,
       kick: 6.5, tracer: '#cfe6ff', len: 12, sound: 'rifle'
     },
     lmg: {
-      id: 'lmg', slot: 1, barrel: 0.44, dmg: 13, interval: 0.088, mag: 75, reload: 3.6,
+      id: 'lmg', slot: 1, barrel: 0.59, dmg: 13, interval: 0.088, mag: 75, reload: 3.6,
       speed: 1820, spread: 0.105, reserve: 150, auto: true, pellets: 1,
       kick: 2.6, tracer: '#ffe0a0', len: 10, sound: 'minigun'
     },
     gl: {
-      id: 'gl', slot: 1, barrel: 0.42, dmg: 34, interval: 1.1, mag: 4, reload: 2.6,
+      id: 'gl', slot: 1, barrel: 0.58, dmg: 34, interval: 1.1, mag: 4, reload: 2.6,
       speed: 880, spread: 0.02, reserve: 8, auto: false, pellets: 1,
       kick: 8, tracer: '#ffcf7a', len: 6, kind: 'shell', life: 3.2,
       splash: 78, splashR: 108, arc: 700, sound: 'rocket'
@@ -7354,6 +7354,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
      the fighter's height H, and the barrel tip lands where the simulation
      spawns the round (hand + 0.20H), so the flash, the tracer and the drawing
      all end at the same point. */
+  // How big each weapon is drawn relative to the body. At gameplay size the
+  // fighter is 60 px tall and the gun about 25, which is too small for a drum,
+  // a bipod or a scope to exist at all; these scale the weapon up so the shapes
+  // survive at 1x, and the lengths spread from the stubby burst rifle to the
+  // long sniper.
+  var GUN_SCALE = {
+    pistol: 1.05, smg: 1.15, burst: 1.15, rifle: 1.30, br: 1.30, lmg: 1.30,
+    gl: 1.35, shotgun: 1.25, sniper: 1.35, minigun: 1.30, flame: 1.15,
+    melee: 1.00, rocket: 1.20, slipper: 1.00
+  };
+
   function gun(ctx, id, H, out, recoil) {
     var back = (recoil || 0) * H * 0.05;
     var steel = '#3f454d', steelL = '#6b737d', steelD = '#22262c';
@@ -7368,6 +7379,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       return function () { rr(ctx, x * H, y * H, w * H, h * H, (r === undefined ? 0.008 : r) * H); };
     }
 
+    var gs = GUN_SCALE[id] || 1;
+    ctx.save();
+    ctx.scale(gs, gs);
     switch (id) {
       case 'rifle': {
         // long receiver, long barrel, curved magazine, fixed stock, two sights
@@ -7513,6 +7527,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         break;
       }
     }
+    ctx.restore();
   }
 
   /* ---------- animation ----------
