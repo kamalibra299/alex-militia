@@ -79,6 +79,7 @@
   #mapChips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px}
   #mapChips::-webkit-scrollbar{display:none}
   #mapChips .chip{white-space:nowrap;flex:0 0 auto}
+  .deckpos{text-align:center;font:700 12px system-ui,sans-serif;letter-spacing:.02em;color:rgba(255,255,255,.52);margin:-2px 0 8px}
   .deckhead{font-size:12px;font-weight:700;letter-spacing:.02em;color:rgba(255,255,255,.62);text-align:center;margin:2px 0 6px}
   .deckwrap{width:100%;max-width:760px;height:min(64vh,330px);position:relative;margin:0 auto 10px}
   #castDeck{width:100%;height:100%;display:block;touch-action:pan-y}
@@ -120,19 +121,27 @@
     .card h3{font-size:13px;margin-bottom:7px}
     .chip{padding:7px 11px;font-size:13px}
     .cast{max-height:30vh}
-    .deckwrap{height:min(calc(100vh - 200px),300px)}
-    .deckhead{font-size:11px;margin:0 0 4px}
+    .deckwrap{height:min(calc(100vh - 190px),300px)}
+    .deckhead{font-size:11px;margin:0 0 2px}
+    .deckpos{font-size:11px;margin:-2px 0 4px}
+    #scr-setup .menu{margin-top:6px}
+    #scr-setup .menu .btn{padding:9px 14px;font-size:14px}
     #scr-setup .optstrip{display:flex;flex:0 0 auto;width:100%;max-width:100%;min-width:0;align-items:stretch;padding-inline:12px;gap:10px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
     #scr-setup .optstrip::-webkit-scrollbar{display:none}
     #scr-setup .optstrip .card{flex:0 0 auto;margin:0;padding:8px 10px}
     #scr-setup .optstrip .card h3{font-size:12px;margin-bottom:5px}
     #scr-setup .optstrip .chip{padding:6px 10px;font-size:12px}
-    #scr-setup .optstrip .card:nth-child(1){width:min(340px,78vw)}
-    #scr-setup .optstrip .card:nth-child(2){width:210px}
-    #scr-setup .optstrip .card:nth-child(3){width:180px}
-    #scr-setup .optstrip .card:nth-child(4){width:170px}
-    #scr-setup .optstrip .chip{white-space:nowrap;flex:0 0 auto}
-    #scr-setup .optstrip .chips{flex-wrap:nowrap;overflow:visible}
+    #scr-setup .optstrip .card:nth-child(1){width:min(322px,36vw);min-width:0}
+    #scr-setup .optstrip .card:nth-child(2){width:min(178px,21vw);min-width:0}
+    #scr-setup .optstrip .card:nth-child(3){width:min(136px,17vw);min-width:0}
+    #scr-setup .optstrip .card:nth-child(4){width:min(150px,18vw);min-width:0}
+    #scr-setup .optstrip .chip{white-space:nowrap;flex:0 0 auto;padding:5px 9px;font-size:11.5px}
+    #scr-setup .optstrip .chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0}
+    #scr-setup .optstrip .chips::-webkit-scrollbar{display:none}
+    /* a row that scrolls fades at both edges, so a chip at the edge reads as
+       "more this way" instead of a word cut in half */
+    #scr-setup .optstrip .chips{mask-image:linear-gradient(to right,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);
+      -webkit-mask-image:linear-gradient(to right,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)}
     table.res{font-size:13px}
     table.res th,table.res td{padding:2px 8px}
     .over-sub{font-size:12px}
@@ -151,6 +160,45 @@
   #rotate{display:none;position:fixed;inset:0;background:#0b0e12;z-index:20;align-items:center;justify-content:center;
     flex-direction:column;gap:10px;color:var(--dim);font-size:15px;text-align:center;padding:24px}
   #rotate .ic{font-size:44px}
+
+  #scr-shop { flex-direction: column; justify-content: flex-start; gap: 6px; padding-top: 8px; overflow: hidden; }
+  #scr-shop:not(.on) { display: none; }
+  .shhead { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; }
+  .shbal { font: 800 15px system-ui, sans-serif; color: #ffcf5b; background: rgba(12,16,22,.9);
+           border: 1px solid rgba(255,207,91,.35); border-radius: 999px; padding: 5px 12px; }
+  .shtabs { display: flex; gap: 6px; }
+  .shtabs button { font: 700 13px system-ui, sans-serif; color: #cfd8e3; background: rgba(20,26,34,.92);
+                   border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 7px 12px; }
+  .shtabs button.on { color: #0e1218; background: #ffcf5b; border-color: #ffcf5b; }
+  .shgrid { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 5px;
+            width: 100%; overflow-y: auto; flex: 1 1 auto; min-height: 0; padding: 2px; }
+  .shgrid .shitem { width: 128px; }
+  .shitem.compact { padding: 3px 6px; gap: 1px; min-height: 0; }
+  .shitem.compact .shname { font-size: 10px; line-height: 1.1; }
+  .shitem.compact .shbuy { padding: 1px 6px; font-size: 10px; }
+  .shitem.compact .shprice { font-size: 10px; }
+  .shchips { display: none; gap: 6px; width: 100%; justify-content: center; }
+  .shchips.on { display: flex; }
+  .shchips button { font: 700 12px system-ui, sans-serif; color: #cfd8e3; background: rgba(20,26,34,.92);
+                    border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 5px 12px; }
+  .shchips button.on { color: #0e1218; background: #8fd3a6; border-color: #8fd3a6; }
+  .shitem { background: linear-gradient(180deg,#222b38,#141a22); border: 1px solid rgba(255,255,255,.10);
+            border-radius: 12px; padding: 7px; display: flex; flex-direction: column; gap: 6px; }
+  .shitem.own { border-color: rgba(255,207,91,.45); }
+  .shname { font: 800 12px system-ui, sans-serif; color: #fff; }
+  .shbars { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+  .shbar { height: 4px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .shbar i { display: block; height: 100%; background: linear-gradient(90deg,#ffcf5b,#ff9b3d); }
+  .shfoot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .shprice { font: 700 12px system-ui, sans-serif; color: #ffcf5b; }
+  .shprice.own { color: #8fd3a6; }
+  .shbuy { font: 700 12px system-ui, sans-serif; color: #0e1218; background: #ffcf5b; border: 0;
+           border-radius: 8px; padding: 5px 10px; }
+  .shbuy.ghost { color: #ffcf5b; background: transparent; border: 1px solid rgba(255,207,91,.5); }
+  .shsave { display: flex; gap: 6px; width: 100%; align-items: center; flex: 0 0 auto; }
+  .shsave input { flex: 1; min-width: 0; font: 600 11px system-ui, sans-serif; color: #cfd8e3;
+                  background: rgba(12,16,22,.9); border: 1px solid rgba(255,255,255,.12);
+                  border-radius: 8px; padding: 7px 9px; }
 </style>
 </head>
 <body>
@@ -171,6 +219,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     <div class="menu">
       <button class="btn primary" id="btn-solo" data-i="solo">لعب فردي</button>
       <button class="btn" id="btn-online" data-i="online">مع الشلّة</button>
+      <button class="btn" id="btn-shop" data-i="shop">المتجر</button>
       <button class="btn ghost" id="btn-settings" data-i="settings">الإعدادات</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
@@ -180,6 +229,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   <section class="screen" id="scr-setup">
     <div class="deckhead" id="deckHead" data-i="pickFighter">اختار مقاتلك</div>
     <div class="deckwrap"><canvas id="castDeck" role="img" aria-label="اختار لاعبك"></canvas></div>
+    <div class="deckpos" id="deckPos"></div>
     <div class="optstrip">
       <div class="card">
         <h3 data-i="map">الخريطة</h3>
@@ -201,6 +251,33 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     <div class="menu">
       <button class="btn primary" id="btn-start" data-i="start">ابدأ</button>
       <button class="btn ghost" id="btn-back1" data-i="back">رجوع</button>
+    </div>
+  </section>
+
+
+  <!-- SHOP -->
+  <section class="screen" id="scr-shop">
+    <div class="shhead">
+      <span class="shbal" id="shBalance">0</span>
+      <div class="shtabs" id="shTabs">
+        <button data-tab="weapon" data-i="shWeapons">أسلحة</button>
+        <button data-tab="character" data-i="shChars">أبطال</button>
+        <button data-tab="skin" data-i="shSkins">سكينات</button>
+      </div>
+    </div>
+    <div class="shchips" id="shChips">
+      <button data-cls="friend" class="on">الأصدقاء</button>
+      <button data-cls="hero">الأبطال</button>
+      <button data-cls="ball">الكورة</button>
+    </div>
+    <div class="shgrid" id="shGrid"></div>
+    <div class="shsave">
+      <input id="shCode" placeholder="MLT1..." />
+      <button class="btn ghost" id="shCopy" data-i="shCopy">كود الحفظ</button>
+      <button class="btn ghost" id="shApply" data-i="shApply">رجّع من كود</button>
+    </div>
+    <div class="menu">
+      <button class="btn ghost" id="btn-backshop" data-i="back">رجوع</button>
     </div>
   </section>
 
@@ -234,10 +311,11 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <p class="hint" data-i="controlsBody"></p>
     </div>
     <div class="menu">
+      <button class="btn" id="btn-intro" data-i="introReplay">شوف المقدمة تاني</button>
       <button class="btn primary" id="btn-back2" data-i="back">رجوع</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
-    <div class="foot" id="buildId">build 0.9.2</div>
+    <div class="foot" id="buildId">build 0.9.11</div>
   </section>
 
   <!-- PAUSE -->
@@ -372,6 +450,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     },
     health: { ar: 'صحة', en: 'Health', ru: 'Здоровье' },
     fuel: { ar: 'طيران', en: 'Jet', ru: 'Ранец' },
+    hp: { ar: 'صحة', en: 'HP', ru: 'ЗД' },
     reloading: { ar: 'بيغير', en: 'Reloading', ru: 'Перезарядка' },
     grenades: { ar: 'قنابل', en: 'Grenades', ru: 'Гранаты' },
     respawnIn: { ar: 'بترجع في', en: 'Back in', ru: 'Возврат через' },
@@ -404,10 +483,16 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     pasteHost: { ar: 'حط هنا الكود اللي رجعلك من صاحبك', en: 'Put the code your friend sent back here', ru: 'Вставьте ответный код друга' },
     pasteGuest: { ar: 'حط هنا الكود اللي الهوست بعتلك', en: 'Put the code the host sent you here', ru: 'Вставьте код от хоста' },
     draw: { ar: 'تعادل', en: 'Draw', ru: 'Ничья' },
+    introSkip: { ar: 'دوس في أي مكان للتخطي', en: 'Tap anywhere to skip', ru: 'Нажмите, чтобы пропустить' },
+    introReplay: { ar: 'شوف المقدمة تاني', en: 'Watch the intro again', ru: 'Посмотреть заставку снова' },
     pickFighter: { ar: 'اختار مقاتلك', en: 'Choose your fighter', ru: 'Выберите бойца' },
+    ofN: { ar: 'من', en: 'of', ru: 'из' },
     st_speed: { ar: 'سرعة', en: 'Speed', ru: 'Скорость' },
     st_jet: { ar: 'طيران', en: 'Jet', ru: 'Реактив' },
     st_aim: { ar: 'تصويب', en: 'Aim', ru: 'Прицел' },
+    st_power: { ar: 'قوة', en: 'Power', ru: 'Сила' },
+    st_acc: { ar: 'دقة', en: 'Accuracy', ru: 'Точность' },
+    st_skill: { ar: 'مهارة', en: 'Skill', ru: 'Сноровка' },
     youWon: { ar: 'كسبت', en: 'You won', ru: 'Вы победили' },
     rotateHint: { ar: 'لف الموبايل بالعرض', en: 'Turn the phone sideways', ru: 'Поверните телефон' },
     pasteLabel: { ar: 'حط هنا الكود اللي صاحبك بعتلك', en: 'Put the code your friend sent you here', ru: 'Вставьте сюда код от друга' },
@@ -475,7 +560,367 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   function setLang(l) { if (S.title[l]) lang = l; }
   function getLang() { return lang; }
 
+
+  // ---- shop ----
+  var SHOPKEYS = {
+    shop:      { ar: 'المتجر', en: 'Shop', ru: 'Магазин' },
+    shWeapons: { ar: 'أسلحة', en: 'Weapons', ru: 'Оружие' },
+    shChars:   { ar: 'أبطال', en: 'Fighters', ru: 'Бойцы' },
+    shSkins:   { ar: 'سكينات', en: 'Skins', ru: 'Скины' },
+    shGold:    { ar: 'ذهب', en: 'gold', ru: 'золота' },
+    shBuy:     { ar: 'اشتري', en: 'Buy', ru: 'Купить' },
+    shOwned:   { ar: 'مفتوح', en: 'Owned', ru: 'Есть' },
+    shUse:     { ar: 'استخدم', en: 'Use', ru: 'Исп.' },
+    shCopy:    { ar: 'كود الحفظ', en: 'Save code', ru: 'Код' },
+    shApply:   { ar: 'رجّع من كود', en: 'Restore', ru: 'Восст.' },
+    shCopied:  { ar: 'اتنسخ', en: 'Copied', ru: 'Скопировано' },
+    shBought:  { ar: 'تم الشراء', en: 'Bought', ru: 'Куплено' },
+    shNoGold:  { ar: 'مش معاك ذهب كفاية', en: 'Not enough gold', ru: 'Мало золота' },
+    shRestored:{ ar: 'رجعت الحاجات', en: 'Restored', ru: 'Восстановлено' },
+    shBadCode: { ar: 'الكود غلط', en: 'Bad code', ru: 'Неверный код' },
+    wp_rifle:   { ar: 'بندقية', en: 'Rifle', ru: 'Винтовка' },
+    wp_shotgun: { ar: 'شوزن', en: 'Shotgun', ru: 'Дробовик' },
+    wp_pistol:  { ar: 'مسدس', en: 'Pistol', ru: 'Пистолет' },
+    wp_sniper:  { ar: 'قناصة', en: 'Sniper', ru: 'Снайперка' },
+    wp_smg:     { ar: 'رشاش صغير', en: 'SMG', ru: 'ПП' },
+    wp_lmg:     { ar: 'رشاش تقيل', en: 'LMG', ru: 'Пулемёт' },
+    wp_launcher: { ar: 'قاذف', en: 'Launcher', ru: 'Гранатомёт' },
+    wp_flamer:  { ar: 'نافور', en: 'Flamer', ru: 'Огнемёт' },
+    sk_default: { ar: 'الأساسي', en: 'Standard', ru: 'Базовый' },
+    sk_sand:    { ar: 'رملي', en: 'Sand', ru: 'Песок' },
+    sk_sea:     { ar: 'بحر', en: 'Sea', ru: 'Море' },
+    sk_rust:    { ar: 'صدأ', en: 'Rust', ru: 'Ржавчина' },
+    sk_olive:   { ar: 'زيتوني', en: 'Olive', ru: 'Олива' },
+    sk_gold:    { ar: 'دهبي', en: 'Gold', ru: 'Золото' }
+  };
+  for (var sk in SHOPKEYS) if (!S[sk]) S[sk] = SHOPKEYS[sk];
+
   globalThis.I18N = { t: t, setLang: setLang, getLang: getLang, ALL: S };
+})();
+
+</script>
+<script>
+/* ==== src/shop.js ==== */
+/* ============================================================
+   ALEX MILITIA - shop and gold
+
+   Gold is earned by playing, never bought. Private matches stay fully open:
+   the gate flag is off by default, so nothing is ever locked while playing
+   with friends. Ownership, the balance and the chosen skin live in their own
+   save slot, with a save code in and out so a new phone loses nothing.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var KEY = 'alexmilitia.shop.v1';
+
+  var STARTER_WEAPONS = ['rifle', 'shotgun', 'pistol', 'sniper'];
+
+  // weapons: id, price, tier, bars (damage / rate / range)
+  var WEAPONS = [
+    { id: 'rifle', price: 0, dmg: 62, rate: 70, range: 66 },
+    { id: 'shotgun', price: 0, dmg: 84, rate: 40, range: 28 },
+    { id: 'pistol', price: 0, dmg: 44, rate: 62, range: 50 },
+    { id: 'sniper', price: 0, dmg: 92, rate: 24, range: 94 },
+    { id: 'smg', price: 500, dmg: 40, rate: 92, range: 44 },
+    { id: 'lmg', price: 800, dmg: 58, rate: 84, range: 62 },
+    { id: 'launcher', price: 1200, dmg: 96, rate: 26, range: 72 },
+    { id: 'flamer', price: 1200, dmg: 78, rate: 66, range: 22 }
+  ];
+
+  // the ten new characters: three free to try, seven at 800
+  var NEW_CHARS = [
+    { id: 'barq', free: true }, { id: 'ziad', free: true }, { id: 'marwan', free: true },
+    { id: 'hagar', price: 800 }, { id: 'saqr', price: 800 }, { id: 'zill', price: 800 },
+    { id: 'lahab', price: 800 }, { id: 'sami', price: 800 }, { id: 'fares', price: 800 },
+    { id: 'yassin', price: 800 }
+  ];
+
+  // skins: recolour the kit accent, nothing else
+  var SKINS = [
+    { id: 'default', price: 0, accent: null },
+    { id: 'sand', price: 200, accent: '#d8b878' },
+    { id: 'sea', price: 200, accent: '#4fb3d9' },
+    { id: 'rust', price: 350, accent: '#c56a3f' },
+    { id: 'olive', price: 350, accent: '#9fbf7a' },
+    { id: 'gold', price: 600, accent: '#ffcf5b' }
+  ];
+
+  var GOLD = { win: 50, loss: 15, mission: 30, firstWin: 60, streak3: 25 };
+  var CHAR_PRICE = 800;
+
+  var st = null;
+
+  function fresh() {
+    return { gold: 0, owned: { weapon: STARTER_WEAPONS.slice(), character: [], skin: ['default'] },
+      skin: 'default', day: '', streak: 0, wins: 0, played: 0, prog: {} };
+  }
+
+  /* ---------------- character progression ----------------
+     Every fighter starts at a card total of exactly 100. Playing moves that
+     one fighter up: a win +4, a mission +3, a match played +1 even on a loss.
+     The total is capped at 300, about 45 to 50 matches. The four bars keep
+     their share as the total climbs and the signature share grows by up to
+     six points by 300, so a maxed fighter is still himself. */
+  var PROG = { win: 4, mission: 3, played: 1, cap: 200 };
+
+  function progress(castId) {
+    load();
+    var v = st.prog && st.prog[castId];
+    return Math.max(0, Math.min(PROG.cap, v | 0));
+  }
+
+  function addProgress(castId, kind) {
+    load();
+    if (!castId || !PROG[kind]) return 0;
+    st.prog = st.prog || {};
+    var cur = Math.max(0, Math.min(PROG.cap, st.prog[castId] | 0));
+    var next = Math.min(PROG.cap, cur + PROG[kind]);
+    st.prog[castId] = next;
+    save();
+    return next - cur;
+  }
+
+  function load() {
+    if (st) return st;
+    st = fresh();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && o.owned) {
+          st.gold = o.gold | 0;
+          st.skin = o.skin || 'default';
+          st.day = o.day || '';
+          st.streak = o.streak | 0;
+          st.wins = o.wins | 0;
+          st.played = o.played | 0;
+          st.owned.weapon = (o.owned.weapon || []).concat(STARTER_WEAPONS).filter(uniq);
+          st.owned.character = (o.owned.character || []).filter(uniq);
+          st.owned.skin = (o.owned.skin || []).concat(['default']).filter(uniq);
+          st.prog = (o.prog && typeof o.prog === 'object') ? o.prog : {};
+        }
+      }
+    } catch (e) {}
+    return st;
+  }
+
+  function uniq(v, i, a) { return a.indexOf(v) === i; }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    paint();
+  }
+
+  function owns(kind, id) {
+    load();
+    if (kind === 'character') {
+      var n = NEW_CHARS.filter(function (x) { return x.id === id; })[0];
+      if (!n) return true;                       // the friends are free, always
+      if (n.free) return true;                   // three of the new ten are free from day one
+      return st.owned.character.indexOf(id) >= 0;
+    }
+    if (kind === 'weapon') return st.owned.weapon.indexOf(id) >= 0;
+    if (kind === 'skin') return st.owned.skin.indexOf(id) >= 0;
+    return true;
+  }
+
+  function gateOn() { return false; }   // private matches stay open; flip for a public mode
+
+  function award(kind, n) {
+    load();
+    var got = 0;
+    if (kind === 'win') {
+      got = GOLD.win; st.wins++;
+      var today = new Date().toISOString().slice(0, 10);
+      if (st.day !== today) { st.day = today; got += GOLD.firstWin; }
+      st.streak++;
+      if (st.streak > 0 && st.streak % 3 === 0) got += GOLD.streak3;
+    } else if (kind === 'loss') {
+      got = GOLD.loss; st.streak = 0;
+    } else if (kind === 'mission') {
+      got = GOLD.mission;
+    }
+    st.played++;
+    st.gold += got;
+    save();
+    return got;
+  }
+
+  function buy(kind, id) {
+    load();
+    var item = kind === 'weapon' ? WEAPONS.filter(function (w) { return w.id === id; })[0]
+      : kind === 'skin' ? SKINS.filter(function (s) { return s.id === id; })[0]
+        : NEW_CHARS.filter(function (c) { return c.id === id; })[0];
+    if (!item) return false;
+    var price = item.price || CHAR_PRICE;
+    if (owns(kind, id)) return false;
+    if (st.gold < price) return false;
+    st.gold -= price;
+    st.owned[kind].push(id);
+    save();
+    return true;
+  }
+
+  /* ---------- save code ---------- */
+  function code() {
+    load();
+    var o = { g: st.gold, w: st.owned.weapon, c: st.owned.character, s: st.owned.skin, k: st.skin, p: st.prog || {} };
+    try { return 'MLT1' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); } catch (e) { return ''; }
+  }
+
+  function restore(txt) {
+    try {
+      txt = (txt || '').trim();
+      if (txt.indexOf('MLT1') !== 0) return false;
+      var o = JSON.parse(decodeURIComponent(escape(atob(txt.slice(4)))));
+      st.gold = o.g | 0;
+      st.owned.weapon = (o.w || []).concat(STARTER_WEAPONS).filter(uniq);
+      st.owned.character = (o.c || []).filter(uniq);
+      st.owned.skin = (o.s || []).concat(['default']).filter(uniq);
+      st.skin = o.k || 'default';
+      st.prog = (o.p && typeof o.p === 'object') ? o.p : (st.prog || {});
+      save();
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- screen ---------- */
+  var TAB = 'weapon';
+  var CLS = 'friend';
+
+  function t(k, fb) { try { var v = I18N.t(k); return v && v !== k ? v : fb; } catch (e) { return fb; } }
+
+  function el(tag, cls, txt) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (txt !== undefined) d.textContent = txt;
+    return d;
+  }
+
+  function bars(b) {
+    var w = el('div', 'shbars');
+    [b.dmg, b.rate, b.range].forEach(function (v) {
+      var row = el('div', 'shbar');
+      var fill = el('i');
+      fill.style.width = Math.max(6, Math.min(100, v)) + '%';
+      row.appendChild(fill);
+      w.appendChild(row);
+    });
+    return w;
+  }
+
+  function itemCard(kind, id, name, price, b) {
+    var card = el('div', 'shitem' + (owns(kind, id) ? ' own' : '') + (kind === 'character' ? ' compact' : ''));
+    var art = el('div', 'shart');
+    art.appendChild(el('span', 'shname', name));
+    if (b) art.appendChild(bars(b));
+    card.appendChild(art);
+    var foot = el('div', 'shfoot');
+    if (owns(kind, id)) {
+      foot.appendChild(el('span', 'shprice own', t('shOwned', 'مفتوح')));
+      if (kind === 'skin') {
+        var use = el('button', 'shbuy ghost', t('shUse', 'استخدم'));
+        use.onclick = function () { load(); st.skin = id; save(); };
+        foot.appendChild(use);
+      }
+    } else {
+      foot.appendChild(el('span', 'shprice', price + ' ' + t('shGold', 'ذهب')));
+      var btn = el('button', 'shbuy', t('shBuy', 'اشتري'));
+      btn.onclick = function () {
+        if (buy(kind, id)) { toastMsg(t('shBought', 'تم الشراء')); }
+        else { toastMsg(t('shNoGold', 'مش معاك ذهب كفاية')); }
+      };
+      foot.appendChild(btn);
+    }
+    card.appendChild(foot);
+    return card;
+  }
+
+  function toastMsg(msg) {
+    var t2 = document.getElementById('toast');
+    if (!t2) return;
+    t2.textContent = msg;
+    t2.classList.add('on');
+    clearTimeout(t2._h);
+    t2._h = setTimeout(function () { t2.classList.remove('on'); }, 1600);
+  }
+
+  function paint() {
+    load();
+    var bal = document.getElementById('shBalance');
+    if (bal) bal.textContent = st.gold + ' ' + t('shGold', 'ذهب');
+    var grid = document.getElementById('shGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    if (TAB === 'weapon') {
+      WEAPONS.forEach(function (w) {
+        grid.appendChild(itemCard('weapon', w.id, t('wp_' + w.id, w.id), w.price, w));
+      });
+    } else if (TAB === 'character') {
+      var lg = 'ar';
+      try { lg = I18N.getLang ? I18N.getLang() : 'ar'; } catch (e) {}
+      CAST.LIST.filter(function (c) { return (c.cls || 'friend') === CLS; }).forEach(function (c) {
+        grid.appendChild(itemCard('character', c.id, (c.name && (c.name[lg] || c.name.ar)) || c.id, CHAR_PRICE, null));
+      });
+    } else {
+      SKINS.forEach(function (s) {
+        grid.appendChild(itemCard('skin', s.id, t('sk_' + s.id, s.id), s.price, null));
+      });
+    }
+    var chipBox = document.getElementById('shChips');
+    if (chipBox) {
+      chipBox.classList.toggle('on', TAB === 'character');
+      var chips = chipBox.querySelectorAll('button');
+      for (var ci = 0; ci < chips.length; ci++) chips[ci].classList.toggle('on', chips[ci].getAttribute('data-cls') === CLS);
+    }
+    var tabs = document.querySelectorAll('#shTabs button');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === TAB);
+    var cIn = document.getElementById('shCode');
+    if (cIn && !cIn.value) cIn.value = '';
+  }
+
+  function init() {
+    load();
+    var chipBox = document.getElementById('shChips');
+    if (chipBox) {
+      chipBox.classList.toggle('on', TAB === 'character');
+      var chips = chipBox.querySelectorAll('button');
+      for (var ci = 0; ci < chips.length; ci++) chips[ci].classList.toggle('on', chips[ci].getAttribute('data-cls') === CLS);
+    }
+    var tabs = document.querySelectorAll('#shTabs button');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].onclick = function () { TAB = this.getAttribute('data-tab'); paint(); };
+    }
+    var chips0 = document.querySelectorAll('#shChips button');
+    for (var k = 0; k < chips0.length; k++) {
+      chips0[k].onclick = function () { CLS = this.getAttribute('data-cls'); paint(); };
+    }
+    var copy = document.getElementById('shCopy');
+    if (copy) copy.onclick = function () {
+      var c = code();
+      var inp = document.getElementById('shCode');
+      if (inp) inp.value = c;
+      try { navigator.clipboard.writeText(c); toastMsg(t('shCopied', 'اتنسخ')); } catch (e) {}
+    };
+    var apply = document.getElementById('shApply');
+    if (apply) apply.onclick = function () {
+      var inp = document.getElementById('shCode');
+      var ok = restore(inp ? inp.value : '');
+      toastMsg(ok ? t('shRestored', 'رجعت') : t('shBadCode', 'الكود غلط'));
+      paint();
+    };
+    paint();
+  }
+
+  globalThis.SHOP = {
+    heroes: function () { return NEW_CHARS.map(function (n) { return n.id; }); },
+    init: init, render: paint, award: award, buy: buy, owns: owns,
+    progress: progress, addProgress: addProgress, PROG: PROG,
+    gate: gateOn, gold: function () { load(); return st.gold; },
+    skin: function () { load(); return st.skin; },
+    code: code, restore: restore
+  };
 })();
 
 </script>
@@ -498,22 +943,36 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     ['hussam', 'حسام', 'Hussam', 'throw', 'ولاعة', 47.5, 14.6, 0.460, true, '#2f4a8c'],
     ['sherif', 'شريف القط', 'Sherif El-Kot', 'shock', 'صدمة', 47.8, 14.2, 0.440, true, '#8fd3a6'],
     ['mando', 'ماندو', 'Mando', 'shield', 'درع', 47.2, 14.0, 0.470, false, '#9aa7ff'],
-    ['leo', 'ليو ١٠', 'Leo 10', 'swerve', 'مراوغة', 44.5, 12.8, 0.460, false, '#7ec8f0'],
     ['faransa', 'فرنسا', 'Faransa', 'jump', 'قفزة', 47.4, 14.3, 0.445, false, '#6f4bd8'],
-    ['hamato', 'حماتو', 'Hamato', 'net', 'شبكة', 47.1, 14.1, 0.450, false, '#2aa38c'],
     ['moza', 'مؤمن موزه', 'Momen Moza', 'oil', 'زيت', 47.6, 14.2, 0.440, false, '#8c6b2f'],
-    ['dahab', 'أبو الدهب', 'Abu El-Dahab', 'push', 'دفعة', 47.9, 14.5, 0.435, false, '#c9a227'],
-    ['noury', 'نور يونس', 'Nour Younes', 'freeze', 'صقيع', 47.3, 14.4, 0.455, false, '#4fb3d9'],
+    ['hamato', 'حماتو', 'Hamato', 'net', 'شبكة', 47.1, 14.1, 0.450, false, '#2aa38c'],
+    ['leo', 'ليو ١٠', 'Leo 10', 'swerve', 'مراوغة', 44.5, 12.8, 0.460, false, '#7ec8f0'],
     ['khaled', 'خالد يسري', 'Khaled Yousry', 'snatch', 'خطفة', 47.7, 14.7, 0.425, false, '#7a3f3f'],
     ['chris', 'كريس ٧', 'Chris 7', 'rocket', 'صاروخ', 46.0, 13.4, 0.410, false, '#d4373f'],
+    ['dahab', 'أبو الدهب', 'Abu El-Dahab', 'push', 'دفعة', 47.9, 14.5, 0.435, false, '#c9a227'],
     ['alaa', 'علاء فيفتي', 'Alaa Fifty', 'shield', 'درع', 47.0, 14.4, 0.430, false, '#26262c'],
-    ['saif', 'كابتن سيف', 'Captain Seif', 'nitro', 'نيترو', 45.5, 13.2, 0.420, false, '#ff8b3d'],
-    ['nour', 'نور', 'Nour', 'shield', 'درع', 44.0, 12.6, 0.440, false, '#39c6ff'],
+    ['noury', 'نور يونس', 'Nour Younes', 'freeze', 'صقيع', 47.3, 14.4, 0.455, false, '#4fb3d9'],
     ['ezz', 'عز', 'Ezz', 'shock', 'صدمة', 45.0, 13.0, 0.430, false, '#ffd166'],
+    ['youssef', 'يوسف', 'Youssef', 'shield', 'درع', 47.0, 14.1, 0.445, true, '#4d8f5a'],
+    ['saif', 'كابتن سيف', 'Captain Seif', 'nitro', 'نيترو', 45.5, 13.2, 0.420, false, '#ff8b3d'],
     ['lulu', 'لولو', 'Lulu', 'nitro', 'نيترو', 44.0, 13.0, 0.450, false, '#ff6bd6'],
-    // يوسف: one of Kamal's own crew, added on his list
-    ['youssef', 'يوسف', 'Youssef', 'shield', 'درع', 47.0, 14.1, 0.445, true, '#4d8f5a']
+    ['nour', 'نور', 'Nour', 'shield', 'درع', 44.0, 12.6, 0.440, false, '#39c6ff'],
+    ['barq', 'برق', 'Barq', 'nitro', 'نيترو', 48.6, 15.6, 0.440, false, '#3fa9ff'],
+    ['hagar', 'حجر', 'Hagar', 'shield', 'درع', 43.8, 12.2, 0.420, false, '#8a6a4a'],
+    ['saqr', 'صقر', 'Saqr', 'rocket', 'صاروخ', 47.4, 13.6, 0.470, false, '#c9a227'],
+    ['zill', 'ظل', 'Zill', 'snatch', 'خطفة', 47.6, 14.6, 0.475, false, '#2b2f3a'],
+    ['lahab', 'لهب', 'Lahab', 'throw', 'ولاعة', 46.2, 13.8, 0.435, false, '#e2542b'],
+    ['marwan', 'كابتن مروان ١٠', 'Captain Marwan 10', 'swerve', 'مراوغة', 47.0, 14.8, 0.470, false, '#2aa38c'],
+    ['ziad', 'زياد ٩', 'Ziad 9', 'nitro', 'نيترو', 48.2, 15.2, 0.445, false, '#ff8b3d'],
+    ['sami', 'سامي ١', 'Sami 1', 'net', 'شبكة', 45.4, 14.0, 0.465, false, '#39c6ff'],
+    ['fares', 'فارس ٤', 'Fares 4', 'push', 'دفعة', 46.8, 13.4, 0.425, false, '#7a3f3f'],
+    ['yassin', 'ياسين ٨', 'Yassin 8', 'freeze', 'صقيع', 46.0, 13.9, 0.460, false, '#6f4bd8']
   ];
+
+  // the ten above are new content: one flag takes them all out again
+  var HEROES = ['barq', 'hagar', 'saqr', 'zill', 'lahab', 'marwan', 'ziad', 'sami', 'fares', 'yassin'];
+  var HERO_CLASS = { barq: 'hero', hagar: 'hero', saqr: 'hero', zill: 'hero', lahab: 'hero',
+    marwan: 'ball', ziad: 'ball', sami: 'ball', fares: 'ball', yassin: 'ball' };
 
   // the eleven Kamal named himself. The rest are extras he has been asked about;
   // if he drops them they come out by filtering on this flag.
@@ -608,6 +1067,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       kit: r[9],
       look: look,
       core: CORE.indexOf(id) >= 0,
+      hero: HEROES.indexOf(id) >= 0,
+      cls: HERO_CLASS[id] || 'friend',
       perk: PERK[r[3]] || { key: r[3] }
     };
   });
@@ -667,24 +1128,36 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   // hand-picked for the people Kamal named, derived for the rest
   var KART = {
-    kamal:   { hairStyle: 'hood',  beardStyle: 'none',      vest: 'olive', accent: '#e2994f', skinHi: '#d79b6a', skinMid: '#9b5f2e' },
+    kamal:   { hairStyle: 'fade',  beardStyle: 'full',      vest: 'olive', accent: '#e2994f', skinHi: '#d79b6a', skinMid: '#9b5f2e', band: true },
     hussam:  { hairStyle: 'curly', beardStyle: 'full',      vest: 'teal',  accent: '#d8b878' },
-    sherif:  { hairStyle: 'fade',  beardStyle: 'goatee',    vest: 'khaki', accent: '#c56a3f' },
-    khaled:  { hairStyle: 'buzz',  beardStyle: 'short',     vest: 'brown', accent: '#d8b878' },
-    dahab:   { hairStyle: 'bald',  beardStyle: 'full',      vest: 'olive', accent: '#c9a227' },
+    sherif:  { hairStyle: 'cap',   beardStyle: 'goatee',    vest: 'brown', accent: '#c56a3f' },
+    khaled:  { hairStyle: 'buzz',  beardStyle: 'short',     vest: 'plum', accent: '#d8b878' },
+    dahab:   { hairStyle: 'bald',  beardStyle: 'full',      vest: 'navy', accent: '#c9a227' },
     faransa: { hairStyle: 'long',  beardStyle: 'moustache', vest: 'grey',  accent: '#9fbf7a' },
-    alaa:    { hairStyle: 'cap',   beardStyle: 'none',      vest: 'grey',  accent: '#c56a3f' },
+    alaa:    { hairStyle: 'flat',  beardStyle: 'none',      vest: 'brown',  accent: '#c56a3f' },
     hamato:  { hairStyle: 'fade',  beardStyle: 'stubble',   vest: 'teal',  accent: '#d8b878' },
-    moza:    { hairStyle: 'afro',  beardStyle: 'short',     vest: 'brown', accent: '#c9a227' },
+    moza:    { hairStyle: 'curly', beardStyle: 'short',     vest: 'navy', accent: '#c9a227' },
     youssef: { hairStyle: 'buzz',  beardStyle: 'moustache', vest: 'olive', accent: '#9fbf7a' },
-    noury:   { hairStyle: 'long',  beardStyle: 'none',      vest: 'khaki', accent: '#a8b4c8' },
+    noury:   { hairStyle: 'long',  beardStyle: 'stubble',   vest: 'khaki', accent: '#a8b4c8' },
     chris:   { hairStyle: 'flat',  beardStyle: 'short',     vest: 'rust',  accent: '#c56a3f' },
-    mando:   { hairStyle: 'wrap',  beardStyle: 'goatee',    vest: 'grey',  accent: '#a8b4c8' },
-    leo:     { hairStyle: 'buzz',  beardStyle: 'none',      vest: 'teal',  accent: '#9fbf7a' },
-    saif:    { hairStyle: 'curly', beardStyle: 'full',      vest: 'rust',  accent: '#e2994f' },
-    nour:    { hairStyle: 'long',  beardStyle: 'none',      vest: 'khaki', accent: '#a8b4c8' },
-    ezz:     { hairStyle: 'fade',  beardStyle: 'moustache', vest: 'olive', accent: '#c9a227' },
-    lulu:    { hairStyle: 'curly', beardStyle: 'none',      vest: 'brown', accent: '#e2994f' }
+    mando:   { hairStyle: 'wrap',  beardStyle: 'full',      vest: 'plum',  accent: '#a8b4c8' },
+    leo:     { hairStyle: 'buzz',  beardStyle: 'stubble',   vest: 'khaki',  accent: '#9fbf7a' },
+    saif:    { hairStyle: 'curly', beardStyle: 'stubble',   vest: 'navy',  accent: '#9b7fd4' },
+    nour:    { hairStyle: 'long',  beardStyle: 'none',      vest: 'rust',  accent: '#a8b4c8' },
+    ezz:     { hairStyle: 'fade',  beardStyle: 'moustache', vest: 'plum', accent: '#c9a227' },
+    lulu:    { hairStyle: 'curly', beardStyle: 'none',      vest: 'brown', accent: '#d174a8' },
+    // heroes: one outline each, so no two read the same at 844
+    barq:    { hairStyle: 'topknot', beardStyle: 'none',    vest: 'teal',  accent: '#5fc6e0' },
+    hagar:   { hairStyle: 'flat',  beardStyle: 'full',      vest: 'plum',  accent: '#c56a3f' },
+    saqr:    { hairStyle: 'braid', beardStyle: 'goatee',    vest: 'olive', accent: '#c9a227' },
+    zill:    { hairStyle: 'hood',  beardStyle: 'none',      vest: 'grey',  accent: '#a8b4c8' },
+    lahab:   { hairStyle: 'long',  beardStyle: 'goatee',    vest: 'rust',  accent: '#b8473f', skinHi: '#b07a4c', skinMid: '#9a6840' },
+    // the footballers: young, one outline each, no two alike in the row
+    marwan:  { hairStyle: 'afro',  beardStyle: 'none',      vest: 'teal',  accent: '#2aa38c' },
+    ziad:    { hairStyle: 'bald',  beardStyle: 'none',      vest: 'brown',  accent: '#ff8b3d' },
+    sami:    { hairStyle: 'buzz',  beardStyle: 'full',      vest: 'navy',  accent: '#39c6ff' },
+    fares:   { hairStyle: 'flat',  beardStyle: 'moustache', vest: 'khaki', accent: '#a8b4c8' },
+    yassin:  { hairStyle: 'bandana', beardStyle: 'short',   vest: 'grey',  accent: '#3d2c73' }
   };
 
   LIST.forEach(function (c, i) {
@@ -700,7 +1173,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       hair: k.hair || look.hair,
       skinHi: k.skinHi || shade(look.skin, 26),
       skinMid: k.skinMid || look.skin,
-      skinDk: k.skinDk || shade(look.skin, -40)
+      skinDk: k.skinDk || shade(look.skin, -40),
+      band: !!k.band
     };
     // a bald or hooded fighter shows no hair colour, so the beard carries it
     if (look.kart.hairStyle === 'bald' && !k.hair) look.kart.hair = shade(look.hair, 30);
@@ -8061,20 +8535,46 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var bx = 18 * scale, by = 18 * scale;
     var bw = 210 * scale, bh = 16 * scale;
     if (me) {
-      bar(ctx, bx, by, bw, bh, me.hp / 100, me.hp > 50 ? '#4fd97a' : me.hp > 25 ? '#ffcf5b' : '#ff5a3c');
+      // health is a share of this fighter's own maximum, not of 100: max health
+      // is 100 + (rating - 90) * 0.5, so it runs 93 to 114 across the cast and a
+      // 114 hp fighter's bar was pinned full from 100 upward
+      var maxHp = me.maxHp || 100;
+      bar(ctx, bx, by, bw, bh, me.hp / maxHp, me.hp > maxHp * 0.5 ? '#4fd97a' : me.hp > maxHp * 0.25 ? '#ffcf5b' : '#ff5a3c');
       bar(ctx, bx, by + bh + 6 * scale, bw * 0.8, bh * 0.62, me.jet / 100, '#5ec8ff');
-      ctx.font = '600 ' + Math.round(12 * scale) + 'px system-ui, sans-serif';
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      ctx.fillText(Math.ceil(me.hp) + '', bx + bw + 8 * scale, by + bh - 2 * scale);
+      // both bars carry a number and a label, in a pill just off the track end.
+      // The text is drawn left-aligned inside the pill: it used to inherit the
+      // centre alignment left over from the button icons, so the digits were
+      // centred on the pill's left edge and the number was clipped by it.
+      ctx.textAlign = 'left';
+      var pillPad = 5 * scale;
+      function pill(txt, lbl, numFont, lblFont, px, py, ph) {
+        ctx.font = '700 ' + Math.round(numFont) + 'px system-ui, sans-serif';
+        var nw = ctx.measureText(txt).width;
+        ctx.font = '600 ' + Math.round(lblFont) + 'px system-ui, sans-serif';
+        var lw = ctx.measureText(lbl).width;
+        var pw = pillPad * 2 + nw + 4 * scale + lw;
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
+        roundRect(ctx, px, py - 2 * scale, pw, ph + 4 * scale, 5 * scale);
+        ctx.fill();
+        ctx.font = '700 ' + Math.round(numFont) + 'px system-ui, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(txt, px + pillPad, py + ph - 3 * scale);
+        ctx.font = '600 ' + Math.round(lblFont) + 'px system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        ctx.fillText(lbl, px + pillPad + nw + 4 * scale, py + ph - 4 * scale);
+      }
+      pill(Math.ceil(me.hp) + '', I18N.t('hp'), 12 * scale, 9 * scale, bx + bw + 5 * scale, by, bh);
+      var jbh = bh * 0.62;
+      pill(Math.round(me.jet) + '', I18N.t('fuel'), 11 * scale, 9 * scale, bx + bw * 0.8 + 5 * scale, by + bh + 6 * scale, jbh);
     }
 
     // weapon + ammo bottom center. Numbers are drawn as separate pure-digit runs:
     // in an RTL page a mixed "12 / 90" string gets reordered by bidi.
     if (me) {
       var wpn = SIM.WEAPONS[me.weapon];
-      var boxW = 150 * scale, boxH = 40 * scale, cy = h - 46 * scale;
+      var boxW = 150 * scale, boxH = 46 * scale, cy = h - 50 * scale;
       ctx.fillStyle = 'rgba(0,0,0,0.42)';
-      roundRect(ctx, w / 2 - boxW / 2, h - 70 * scale, boxW, boxH, 9);
+      roundRect(ctx, w / 2 - boxW / 2, h - 74 * scale, boxW, boxH, 9);
       ctx.fill();
       ctx.textAlign = 'left';
       ctx.font = '800 ' + Math.round(17 * scale) + 'px system-ui, sans-serif';
@@ -8099,9 +8599,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         ctx.fillText(resStr, sx + slashW + gap, cy);
       }
       ctx.textAlign = 'center';
-      ctx.font = '600 ' + Math.round(11 * scale) + 'px system-ui, sans-serif';
-      ctx.fillStyle = 'rgba(255,255,255,0.62)';
-      ctx.fillText(I18N.t('w_' + me.weapon), w / 2, h - 35 * scale);
+      ctx.font = '700 ' + Math.round(12 * scale) + 'px system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.fillText(I18N.t('w_' + me.weapon), w / 2, h - 36 * scale);
       ctx.textAlign = 'left';
     }
 
@@ -9046,6 +9546,2115 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
 </script>
 <script>
+/* ==== src/intro.js ==== */
+/* ============================================================
+   ALEX MILITIA - opening title sequence
+
+   One continuous take, twelve seconds, drawn on the game's own canvas with
+   the game's own fighters. No video, no images, no webfonts: the plate is the
+   qaitbay map rendered once into an offscreen canvas, and everything else is
+   code. Skippable from the first moment, plays once, replayable from Settings.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var DUR = 12.0;
+  var PW = 1900, PH = 1000;         // plate size in world units
+  var SW = 1780;                    // safe width: keeps the dolly from showing the plate edge
+  var MINW = 1000;                  // narrowest world width the frame may show, so the cast always fits
+  var Z0 = 1.16, Z1 = 1.0;          // pull-back range
+  var T_PULL = 1.10, T_WAVES = 2.80, T_DOLLY = 6.20, T_WIPE = 8.60, T_END = 10.60;
+
+  var st = {
+    on: false, t: 0, plate: null, ground: 0, camX: 0, camY: 0, cast: null,
+    dust: [], motes: null, done: false, onDone: null, dpr: 1
+  };
+
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function easeOutCubic(u) { return 1 - Math.pow(1 - u, 3); }
+  function easeInOutCubic(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+  function easeOutBack(u) { var c = 1.70158; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); }
+
+  /* a fixed ragged edge for the paint wipe: generated once, never per frame */
+  var EDGE = (function () {
+    var seed = 1337, out = [];
+    for (var i = 0; i < 48; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      out.push(((seed / 0x7fffffff) * 2 - 1));
+    }
+    return out;
+  })();
+
+  /* ---------- build: the plate and the cast line ---------- */
+  function build() {
+    if (st.plate) return;
+    var __t0 = performance.now();
+    var map = ARENA.MAPS.filter(function (m) { return m.id === 'qaitbay'; })[0] || ARENA.MAPS[0];
+    var ground = map.groundY || (map.world.h * 0.8);
+    st.ground = ground;
+    st.lineX = 1800;
+    st.camX = Math.round((map.world.w - PW) / 2);
+    st.camY = Math.round(ground - PH * 0.80);
+
+    var cv = document.createElement('canvas');
+    cv.width = PW; cv.height = PH;
+    var c2 = cv.getContext('2d');
+    var demo = SIM.createMatch({ mapId: map.id, mode: 'ffa', duration: 0, scoreToWin: 0, players: [] });
+    var cam = { x: st.camX, y: st.camY, w: PW, h: PH };
+    demo.pickups = [];   // the title frame places its own pickup on the ground
+    RENDER.drawWorld(c2, demo, cam, 1.5, { lang: 'ar', brand: 'private', localId: 0 });
+    st.plate = cv;
+    retouchPlate(c2);
+    try {
+      var tr = c2.getImageData(0, 0, PW, 3).data, r0 = 0, g0 = 0, b0 = 0, n0 = 0;
+      for (var pi = 0; pi < tr.length; pi += 4) { r0 += tr[pi]; g0 += tr[pi+1]; b0 += tr[pi+2]; n0++; }
+      st.skyTop = 'rgb(' + Math.round(r0/n0) + ',' + Math.round(g0/n0) + ',' + Math.round(b0/n0) + ')';
+      var br = c2.getImageData(0, PH - 3, PW, 3).data, r1 = 0, g1 = 0, b1 = 0, n1 = 0;
+      for (var pj = 0; pj < br.length; pj += 4) { r1 += br[pj]; g1 += br[pj+1]; b1 += br[pj+2]; n1++; }
+      st.dustBot = 'rgb(' + Math.round(r1/n1) + ',' + Math.round(g1/n1) + ',' + Math.round(b1/n1) + ')';
+    } catch (e) { st.skyTop = '#2b3944'; }
+
+    // the eighteen, spread along the ground in two staggered ranks
+    var list = CAST.LIST;
+    var n = list.length;
+    var span = 700;
+    var x0 = st.lineX - span / 2;
+    st.cast = list.map(function (c, i) {
+      var back = i % 2 === 1;
+      return {
+        cast: c,
+        look: c.look,
+        hx: x0 + span * (i / (n - 1)),
+        hy: ground - 60 - (back ? 18 : 0),
+        back: back,
+        wave: Math.floor(i / 6),
+        delay: Math.floor(i / 6) * 0.9 + (i % 6) * 0.09,
+        side: i % 2 === 0 ? -1 : 1,
+        landed: false,
+        aim: (i < n / 2) ? (-0.12 + (i % 3) * 0.16) : (Math.PI + 0.12 - (i % 3) * 0.16),
+        bob: (i * 1.7) % 6.283
+      };
+    });
+
+    // fighters who stand under a billboard land on the spot: a jetpack descent there
+    // would drop them in front of the poster, which reads as soldiers stuck on the ad
+    var bbs = (map.props || []).filter(function (p) { return p.t === 'billboard'; });
+    st.cast.forEach(function (c) {
+      for (var b = 0; b < bbs.length; b++) {
+        var bx0 = st.camX + bbs[b].x - 30, bx1 = st.camX + bbs[b].x + bbs[b].w + 30;
+        if (c.hx > bx0 && c.hx < bx1) { c.noFly = true; c.delay = 0; c.landed = true; }
+      }
+    });
+
+    st.buildMs = Math.round(performance.now() - __t0);
+
+    // dust motes for the last shot
+    st.motes = [];
+    for (var m = 0; m < 14; m++) {
+      st.motes.push({ x: Math.random() * PW, y: Math.random() * PH, s: 0.6 + Math.random() * 1.6, v: 6 + Math.random() * 14, a: 0.1 + Math.random() * 0.25 });
+    }
+  }
+
+
+  /* ---------- plate dressing, plate only ----------
+     Two fixes live here and nowhere else: a floating pickup platform is lifted
+     out of the sky, and the wall the cast stands against gets a base course,
+     plaster grain and a shadow so it stops reading as a cardboard box.
+     Nothing here touches the map renderer; it paints on the finished plate. */
+  function retouchPlate(c2) {
+    var ground = st.ground;
+    var toX = function (wx) { return wx - st.camX; };
+    var toY = function (wy) { return wy - st.camY; };
+
+    // --- 1. the platform that floats in open sky above the left of the cast ---
+    var px0 = toX(st.lineX - 372), px1 = toX(st.lineX - 176);
+    var py0 = toY(ground - 272), py1 = toY(ground - 196);
+    var w = Math.round(px1 - px0), hh = Math.round(py1 - py0);
+    if (w > 4 && hh > 4 && px0 >= 0 && py0 > 8 && px1 < PW && py1 < PH) {
+      var band = document.createElement('canvas');
+      band.width = w; band.height = hh;
+      var b2 = band.getContext('2d');
+      // stretch the sky from just below the platform into the hole it leaves
+      b2.drawImage(cvRef(), px0, py1 + 4, w, 3, 0, 0, w, hh);
+      // feather the patch so it has no edges
+      b2.globalCompositeOperation = 'destination-in';
+      var mask = b2.createLinearGradient(0, 0, w, 0);
+      mask.addColorStop(0, 'rgba(0,0,0,0)');
+      mask.addColorStop(0.14, 'rgba(0,0,0,1)');
+      mask.addColorStop(0.86, 'rgba(0,0,0,1)');
+      mask.addColorStop(1, 'rgba(0,0,0,0)');
+      b2.fillStyle = mask;
+      b2.fillRect(0, 0, w, hh);
+      var m2 = b2.createLinearGradient(0, 0, 0, hh);
+      m2.addColorStop(0, 'rgba(0,0,0,0)');
+      m2.addColorStop(0.18, 'rgba(0,0,0,1)');
+      m2.addColorStop(0.82, 'rgba(0,0,0,1)');
+      m2.addColorStop(1, 'rgba(0,0,0,0)');
+      b2.fillStyle = m2;
+      b2.fillRect(0, 0, w, hh);
+      c2.drawImage(band, px0, py0);
+    }
+
+    // --- 2b. the sky and the water: no floating platform edges, no tiled reflection ---
+    // The plate is the map's own render, so it carries the map's floating platforms and
+    // its three tiled copies of the skyline reflection. At the intro camera the tiles
+    // show as hard vertical seams and a bright rectangle, and the platforms read as
+    // pale slabs hanging in open air. Both are painted out here, on the plate only.
+    var feet2 = toY(ground);
+    var m2b = ARENA.MAPS.filter(function (mm) { return mm.id === 'qaitbay'; })[0];
+    var solids2 = (m2b && m2b.solids) || [];
+    var props2 = (m2b && m2b.props) || [];
+    var bbKeep = [];   // the billboard's own pixels, kept to put back in front of anything painted over it
+    var seaT = Math.round(feet2) - 204, seaB = PH - 2;
+
+    // (a) every platform that hangs in open sky above the water line
+    for (var si = 0; si < solids2.length; si++) {
+      var s5 = solids2[si];
+      if (!(s5.h <= 44 && s5.y > 0)) continue;
+      patchOut(c2, s5.x - 12, s5.y - 14, s5.x + s5.w + 12, s5.y + s5.h + 18);
+    }
+
+    // (b) the water: the map's reflection is three tiled copies of the skyline, so the
+    // band carries hard vertical seams and the sun glint meets them as a bright
+    // rectangle. Smooth the band across (seams are vertical, the sea is not) and lay a
+    // broken sun streak with chop on it, so it reads as light on water.
+    if (seaB - seaT > 40) {
+      var sh2 = seaB - seaT;
+      // the billboard stands in this band: keep a crisp copy and put it back after
+      var keep = bbKeep;
+      for (var bi = 0; bi < props2.length; bi++) {
+        var bp = props2[bi];
+        if (bp.t !== 'billboard') continue;
+        var rects = [
+          [bp.x - 10, bp.y - 10, bp.w + 20, bp.h + 22],          // the poster and its frame
+          [bp.x + 13, bp.y + bp.h, 14, 94],                       // the two legs
+          [bp.x + bp.w - 27, bp.y + bp.h, 14, 94]
+        ];
+        for (var ri = 0; ri < rects.length; ri++) {
+          var kx = Math.max(0, rects[ri][0]), ky = Math.max(0, rects[ri][1]);
+          var kw = Math.min(PW - kx, rects[ri][2]), kh = Math.min(PH - ky, rects[ri][3]);
+          if (kw < 4 || kh < 4) continue;
+          var kc = document.createElement('canvas'); kc.width = kw; kc.height = kh;
+          kc.getContext('2d').drawImage(c2.canvas, kx, ky, kw, kh, 0, 0, kw, kh);
+          keep.push({ x: kx, y: ky, w: kw, h: kh, c: kc });
+        }
+      }
+
+      var band = document.createElement('canvas');
+      band.width = PW; band.height = sh2;
+      var b3 = band.getContext('2d');
+      b3.drawImage(c2.canvas, 0, seaT, PW, sh2, 0, 0, PW, sh2);
+      // squash across, then stretch back: a horizontal-only blur wide enough to take
+      // the tiled seams out, which a plain blur cannot reach without softening the sea
+      var bl = document.createElement('canvas');
+      bl.width = Math.round(PW / 34); bl.height = sh2;
+      var b4 = bl.getContext('2d');
+      b4.filter = 'blur(2px)';
+      b4.drawImage(band, 0, 0, PW, sh2, 0, 0, bl.width, sh2);
+      b4.filter = 'none';
+      var up = document.createElement('canvas');
+      up.width = PW; up.height = sh2;
+      var b5 = up.getContext('2d');
+      b5.imageSmoothingEnabled = true;
+      b5.imageSmoothingQuality = 'high';
+      b5.drawImage(bl, 0, 0, bl.width, sh2, 0, 0, PW, sh2);
+      // feather the top so the smoothed band shows no line of its own
+      var gm = b5.createLinearGradient(0, 0, 0, sh2);
+      gm.addColorStop(0, 'rgba(0,0,0,0)');
+      gm.addColorStop(0.2, 'rgba(0,0,0,1)');
+      gm.addColorStop(1, 'rgba(0,0,0,1)');
+      b5.globalCompositeOperation = 'destination-in';
+      b5.fillStyle = gm; b5.fillRect(0, 0, PW, sh2);
+      c2.drawImage(up, 0, seaT);
+
+      // the sun on the water: a broken vertical streak, soft ended, with chop around it
+      var sunX = PW * 0.62;
+      var glow = c2.createRadialGradient(sunX, seaT + 44, 6, sunX, seaT + 44, 150);
+      glow.addColorStop(0, 'rgba(255,238,204,0.07)');
+      glow.addColorStop(0.6, 'rgba(255,232,196,0.03)');
+      glow.addColorStop(1, 'rgba(255,228,190,0)');
+      c2.fillStyle = glow;
+      c2.fillRect(0, seaT, PW, sh2);
+      var seed = 987654321;
+      var rndf = function () { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+      for (var q2 = 0; q2 < 26; q2++) {
+        var sx2 = sunX + (rndf() - 0.5) * 150;
+        var sy2 = seaT + 16 + rndf() * (sh2 - 46);
+        var bw2 = 3 + rndf() * 7, bh2 = 10 + rndf() * 40;
+        var al2 = 0.035 + rndf() * 0.075;
+        var g5 = c2.createLinearGradient(sx2, sy2, sx2, sy2 + bh2);
+        g5.addColorStop(0, 'rgba(255,246,220,0)');
+        g5.addColorStop(0.5, 'rgba(255,246,220,' + al2.toFixed(3) + ')');
+        g5.addColorStop(1, 'rgba(255,246,220,0)');
+        c2.fillStyle = g5;
+        c2.beginPath();
+        if (c2.roundRect) c2.roundRect(sx2 - bw2 / 2, sy2, bw2, bh2, bw2 / 2);
+        else c2.rect(sx2 - bw2 / 2, sy2, bw2, bh2);
+        c2.fill();
+      }
+      for (var q3 = 0; q3 < 40; q3++) {
+        var hx2 = sunX + (rndf() - 0.5) * 280;
+        var hy2 = seaT + 20 + rndf() * (sh2 - 50);
+        var hw2 = 8 + rndf() * 26;
+        c2.fillStyle = 'rgba(255,246,224,' + (0.025 + rndf() * 0.05).toFixed(3) + ')';
+        c2.fillRect(hx2 - hw2 / 2, hy2, hw2, 1.6);
+      }
+      for (var ki = 0; ki < keep.length; ki++) {
+        c2.drawImage(keep[ki].c, keep[ki].x, keep[ki].y);
+      }
+    }
+
+    // --- 2. the wall ends at the ground line ---
+    // In the map the wall face is drawn on past the ground plane, so at this zoom it
+    // reads as a column the cast stands in front of. Paint the ground back over
+    // everything below the feet line, carrying the ground's own shading in from
+    // just outside the wall.
+    var X0 = st.lineX - 205, X1 = st.lineX + 135;      // the wall, world units
+    var CAP_T = ground - 160, CAP_B = ground - 110;    // the cornice band
+    var PIER = 62;                                     // the corner pier, left end
+    var wx0 = toX(X0), wx1 = toX(X1);
+    var ww = Math.round(wx1 - wx0);
+    var feet = toY(ground);
+    if (ww > 8 && feet > 4 && feet < PH - 4 && wx0 > 8 && wx1 < PW - 8) {
+      var rgtX = Math.min(Math.round(wx1) + 150, PW - 8);
+      var REPAINT_GROUND = false;   // the new wall ends at the ground, so the old column patch is off
+      if (REPAINT_GROUND) for (var ry = Math.round(feet); ry < PH; ry++) {
+        var s1 = c2.getImageData(Math.round(wx0) - 40, ry, 3, 1).data;
+        var sr = (s1[0] + s1[4] + s1[8]) / 3;
+        var sg4 = (s1[1] + s1[5] + s1[9]) / 3;
+        var sb = (s1[2] + s1[6] + s1[10]) / 3;
+        var s2 = c2.getImageData(rgtX, ry, 3, 1).data;
+        var tr = (s2[0] + s2[4] + s2[8]) / 3;
+        var tg = (s2[1] + s2[5] + s2[9]) / 3;
+        var tb = (s2[2] + s2[6] + s2[10]) / 3;
+        // only trust the right-hand sample while it still belongs to the same ground
+        if (Math.abs(tr - sr) + Math.abs(tg - sg4) + Math.abs(tb - sb) > 54) { tr = sr; tg = sg4; tb = sb; }
+        var gl = c2.createLinearGradient(wx0, 0, wx1, 0);
+        gl.addColorStop(0, 'rgb(' + Math.round(sr) + ',' + Math.round(sg4) + ',' + Math.round(sb) + ')');
+        gl.addColorStop(1, 'rgb(' + Math.round(tr) + ',' + Math.round(tg) + ',' + Math.round(tb) + ')');
+        c2.fillStyle = gl;
+        c2.fillRect(wx0, ry, ww, 1);
+      }
+      if (REPAINT_GROUND) {
+      // blend the original ground back at both ends: an opaque patch would show its
+      // own vertical edge where it meets the beach and the water either side
+      var fe = Math.min(48, Math.round(ww * 0.18));
+      var rowsN = PH - Math.round(feet);
+      if (fe > 6 && rowsN > 4) {
+        var ec = document.createElement('canvas'); ec.width = ww; ec.height = rowsN;
+        var e2 = ec.getContext('2d');
+        e2.drawImage(c2.canvas, Math.round(wx0), Math.round(feet), ww, rowsN, 0, 0, ww, rowsN);
+        e2.globalCompositeOperation = 'destination-in';
+        var ex = e2.createLinearGradient(0, 0, ww, 0);
+        ex.addColorStop(0, 'rgba(0,0,0,1)');
+        ex.addColorStop(fe / ww, 'rgba(0,0,0,0)');
+        ex.addColorStop(1 - fe / ww, 'rgba(0,0,0,0)');
+        ex.addColorStop(1, 'rgba(0,0,0,1)');
+        e2.fillStyle = ex; e2.fillRect(0, 0, ww, rowsN);
+        c2.drawImage(ec, Math.round(wx0), Math.round(feet));
+      }
+
+      }
+
+      // the wall's contact shadow on the ground it now sits on
+      var csh = c2.createLinearGradient(0, feet, 0, feet + 26);
+      csh.addColorStop(0, 'rgba(26,20,14,0.42)');
+      csh.addColorStop(1, 'rgba(26,20,14,0)');
+      c2.fillStyle = csh;
+      c2.fillRect(wx0, feet, ww, 26);
+    }
+
+    // --- 3. the wall: one tan wall with shallow depth, painted on the plate ---
+    // Geometry first: a corner pier standing proud of the face, a cornice that steps
+    // forward over the two outer bays and back over the middle one, a stone plinth.
+    // Then material: plaster grain and tonal drift. Then light: a lit top edge, and
+    // contact shadows at every joint, under the cornice and at the foot.
+    var wallTop = toY(CAP_T), wallBot = feet;
+    if (ww > 8 && wallTop > 4 && wallBot > wallTop + 40) {
+      var faceTop = toY(CAP_B);
+      var pierX1 = toX(X0 + PIER);
+      var bayA = toX(X0 + 105), bayB = toX(X0 + 235);
+      var seed = 20250925;
+      var rnd = function () { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+      var grad = function (x0, y0, x1, y1, stops) {
+        var g = c2.createLinearGradient(x0, y0, x1, y1);
+        for (var i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+        return g;
+      };
+
+      c2.save();
+      c2.beginPath();
+      c2.rect(wx0 - 2, wallTop - 14, ww + 4, (wallBot - wallTop) + 16);
+      c2.clip();
+
+      // the face, painted flat so nothing of the old facade fights the new depth
+      c2.fillStyle = grad(0, wallTop, 0, wallBot, [
+        [0, '#cdb589'], [0.5, '#c3a97c'], [1, '#a98f64']
+      ]);
+      c2.fillRect(wx0, wallTop, ww, wallBot - wallTop);
+
+      // the middle bay sits back, so the wall reads as sections and not one slab
+      c2.fillStyle = 'rgba(44,30,16,0.18)';
+      c2.fillRect(bayA, wallTop, bayB - bayA, wallBot - wallTop);
+      c2.fillStyle = grad(bayA, 0, bayA + 26, 0, [[0, 'rgba(40,28,16,0.30)'], [1, 'rgba(40,28,16,0)']]);
+      c2.fillRect(bayA, wallTop, 26, wallBot - wallTop);
+      c2.fillStyle = grad(bayB, 0, bayB - 26, 0, [[0, 'rgba(40,28,16,0.30)'], [1, 'rgba(40,28,16,0)']]);
+      c2.fillRect(bayB - 26, wallTop, 26, wallBot - wallTop);
+
+      // the corner pier: the wall's own thickness, turned into the light
+      c2.fillStyle = grad(wx0, 0, pierX1, 0, [
+        [0, '#d8c194'], [0.5, '#cab083'], [1, '#b1966a']
+      ]);
+      c2.fillRect(wx0, wallTop, pierX1 - wx0, wallBot - wallTop);
+      c2.fillStyle = grad(pierX1, 0, pierX1 + 24, 0, [[0, 'rgba(40,28,14,0.46)'], [1, 'rgba(44,32,20,0)']]);
+      c2.fillRect(pierX1, wallTop, 24, wallBot - wallTop);
+      c2.fillStyle = 'rgba(255,244,214,0.42)';
+      c2.fillRect(wx0, wallTop, 2.5, wallBot - wallTop);
+      c2.fillStyle = 'rgba(38,28,18,0.26)';
+      c2.fillRect(wx0 - 1.5, wallTop, 1.5, wallBot - wallTop);
+
+      // plaster: grain coarse enough to survive the downscale, plus damp streaks
+      var blotches = Math.round(ww * (wallBot - wallTop) / 150);
+      for (var i = 0; i < blotches; i++) {
+        var bxx = wx0 + rnd() * ww, byy = wallTop + rnd() * (wallBot - wallTop);
+        var rad = 1.6 + rnd() * 6;
+        c2.fillStyle = rnd() < 0.52
+          ? 'rgba(78,60,40,' + (0.03 + rnd() * 0.055).toFixed(3) + ')'
+          : 'rgba(255,248,230,' + (0.03 + rnd() * 0.06).toFixed(3) + ')';
+        c2.beginPath(); c2.arc(bxx, byy, rad, 0, 6.2832); c2.fill();
+      }
+      for (var q2 = 0; q2 < 9; q2++) {
+        var qx = wx0 + rnd() * ww, qy = wallTop + rnd() * (wallBot - wallTop);
+        var qr = 34 + rnd() * 62;
+        var qg = c2.createRadialGradient(qx, qy, 1, qx, qy, qr);
+        var qa = (0.035 + rnd() * 0.045).toFixed(3);
+        var qd = rnd() < 0.5;
+        qg.addColorStop(0, (qd ? 'rgba(66,50,32,' : 'rgba(255,246,224,') + qa + ')');
+        qg.addColorStop(1, (qd ? 'rgba(66,50,32,0)' : 'rgba(255,246,224,0)'));
+        c2.fillStyle = qg;
+        c2.fillRect(wx0, wallTop, ww, wallBot - wallTop);
+      }
+      for (var k2 = 0; k2 < Math.max(3, Math.round(ww / 40)); k2++) {
+        var sx = wx0 + rnd() * ww, sw = 5 + rnd() * 15;
+        c2.fillStyle = grad(0, wallTop, 0, wallBot, [
+          [0, 'rgba(84,66,46,0)'], [0.6, 'rgba(84,66,46,0.05)'], [1, 'rgba(84,66,46,0.12)']
+        ]);
+        c2.fillRect(sx, wallTop, sw, wallBot - wallTop);
+      }
+
+      // a shallow falloff from the sun side, so the face is lit and not tinted flat
+      c2.fillStyle = grad(wx0, 0, wx1, 0, [
+        [0, 'rgba(38,28,16,0.10)'], [0.55, 'rgba(38,28,16,0.02)'], [1, 'rgba(255,238,204,0.07)']
+      ]);
+      c2.fillRect(wx0, wallTop, ww, wallBot - wallTop);
+
+      // the stone plinth: two courses, joints thick enough to count on a phone
+      var ch = 32, bw = 96, plinthH = ch * 2, pt = wallBot - plinthH;
+      if (pt > wallTop + 20) {
+        c2.fillStyle = 'rgba(96,78,58,0.18)';
+        c2.fillRect(wx0, pt, ww, plinthH);
+        for (var pr = 0; pr < 2; pr++) {
+          var py2 = pt + pr * ch;
+          c2.fillStyle = 'rgba(46,34,22,0.42)';
+          c2.fillRect(wx0, py2, ww, 3.4);
+          c2.fillStyle = 'rgba(255,246,224,0.24)';
+          c2.fillRect(wx0, py2 + 3.4, ww, 2.2);
+          for (var bx3 = wx0 + pr * bw * 0.5; bx3 < wx0 + ww; bx3 += bw) {
+            c2.fillStyle = 'rgba(46,34,22,0.38)';
+            c2.fillRect(bx3, py2 + 5.6, 4, ch - 5.6);
+            c2.fillStyle = 'rgba(255,246,224,0.16)';
+            c2.fillRect(bx3 + 4, py2 + 5.6, 1.6, ch - 5.6);
+          }
+        }
+        c2.fillStyle = 'rgba(255,247,226,0.26)';
+        c2.fillRect(wx0, pt - 2.6, ww, 2.6);
+        c2.fillStyle = 'rgba(30,22,14,0.24)';
+        c2.fillRect(wx0, pt + 1.4, ww, 3);
+      }
+
+      // the cornice: three blocks, the outer two stepped forward, all with a top face
+      // one continuous roofline: every block shares the same top edge, and the
+      // projecting and recessed bays read through the step under the cornice and
+      // the shadow it throws, never through a change in height.
+      var blocks = [[wx0, bayA, 7, 0], [bayA, bayB, -9, 0], [bayB, wx1, 7, 0]];
+      for (var bi = 0; bi < blocks.length; bi++) {
+        var bx0 = blocks[bi][0], bx1 = blocks[bi][1], step = blocks[bi][2], lift = blocks[bi][3];
+        // the cornice is one band across the whole run: same top, same underside.
+        // Depth is carried by tone and by the shadow at each joint, never by height.
+        var bBot = faceTop, bTop = wallTop;
+        // fascia
+        c2.fillStyle = grad(0, bTop, 0, bBot, [
+          [0, '#8b8271'], [0.35, '#7e7565'], [1, '#6b6355']
+        ]);
+        c2.fillRect(bx0, bTop + 12, bx1 - bx0, bBot - bTop - 12);
+        // the top face, catching the sky
+        c2.fillStyle = grad(0, bTop, 0, bTop + 12, [
+          [0, '#a89d85'], [1, '#948a74']
+        ]);
+        c2.fillRect(bx0, bTop, bx1 - bx0, 12);
+        c2.fillStyle = 'rgba(255,246,222,0.22)';
+        c2.fillRect(bx0, bTop, bx1 - bx0, 1.6);
+        // where the top face turns down into the fascia, so it reads as a cornice
+        // and not a box sitting on the wall
+        c2.fillStyle = 'rgba(30,24,16,0.34)';
+        c2.fillRect(bx0, bTop + 12, bx1 - bx0, 2.2);
+        // the joint between two blocks reads as a joint in one wall: a cut line
+        // with its light edge, and the shadow the projecting bay throws across the
+        // recessed one. No height change, so no gap and no sky.
+        if (bi > 0) {
+          c2.fillStyle = 'rgba(30,26,20,0.42)';
+          c2.fillRect(bx0 - 1.2, bTop, 2.4, bBot - bTop);
+          c2.fillStyle = 'rgba(255,246,222,0.20)';
+          c2.fillRect(bx0 + 1.2, bTop, 1.4, bBot - bTop);
+          var recessRight = (blocks[bi][2] < 0);
+          var sgx = recessRight ? bx0 + 2.6 : bx0 - 2.6;
+          var sgw = 16;
+          var sgr = recessRight ? grad(sgx, 0, sgx + sgw, 0, [[0, 'rgba(34,26,16,0.30)'], [1, 'rgba(34,26,16,0)']])
+                                : grad(sgx, 0, sgx - sgw, 0, [[0, 'rgba(34,26,16,0.30)'], [1, 'rgba(34,26,16,0)']]);
+          c2.fillStyle = sgr;
+          c2.fillRect(recessRight ? sgx : sgx - sgw, bTop, sgw, bBot - bTop);
+        }
+        // the drip shadow on the face under this block
+        c2.fillStyle = grad(0, bBot, 0, bBot + 20, [[0, 'rgba(34,26,16,0.34)'], [1, 'rgba(34,26,16,0)']]);
+        c2.fillRect(bx0, bBot, bx1 - bx0, 20);
+      }
+      // the cornice's left end, showing the thickness of the whole thing
+      c2.fillStyle = 'rgba(36,30,22,0.34)';
+      c2.fillRect(wx0, wallTop - 9, 7, faceTop + 7 - wallTop + 9);
+      c2.fillStyle = 'rgba(255,250,238,0.34)';
+      c2.fillRect(wx0, wallTop - 9, 2, faceTop + 7 - wallTop + 9);
+
+      // the right end of the wall turns away from the light, so it goes dark
+      c2.fillStyle = grad(wx1, 0, wx1 - 12, 0, [[0, 'rgba(34,26,16,0.40)'], [1, 'rgba(34,26,16,0)']]);
+      c2.fillRect(wx1 - 12, wallTop - 9, 12, faceTop + 7 - wallTop + 9);
+      c2.fillStyle = 'rgba(30,24,16,0.30)';
+      c2.fillRect(wx1 - 1.5, wallTop - 9, 1.5, faceTop + 7 - wallTop + 9);
+
+      // the billboard stands in front of the wall at its right end. Only the poster
+      // and its frame come back: the legs are left alone, so the wall stays continuous
+      // behind them and no rectangle of old sky is stamped over the wall.
+      for (var bk = 0; bk < props2.length; bk++) {
+        if (props2[bk].t !== 'billboard') continue;
+        var bpx = props2[bk].x - 6, bpy = props2[bk].y - 6;
+        var bpw = props2[bk].w + 12, bph = props2[bk].h + 12;
+        if (bpx > wx0 && bpx < wx1 && bpy > wallTop - 14) {
+          var kk2 = null;
+          for (var ki = 0; ki < bbKeep.length; ki++) {
+            if (Math.abs(bbKeep[ki].x - Math.max(0, bpx)) < 3 && bbKeep[ki].h > bph) kk2 = bbKeep[ki];
+          }
+          // the kept canvas starts a few pixels outside the poster, so its origin is
+          // mapped back to the plate exactly rather than assumed to be the poster corner
+          if (kk2) c2.drawImage(kk2.c, bpx - kk2.x, bpy - kk2.y, bpw, bph, bpx, bpy, bpw, bph);
+        }
+      }
+
+      // the flagpole runs in front of the wall, so it is put back on top of it
+      var poleX = toX(st.lineX - 32);
+      c2.fillStyle = 'rgb(206,203,197)';
+      c2.fillRect(poleX, wallTop + 2, 4, wallBot - wallTop - 2);
+      c2.fillStyle = 'rgba(120,116,108,0.55)';
+      c2.fillRect(poleX + 4, wallTop + 2, 1.4, wallBot - wallTop - 2);
+      c2.fillStyle = 'rgba(28,22,16,0.16)';
+      c2.fillRect(poleX + 5.4, wallTop + 2, 3, wallBot - wallTop - 2);
+
+      c2.restore();
+    }
+
+    // --- 4. the health pickup: off the sky and onto the ground ---
+    // The map draws its pickups in the air, which reads as a floating icon in the
+    // title frame. The wall now covers the one that hung over the cornice, and this
+    // one is set on the ground in the foreground with a contact shadow under it.
+    if (globalThis.ART && ART.drawPickup) {
+      var pkX = toX(st.lineX - 424), pkY = toY(ground + 45);
+      var sh = c2.createRadialGradient(pkX, pkY + 19, 1, pkX, pkY + 19, 26);
+      sh.addColorStop(0, 'rgba(28,20,12,0.40)');
+      sh.addColorStop(0.6, 'rgba(28,20,12,0.16)');
+      sh.addColorStop(1, 'rgba(28,20,12,0)');
+      c2.save();
+      c2.beginPath();
+      c2.ellipse(pkX, pkY + 19, 26, 9, 0, 0, 6.2832);
+      c2.fillStyle = sh;
+      c2.fill();
+      c2.translate(pkX, pkY);
+      c2.scale(1.12, 1.12);
+      ART.drawPickup(c2, { x: 0, y: 0, kind: 'health', taken: false, bob: 0 }, 0, 'ar');
+      c2.restore();
+    }
+  }
+
+  /* ---------- paint a rectangle out of the plate ----------
+     Takes the row just above and the row just below, interpolates between them
+     column by column, and feathers all four edges so the patch has no seam. */
+  function patchOut(c2, x0, y0, x1, y1) {
+    x0 = Math.max(0, Math.round(x0)); y0 = Math.max(2, Math.round(y0));
+    x1 = Math.min(PW, Math.round(x1)); y1 = Math.min(PH - 3, Math.round(y1));
+    var w = x1 - x0, h = y1 - y0;
+    if (w < 6 || h < 6) return;
+    var top = c2.getImageData(x0, y0 - 2, w, 1).data;
+    var bot = c2.getImageData(x0, y1 + 2, w, 1).data;
+    var tmp = document.createElement('canvas');
+    tmp.width = w; tmp.height = h;
+    var t2 = tmp.getContext('2d');
+    var img = t2.createImageData(w, h);
+    for (var yy = 0; yy < h; yy++) {
+      var f = yy / (h - 1);
+      for (var xx = 0; xx < w; xx++) {
+        var i4 = xx * 4, o4 = (yy * w + xx) * 4;
+        img.data[o4] = top[i4] + (bot[i4] - top[i4]) * f;
+        img.data[o4 + 1] = top[i4 + 1] + (bot[i4 + 1] - top[i4 + 1]) * f;
+        img.data[o4 + 2] = top[i4 + 2] + (bot[i4 + 2] - top[i4 + 2]) * f;
+        img.data[o4 + 3] = 255;
+      }
+    }
+    t2.putImageData(img, 0, 0);
+    t2.globalCompositeOperation = 'destination-in';
+    var gx = t2.createLinearGradient(0, 0, w, 0);
+    gx.addColorStop(0, 'rgba(0,0,0,0)'); gx.addColorStop(0.12, 'rgba(0,0,0,1)');
+    gx.addColorStop(0.88, 'rgba(0,0,0,1)'); gx.addColorStop(1, 'rgba(0,0,0,0)');
+    t2.fillStyle = gx; t2.fillRect(0, 0, w, h);
+    var gy = t2.createLinearGradient(0, 0, 0, h);
+    gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(0.18, 'rgba(0,0,0,1)');
+    gy.addColorStop(0.82, 'rgba(0,0,0,1)'); gy.addColorStop(1, 'rgba(0,0,0,0)');
+    t2.fillStyle = gy; t2.fillRect(0, 0, w, h);
+    c2.drawImage(tmp, x0, y0);
+  }
+
+  function cvRef() { return st.plate; }
+
+  /* ---------- camera: the visible world height in units ---------- */
+  function viewH(t) {
+    if (t < T_WAVES) return 800;
+    if (t < T_DOLLY) return lerp(800, 470, easeInOutCubic((t - T_WAVES) / 2.2));
+    return 470;
+  }
+  function pan(t) {
+    if (t < T_DOLLY) return 0;
+    return -96 * easeInOutCubic(clamp((t - T_DOLLY) / 2.4, 0, 1));
+  }
+
+  /* ---------- the cast ---------- */
+  function fighterAt(c, t) {
+    var u = (t - c.delay) / 0.7;
+    if (u <= 0) return null;
+    var x, y, jet = false;
+    if (u < 1 && !c.noFly) {
+      var e = easeOutCubic(u);
+      x = lerp(c.hx + c.side * 520, c.hx, e);
+      y = lerp(c.hy - 340, c.hy, u * u * (3 - 2 * u));
+      jet = true;
+    } else {
+      x = c.hx;
+      y = c.hy + Math.sin(t * 2.4 + c.bob) * 1.4;
+      if (!c.landed) {
+        c.landed = true;
+        for (var i = 0; i < 6; i++) {
+          st.dust.push({
+            x: c.hx + 15 + (Math.random() - 0.5) * 26, y: c.hy + 58,
+            vx: (Math.random() - 0.5) * 90, vy: -20 - Math.random() * 50,
+            life: 0.34 + Math.random() * 0.16, age: 0, r: 2 + Math.random() * 3
+          });
+        }
+      }
+    }
+    return { x: x, y: y, jet: jet };
+  }
+
+  function drawCast(ctx, t) {
+    var order = st.cast.slice().sort(function (a, b) { return a.hy - b.hy; });
+    for (var i = 0; i < order.length; i++) {
+      var c = order[i];
+      var f = fighterAt(c, t);
+      if (!f) continue;
+      var p = {
+        x: f.x, y: f.y, w: 30, h: 60, vx: 0, vy: 0, aim: c.aim,
+        onGround: !f.jet, alive: true, jetOn: f.jet, walkPhase: 0,
+        hp: 100, hurt: 0, invuln: 0, recoil: 0, weapon: 'rifle', castId: c.cast.id
+      };
+      // contact shadow: grounds the feet against the wall instead of floating
+      var sg2 = ctx.createRadialGradient(f.x, f.y + 60, 1, f.x, f.y + 60, 26);
+      sg2.addColorStop(0, 'rgba(8,10,14,0.42)');
+      sg2.addColorStop(1, 'rgba(8,10,14,0)');
+      ctx.save();
+      ctx.translate(0, 0);
+      ctx.fillStyle = sg2;
+      ctx.beginPath();
+      ctx.ellipse(f.x, f.y + 60, 24, 7, 0, 0, 6.2832);
+      ctx.fill();
+      ctx.restore();
+      ART.drawFighter(ctx, p, c.look, t, { bake: false });
+    }
+  }
+
+  function stepDust(dt) {
+    for (var i = st.dust.length - 1; i >= 0; i--) {
+      var d = st.dust[i];
+      d.age += dt;
+      if (d.age > d.life) { st.dust.splice(i, 1); continue; }
+      d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 120 * dt;
+    }
+  }
+
+  /* ---------- screen-space pieces ---------- */
+  function titleFont(w) { return '800 ' + Math.round(Math.min(w * 0.068, 46)) + 'px system-ui, -apple-system, "Segoe UI", sans-serif'; }
+
+  function drawTitleRise(ctx, w, h, t) {
+    if (t > 2.7) return;
+    var p = clamp((t - 0.15) / 0.75, 0, 1);
+    var lineY = h * 0.50;
+    var a = t < 2.2 ? 1 : clamp(1 - (t - 2.2) / 0.5, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = a;
+
+    // the hairline of light at the horizon
+    var lw = w * easeOutCubic(clamp(t / 0.9, 0, 1));
+    var g = ctx.createLinearGradient(w / 2 - lw / 2, 0, w / 2 + lw / 2, 0);
+    g.addColorStop(0, 'rgba(255,206,120,0)');
+    g.addColorStop(0.5, 'rgba(255,226,168,0.95)');
+    g.addColorStop(1, 'rgba(255,206,120,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(w / 2 - lw / 2, lineY - 1, lw, 2);
+    ctx.fillStyle = 'rgba(255,190,110,0.22)';
+    ctx.fillRect(w / 2 - lw / 2, lineY - 8, lw, 16);
+
+    // the wordmark revealed upward out of the line, whole, so the letters keep their joins
+    ctx.beginPath();
+    ctx.rect(0, lineY - h * 0.30 * p, w, h * 0.30 * p);
+    ctx.clip();
+    var sc = ctx.createLinearGradient(0, lineY - h * 0.22, 0, lineY + h * 0.04);
+    sc.addColorStop(0, 'rgba(6,8,12,0)');
+    sc.addColorStop(0.7, 'rgba(6,8,12,0.55)');
+    sc.addColorStop(1, 'rgba(6,8,12,0.75)');
+    ctx.fillStyle = sc;
+    ctx.fillRect(0, lineY - h * 0.22, w, h * 0.26);
+    ctx.font = titleFont(w);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#fff3dc';
+    ctx.shadowColor = 'rgba(255,170,80,0.55)';
+    ctx.shadowBlur = 18;
+    ctx.fillText('مليشيا إسكندرية', w / 2, lineY - 6 + 26 * (1 - easeOutCubic(p)));
+    ctx.restore();
+  }
+
+  function drawWipe(ctx, w, h, t) {
+    var p = clamp((t - T_WIPE) / 0.5, 0, 1);
+    if (p <= 0 || p >= 1) return;
+    var x = lerp(-w * 0.35, w * 1.35, easeInOutCubic(p));
+    var bw = w * 0.42;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    for (var i = 0; i < EDGE.length; i++) {
+      ctx.lineTo(x + bw * 0.35 + EDGE[i] * w * 0.05, (h / EDGE.length) * i);
+    }
+    ctx.lineTo(x + bw, h);
+    ctx.lineTo(x + bw + w * 0.06, h);
+    for (var j = EDGE.length - 1; j >= 0; j--) {
+      ctx.lineTo(x + bw + w * 0.06 + EDGE[j] * w * 0.03, (h / EDGE.length) * j);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(10,12,16,0.92)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // the billboard owns the right third of the wide frame, so the closing title sits left of it
+  function titleX(w, h) { return (w / h > 1.6) ? w * 0.40 : w * 0.5; }
+
+  function drawSlam(ctx, w, h, t) {
+    var p = clamp((t - T_WIPE - 0.08) / 0.42, 0, 1);
+    if (p <= 0) return;
+    var sc = lerp(1.55, 1.0, easeOutBack(clamp(p * 2.2, 0, 1)));
+    var a = clamp(p * 3, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(titleX(w, h), h * 0.29);
+    ctx.scale(sc, sc);
+    ctx.font = titleFont(w);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff6e4';
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur = 24;
+    ctx.fillText('مليشيا إسكندرية', 0, 0);
+    ctx.restore();
+  }
+
+  function drawSubtitle(ctx, w, h, t, lang) {
+    var p = clamp((t - T_END) / 0.4, 0, 1);
+    if (p <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = p;
+    ctx.font = '600 ' + Math.round(Math.min(w * 0.028, 19)) + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,236,208,0.82)';
+    ctx.fillText(I18N.t('tagline') || '', titleX(w, h), h * 0.29 + Math.min(w * 0.068, 46) * 0.95);
+    ctx.restore();
+  }
+
+  function drawSkip(ctx, w, h, t) {
+    if (t < 0.6) return;
+    var a = clamp((t - 0.6) / 0.4, 0, 1) * clamp((DUR - 0.3 - t) / 0.4, 0, 1);
+    if (a <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = a * 0.72;
+    ctx.font = '600 12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff2d8';
+    ctx.fillText(I18N.t('introSkip'), w / 2, h - 18);
+    ctx.restore();
+  }
+
+  /* ---------- public ---------- */
+  function start() {
+    build();
+    st.t = 0; st.on = true; st.done = false;
+    st.dust.length = 0;
+    st.cast.forEach(function (c) { c.landed = false; });
+  }
+
+  function update(dt) {
+    if (globalThis.__INTRO_FREEZE) return;
+    if (!st.on) return;
+    st.t += dt;
+    stepDust(dt);
+    if (st.t >= DUR) finish();
+  }
+
+  function finish() {
+    if (!st.on) return;
+    st.on = false; st.done = true;
+    if (st.onDone) st.onDone();
+  }
+
+  function draw(ctx, w, h, dpr, t) {
+    var tt = (t === undefined ? st.t : t);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#080a0d';
+    ctx.fillRect(0, 0, w * dpr, h * dpr);
+
+    var vh = viewH(tt);
+    var scale = Math.min(h / vh, w / MINW);      // a narrow phone shows a wider world, not a cropped cast
+    if (w / scale > SW) scale = w / SW;          // never show past the plate edge
+    var cx = st.lineX + pan(tt);
+    var halfW = (w / scale) / 2;
+    cx = Math.max(st.camX + halfW, Math.min(st.camX + PW - halfW, cx));
+    // the poster is the hero of the closing frame: keep its whole frame and both legs
+    // inside the right edge at every width, by sliding the camera only as far as it can go
+    var bbR = st.camX + 1786;                       // billboard frame, plate x 1786
+    var need = bbR - (w / 2 - Math.max(16, w * 0.06)) / scale;
+    if (need > cx) cx = Math.min(st.camX + PW - halfW, need);
+    var gy = (w / h < 0.9) ? 0.74 : 0.84;      // where the ground sits on screen
+    var cy = st.ground - (h * (gy - 0.5)) / scale;
+    var visW = w / scale, visH = h / scale;
+    var vx = cx - visW / 2, vy = cy - visH / 2;
+    st.dbg = { scale: scale, cx: cx, cy: cy, w: w, h: h, vh: vh };
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * (w / 2 - cx * scale), dpr * (h / 2 - cy * scale));
+    ctx.imageSmoothingEnabled = true;
+    // fill the world box first, then stretch the plate's own edge rows into whatever is left,
+    // so a tall phone never shows a black band above or below the plate
+    if (vy < st.camY) {
+      var skyg = ctx.createLinearGradient(0, vy, 0, st.camY);
+      skyg.addColorStop(0, '#0d141a');
+      skyg.addColorStop(1, st.skyTop || '#2b3944');
+      ctx.fillStyle = skyg;
+      ctx.fillRect(vx, vy, visW, st.camY - vy);
+    }
+    if (vy + visH > st.camY + PH) {
+      var dg2 = ctx.createLinearGradient(0, st.camY + PH, 0, vy + visH);
+      dg2.addColorStop(0, st.dustBot || '#b7a68a');
+      dg2.addColorStop(1, '#6f6250');
+      ctx.fillStyle = dg2;
+      ctx.fillRect(vx, st.camY + PH, visW, (vy + visH) - (st.camY + PH));
+    }
+    ctx.drawImage(st.plate, st.camX, st.camY, PW, PH);
+
+    // dawn grade: warm at the horizon, cool at the top
+    var dg = ctx.createLinearGradient(0, st.ground - 620, 0, st.ground + 40);
+    dg.addColorStop(0, 'rgba(120,150,200,0.20)');
+    dg.addColorStop(0.55, 'rgba(255,168,96,0.20)');
+    dg.addColorStop(1, 'rgba(255,138,64,0.10)');
+    ctx.fillStyle = dg;
+    ctx.fillRect(vx, vy, visW, visH);
+    var sg = ctx.createRadialGradient(st.camX + PW * 0.62, st.ground - 470, 10, st.camX + PW * 0.62, st.ground - 470, 520);
+    sg.addColorStop(0, 'rgba(255,214,150,0.42)');
+    sg.addColorStop(0.5, 'rgba(255,170,96,0.16)');
+    sg.addColorStop(1, 'rgba(255,150,80,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(vx, vy, visW, visH);
+
+    drawCast(ctx, tt);
+
+    for (var i = 0; i < st.dust.length; i++) {
+      var d = st.dust[i];
+      var k = 1 - d.age / d.life;
+      ctx.globalAlpha = 0.5 * k;
+      ctx.fillStyle = '#d9c8a8';
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r * (1 + (1 - k)), 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    if (tt > T_WIPE) {
+      for (var m = 0; m < st.motes.length; m++) {
+        var mo = st.motes[m];
+        ctx.globalAlpha = mo.a * clamp((tt - T_WIPE) / 0.6, 0, 1);
+        ctx.fillStyle = '#ffe9c4';
+        ctx.fillRect(st.camX + ((mo.x + tt * 6) % PW), st.camY + ((mo.y - tt * mo.v) % PH + PH) % PH, mo.s, mo.s);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // screen space
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawTitleRise(ctx, w, h, tt);
+    var sp = clamp((tt - T_WIPE - 0.08) / 0.42, 0, 1);
+    if (sp > 0) {
+      // a smooth bell, not a plateau: a flat band shows its own top and bottom
+      // edges as two grey stripes across the sky
+      var band = ctx.createLinearGradient(0, h * 0.04, 0, h * 0.56);
+      for (var bi = 0; bi <= 24; bi++) {
+        var bt = bi / 24;
+        var ba = 0.58 * sp * Math.pow(Math.sin(Math.PI * bt), 1.35);
+        band.addColorStop(bt, 'rgba(6,8,12,' + ba.toFixed(4) + ')');
+      }
+      ctx.fillStyle = band;
+      ctx.fillRect(0, h * 0.04, w, h * 0.52);
+    }
+    drawSlam(ctx, w, h, tt);
+    drawWipe(ctx, w, h, tt);
+    drawSubtitle(ctx, w, h, tt);
+    drawSkip(ctx, w, h, tt);
+
+    var top = ctx.createLinearGradient(0, 0, 0, h * 0.42);
+    top.addColorStop(0, 'rgba(6,9,14,0.55)');
+    top.addColorStop(1, 'rgba(6,9,14,0)');
+    ctx.fillStyle = top;
+    ctx.fillRect(0, 0, w, h * 0.42);
+
+    // vignette + fade from black at the top of the piece
+    var vg = ctx.createRadialGradient(w / 2, h * 0.5, Math.min(w, h) * 0.35, w / 2, h * 0.5, Math.max(w, h) * 0.72);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, w, h);
+
+    if (tt < 0.35) {
+      ctx.fillStyle = 'rgba(0,0,0,' + (1 - tt / 0.35).toFixed(3) + ')';
+      ctx.fillRect(0, 0, w, h);
+    }
+    if (tt > DUR - 0.45) {
+      ctx.fillStyle = 'rgba(0,0,0,' + clamp((tt - (DUR - 0.45)) / 0.45, 0, 1).toFixed(3) + ')';
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  globalThis.INTRO = {
+    start: start, update: update, draw: draw, skip: finish,
+    running: function () { return st.on; },
+    duration: DUR,
+    buildMs: function () { return st.buildMs || 0; },
+    seek: function (t) { build(); st.on = true; st.t = t; st.cast.forEach(function (c) { c.landed = c.delay + 0.7 < t; }); },
+    onDone: function (fn) { st.onDone = fn; },
+    dbg: function () { return st; }
+  };
+})();
+
+</script>
+<script>
+/* ==== src/portrait.js ==== */
+/* ============================================================
+   ALEX MILITIA - hero portraits
+   The card art. One bust, drawn from the shared cast look so a character
+   is the same person in the deck, the shop and the match. Stylised: big
+   head, thick jaw, drawn eyes, painted light from one key. No photographs,
+   no filters. Everything is code, at whatever resolution the card is.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  function sh(hex, amt) { return ART.shade(hex, amt); }
+
+  function hash(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) & 0xffff;
+    return h;
+  }
+
+  // vest values are deliberately high: at 844 the bust is about ninety pixels
+  // wide, and a dark kit reads as one black mass across the whole deck
+  var VEST = {
+    olive: { base: '#40582b', dark: '#1e3609', light: '#5a7245' },
+    khaki: { base: '#ccbc81', dark: '#aa9a5f', light: '#e6d69b' },
+    teal: { base: '#336f6a', dark: '#114d48', light: '#4d8984' },
+    brown: { base: '#9a7158', dark: '#784f36', light: '#b48b72' },
+    grey: { base: '#a6a4b7', dark: '#848295', light: '#c0bed1' },
+    rust: { base: '#d5774a', dark: '#b35528', light: '#ef9164' },
+    navy: { base: '#202c41', dark: '#000a1f', light: '#3a465b' },
+    plum: { base: '#543450', dark: '#32122e', light: '#6e4e6a' }
+  };
+  // nothing on a card outshines the gold, so the eye finds the gold first.
+  // The ceiling lives here so the next lift cannot break it by hand.
+  (function () {
+    var cap = 0.90;   // authored; the card multiplies by about 0.85, so the
+                      // rendered vest still lands under the 0.60 rule
+    Object.keys(VEST).forEach(function (key) {
+      ['base', 'dark', 'light'].forEach(function (f) {
+        var v = VEST[key][f];
+        var r = parseInt(v.substr(1, 2), 16) / 255;
+        var g = parseInt(v.substr(3, 2), 16) / 255;
+        var b = parseInt(v.substr(5, 2), 16) / 255;
+        var L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        if (L > cap) {
+          var f2 = cap / L;
+          VEST[key][f] = '#' + [r, g, b].map(function (c) {
+            var x = Math.round(c * f2 * 255);
+            return (x < 16 ? '0' : '') + x.toString(16);
+          }).join('');
+        }
+      });
+    });
+  })();
+
+  var HAIRS = ['hood', 'curly', 'fade', 'buzz', 'afro', 'long', 'flat', 'cap', 'wrap', 'bald', 'topknot', 'braid', 'bandana'];
+  function hairStyle(s) { return HAIRS.indexOf(s) >= 0 ? s : 'fade'; }
+
+  /* the skull, in units of head radius around the head centre */
+  function headPath(ctx) {
+    ctx.beginPath();
+    ctx.moveTo(0, -1.08);
+    ctx.bezierCurveTo(0.56, -1.08, 0.90, -0.70, 0.92, -0.20);
+    ctx.bezierCurveTo(0.94, 0.14, 0.86, 0.44, 0.66, 0.70);   // cheekbone down to the jaw
+    ctx.bezierCurveTo(0.50, 0.92, 0.28, 1.06, 0, 1.08);
+    ctx.bezierCurveTo(-0.28, 1.06, -0.50, 0.92, -0.66, 0.70);
+    ctx.bezierCurveTo(-0.86, 0.44, -0.94, 0.14, -0.92, -0.20);
+    ctx.bezierCurveTo(-0.90, -0.70, -0.56, -1.08, 0, -1.08);
+    ctx.closePath();
+  }
+
+  function torsoPath(ctx) {
+    ctx.beginPath();
+    ctx.moveTo(-2.10, 3.20);
+    ctx.quadraticCurveTo(-2.06, 1.72, -1.10, 1.44);
+    ctx.quadraticCurveTo(-0.56, 1.28, 0, 1.32);
+    ctx.quadraticCurveTo(0.56, 1.28, 1.10, 1.44);
+    ctx.quadraticCurveTo(2.06, 1.72, 2.10, 3.20);
+    ctx.closePath();
+  }
+
+  // every card is redrawn each frame, so each bust is rendered once per size
+  // into an offscreen canvas and blitted after that
+  var cache = {};
+  function draw(ctx, cast, x, y, w, h) {
+    var W = Math.max(24, Math.round(w)), H = Math.max(32, Math.round(h));
+    var key = cast.id + '|' + W + 'x' + H;
+    var c = cache[key];
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = Math.round(W * 2);
+      c.height = Math.round(H * 2);
+      var g = c.getContext('2d');
+      g.scale(2, 2);
+      bust(g, cast, 0, 0, W, H);
+      cache[key] = c;
+    }
+    ctx.drawImage(c, x, y, W, H);
+  }
+
+  // a bust is drawn in units of head radius R around the head centre
+  function bust(ctx, cast, x, y, w, h) {
+    var look = cast.look, k = look.kart || {};
+    var R = Math.min(w * 0.235, h * 0.33);
+    var hx = x + w * 0.5, hy = y + h * 0.05 + R * 1.15;
+    var skin = k.skinMid || look.skin;
+    var hi = k.skinHi || sh(skin, 30);
+    var dk = k.skinDk || sh(skin, -46);
+    var vest = VEST[k.vest] || VEST.olive;
+    var accent = k.accent || '#e2994f';
+    var hair = k.hair || look.hair || '#1d1512';
+    var seed = hash(cast.id);
+    var tilt = ((seed >> 4) % 7 - 3) * 0.010;      // a few degrees of turn, never the same twice
+    var browAng = ((seed >> 6) % 5 - 2) * 0.055;   // brow angle sets the whole expression
+    var style = hairStyle(k.hairStyle);
+
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(tilt);
+    ctx.scale(R, R);
+
+    shoulders(ctx, vest, accent, skin, hi, dk);
+    neck(ctx, skin, hi, dk);
+    head(ctx, skin, hi, dk);
+    ears(ctx, skin, hi, dk);
+    if (style !== 'bald') hairMass(ctx, style, hair, hi);
+    face(ctx, skin, hi, dk, hair, browAng, seed);
+    beard(ctx, k.beardStyle, hair, skin, hi, dk);
+    if (style !== 'bald' && style !== 'cap') hairFront(ctx, style, hair, hi);
+    gear(ctx, style, accent, vest, skin, hi, dk, k.band);
+
+    ctx.restore();
+  }
+
+  /* ---------- torso ---------- */
+  function shoulders(ctx, vest, accent, skin, hi, dk) {
+    torsoPath(ctx);
+    var g = ctx.createLinearGradient(-1.9, 1.3, 1.9, 3.2);
+    g.addColorStop(0, vest.light);
+    g.addColorStop(0.80, vest.base);
+    g.addColorStop(1, vest.dark);
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    ctx.save();
+    torsoPath(ctx);
+    ctx.clip();
+
+    // collar opening
+    ctx.beginPath();
+    ctx.moveTo(-0.66, 1.40);
+    ctx.quadraticCurveTo(0, 1.94, 0.66, 1.40);
+    ctx.quadraticCurveTo(0.34, 1.24, 0, 1.24);
+    ctx.quadraticCurveTo(-0.34, 1.24, -0.66, 1.40);
+    ctx.closePath();
+    ctx.fillStyle = sh(vest.base, 6);
+    ctx.fill();
+    ctx.lineWidth = 0.05;
+    ctx.strokeStyle = 'rgba(12,10,8,0.50)';
+    ctx.stroke();
+    // the throat shadow falls into the collar
+    var tg = ctx.createLinearGradient(0, 1.24, 0, 1.62);
+    tg.addColorStop(0, 'rgba(8,6,5,0.34)');
+    tg.addColorStop(1, 'rgba(8,6,5,0)');
+    ctx.fillStyle = tg;
+    ctx.fillRect(-0.7, 1.24, 1.4, 0.4);
+
+    // chest rig plate between two straps
+    ctx.beginPath();
+    ctx.moveTo(-1.32, 1.52);
+    ctx.quadraticCurveTo(-1.10, 2.30, -0.42, 3.20);
+    ctx.lineTo(0.42, 3.20);
+    ctx.quadraticCurveTo(1.10, 2.30, 1.32, 1.52);
+    ctx.quadraticCurveTo(0, 2.00, -1.32, 1.52);
+    ctx.closePath();
+    ctx.fillStyle = sh(vest.base, 3);
+    ctx.fill();
+    ctx.lineWidth = 0.045;
+    ctx.strokeStyle = 'rgba(10,9,7,0.38)';
+    ctx.stroke();
+
+    // the strap edges catch the key light
+    ctx.beginPath();
+    ctx.moveTo(-1.28, 1.58);
+    ctx.quadraticCurveTo(-1.06, 2.32, -0.40, 3.16);
+    ctx.lineWidth = 0.05;
+    ctx.strokeStyle = 'rgba(255,240,208,0.16)';
+    ctx.stroke();
+
+    // shoulder seams, so the vest is made of panels and not one shape
+    [-1, 1].forEach(function (s2) {
+      ctx.beginPath();
+      ctx.moveTo(s2 * 1.06, 1.46);
+      ctx.quadraticCurveTo(s2 * 1.34, 1.72, s2 * 1.42, 2.30);
+      ctx.lineWidth = 0.045;
+      ctx.strokeStyle = 'rgba(12,10,8,0.26)';
+      ctx.stroke();
+    });
+
+    // one buckle on each strap
+    [-1, 1].forEach(function (s2) {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(s2 * 0.52 - 0.10, 1.86, 0.20, 0.16, 0.04);
+      else ctx.rect(s2 * 0.52 - 0.10, 1.86, 0.20, 0.16);
+      ctx.fillStyle = 'rgba(28,26,22,0.90)';
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,244,214,0.30)';
+      ctx.fillRect(s2 * 0.52 - 0.08, 1.88, 0.16, 0.03);
+    });
+
+    // pouches
+    for (var i = 0; i < 2; i++) {
+      var px = -0.60 + i * 1.20, py = 2.52;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(px - 0.36, py - 0.32, 0.72, 0.64, 0.11);
+      else ctx.rect(px - 0.36, py - 0.32, 0.72, 0.64);
+      ctx.fillStyle = sh(vest.base, -26);
+      ctx.fill();
+      ctx.lineWidth = 0.04;
+      ctx.strokeStyle = 'rgba(8,7,6,0.44)';
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,246,220,0.16)';
+      ctx.fillRect(px - 0.36, py - 0.32, 0.72, 0.10);
+      ctx.fillStyle = 'rgba(8,7,6,0.36)';
+      ctx.fillRect(px - 0.36, py + 0.20, 0.72, 0.12);
+      // the pouch throws a shadow on the vest under it
+      var psh = ctx.createLinearGradient(0, py + 0.32, 0, py + 0.52);
+      psh.addColorStop(0, 'rgba(6,5,4,0.34)');
+      psh.addColorStop(1, 'rgba(6,5,4,0)');
+      ctx.fillStyle = psh;
+      ctx.fillRect(px - 0.40, py + 0.32, 0.80, 0.22);
+    }
+
+    // accent stripe across the left shoulder, following the shoulder slope
+    // the accent is a cloth strap over the shoulder: a dark seam on both edges,
+    // a lit top plane and one row of stitching, so it reads as fabric
+    var clothA = sh(accent, -16);
+    ctx.beginPath();
+    ctx.moveTo(-2.10, 1.78);
+    ctx.quadraticCurveTo(-1.62, 1.56, -1.12, 1.54);
+    ctx.lineTo(-1.09, 1.88);
+    ctx.quadraticCurveTo(-1.58, 1.92, -2.06, 2.14);
+    ctx.closePath();
+    var ag = ctx.createLinearGradient(0, 1.50, 0, 2.14);
+    ag.addColorStop(0, sh(clothA, 26));
+    ag.addColorStop(0.45, clothA);
+    ag.addColorStop(1, sh(clothA, -30));
+    ctx.fillStyle = ag;
+    ctx.fill();
+    ctx.lineWidth = 0.045;
+    ctx.strokeStyle = 'rgba(16,10,5,0.55)';
+    ctx.stroke();
+    ctx.setLineDash([0.06, 0.05]);
+    ctx.lineWidth = 0.022;
+    ctx.strokeStyle = 'rgba(255,250,232,0.42)';
+    ctx.beginPath();
+    ctx.moveTo(-2.00, 1.94);
+    ctx.quadraticCurveTo(-1.56, 1.74, -1.12, 1.72);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // the shadow the head throws down onto the chest
+    var sg = ctx.createRadialGradient(0, 1.30, 0.10, 0, 1.45, 1.80);
+    sg.addColorStop(0, 'rgba(8,6,5,0.30)');
+    sg.addColorStop(0.55, 'rgba(8,6,5,0.10)');
+    sg.addColorStop(1, 'rgba(8,6,5,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(-2.2, 1.1, 4.4, 2.2);
+
+    // fold shadows down both sides of the chest, so the vest has a body
+    [-1, 1].forEach(function (s3) {
+      var fg = ctx.createLinearGradient(s3 * 1.70, 0, s3 * 2.10, 0);
+      fg.addColorStop(0, 'rgba(6,5,4,0)');
+      fg.addColorStop(1, 'rgba(6,5,4,0.18)');
+      ctx.fillStyle = fg;
+      ctx.fillRect(Math.min(s3 * 1.70, s3 * 2.10), 1.4, 0.42, 1.9);
+    });
+
+    // and a soft falloff at the very bottom so the bust sits in the panel
+    var bg2 = ctx.createLinearGradient(0, 2.4, 0, 3.2);
+    bg2.addColorStop(0, 'rgba(6,8,12,0)');
+    bg2.addColorStop(1, 'rgba(6,8,12,0.18)');
+    ctx.fillStyle = bg2;
+    ctx.fillRect(-2.2, 2.4, 4.4, 0.9);
+    ctx.restore();
+  }
+
+  function neck(ctx, skin, hi, dk) {
+    ctx.beginPath();
+    ctx.moveTo(-0.36, 0.50);
+    ctx.lineTo(0.36, 0.50);
+    ctx.lineTo(0.50, 1.34);
+    ctx.quadraticCurveTo(0, 1.52, -0.50, 1.34);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(-0.5, 0.5, 0.5, 1.4);
+    g.addColorStop(0, sh(skin, -18));
+    g.addColorStop(1, sh(skin, -54));
+    ctx.fillStyle = g;
+    ctx.fill();
+    // the jaw casts a hard shadow onto the throat
+    ctx.beginPath();
+    ctx.moveTo(-0.44, 0.50);
+    ctx.quadraticCurveTo(0, 0.86, 0.44, 0.50);
+    ctx.lineTo(0.44, 0.66);
+    ctx.quadraticCurveTo(0, 1.00, -0.44, 0.66);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(46,24,14,0.46)';
+    ctx.fill();
+    // the jawline itself, a hard edge under the chin
+    ctx.beginPath();
+    ctx.moveTo(-0.42, 0.52);
+    ctx.quadraticCurveTo(0, 0.90, 0.42, 0.52);
+    ctx.lineWidth = 0.07;
+    ctx.strokeStyle = 'rgba(40,20,10,0.26)';
+    ctx.stroke();
+  }
+
+  /* ---------- head ---------- */
+  function head(ctx, skin, hi, dk) {
+    headPath(ctx);
+    var g = ctx.createLinearGradient(-0.70, -0.90, 0.70, 0.95);
+    g.addColorStop(0, hi);
+    g.addColorStop(0.45, skin);
+    g.addColorStop(1, sh(skin, -26));
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    ctx.save();
+    headPath(ctx);
+    ctx.clip();
+
+    // core shadow on the shaded side, with a terminator you can see rather than
+    // a smooth ramp: at card size the edge is what carries the form
+    var cg = ctx.createRadialGradient(-0.34, -0.26, 0.20, -0.34, -0.26, 1.45);
+    cg.addColorStop(0, 'rgba(46,22,10,0)');
+    cg.addColorStop(0.52, 'rgba(46,22,10,0.04)');
+    cg.addColorStop(0.60, 'rgba(46,22,10,0.28)');
+    cg.addColorStop(0.80, 'rgba(46,22,10,0.24)');
+    cg.addColorStop(1, 'rgba(46,22,10,0.34)');
+    ctx.fillStyle = cg;
+    ctx.fillRect(-1.1, -1.2, 2.2, 2.5);
+
+    // lit plane on the forehead and cheek, kept to the light side
+    var lg = ctx.createLinearGradient(-0.75, -0.75, 0.15, 0.45);
+    lg.addColorStop(0, 'rgba(255,240,214,0.30)');
+    lg.addColorStop(0.55, 'rgba(255,240,214,0.10)');
+    lg.addColorStop(0.75, 'rgba(255,240,214,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(-1.1, -1.2, 2.2, 2.5);
+
+    // warm light on the lit cheek
+    var wg = ctx.createRadialGradient(-0.40, 0.14, 0.04, -0.40, 0.14, 0.78);
+    wg.addColorStop(0, 'rgba(255,232,196,0.22)');
+    wg.addColorStop(1, 'rgba(255,232,196,0)');
+    ctx.fillStyle = wg;
+    ctx.fillRect(-1.1, -1.2, 2.2, 2.5);
+
+    // brow ridge shadow
+    ctx.fillStyle = 'rgba(44,24,14,0.18)';
+    ctx.beginPath();
+    ctx.ellipse(0, -0.36, 0.78, 0.24, 0, 0, 6.2832);
+    ctx.fill();
+
+    // shadow under the jaw, so the chin has weight
+    ctx.fillStyle = 'rgba(44,24,14,0.20)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0.96, 0.62, 0.20, 0, 0, 6.2832);
+    ctx.fill();
+
+    // a faint bounce light on the right edge, keeps the silhouette alive
+    var rg = ctx.createLinearGradient(0.72, -0.2, 1.02, 0.4);
+    rg.addColorStop(0, 'rgba(255,226,190,0)');
+    rg.addColorStop(1, 'rgba(255,226,190,0.20)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(-1.1, -1.2, 2.2, 2.5);
+    ctx.restore();
+  }
+
+  function ears(ctx, skin, hi, dk) {
+    [-1, 1].forEach(function (s) {
+      ctx.beginPath();
+      ctx.ellipse(s * 0.90, 0.06, 0.12, 0.20, s * 0.16, 0, 6.2832);
+      ctx.fillStyle = s < 0 ? hi : sh(skin, -22);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(s * 0.92, 0.07, 0.055, 0.11, s * 0.16, 0, 6.2832);
+      ctx.fillStyle = 'rgba(46,24,14,0.30)';
+      ctx.fill();
+    });
+  }
+
+  /* ---------- face ---------- */
+  function face(ctx, skin, hi, dk, hair, browAng, seed) {
+    // brows: solid shapes, thick enough to read at card size
+    for (var s = -1; s <= 1; s += 2) {
+      ctx.beginPath();
+      ctx.moveTo(s * 0.14, -0.30 + browAng * 0.5);
+      ctx.quadraticCurveTo(s * 0.36, -0.44 - browAng, s * 0.64, -0.34 - browAng * 0.3);
+      ctx.quadraticCurveTo(s * 0.38, -0.36 - browAng * 0.6, s * 0.14, -0.24 + browAng * 0.5);
+      ctx.closePath();
+      ctx.fillStyle = hair;
+      ctx.fill();
+    }
+
+    // eyes: almond, warm sclera kept small, dark iris, one catchlight
+    for (var e = -1; e <= 1; e += 2) {
+      var ex = e * 0.33, ey = -0.10;
+      // the socket: a soft shadow so the eye sits in the face
+      var eg = ctx.createRadialGradient(ex, ey, 0.02, ex, ey, 0.30);
+      eg.addColorStop(0, 'rgba(52,28,14,0.22)');
+      eg.addColorStop(1, 'rgba(52,28,14,0)');
+      ctx.fillStyle = eg;
+      ctx.fillRect(ex - 0.34, ey - 0.30, 0.68, 0.58);
+
+      ctx.beginPath();
+      ctx.moveTo(ex - 0.175, ey + 0.012);
+      ctx.quadraticCurveTo(ex, ey - 0.13, ex + 0.175, ey + 0.012);
+      ctx.quadraticCurveTo(ex, ey + 0.10, ex - 0.175, ey + 0.012);
+      ctx.closePath();
+      ctx.fillStyle = '#d8c7b1';
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = 'rgba(56,30,14,0.34)';
+      ctx.fillRect(ex - 0.22, ey - 0.18, 0.44, 0.13);
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(ex + e * 0.015, ey - 0.005, 0.082, 0, 6.2832);
+      ctx.fillStyle = '#33200f';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(ex + e * 0.015, ey - 0.005, 0.040, 0, 6.2832);
+      ctx.fillStyle = '#120b06';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(ex + e * 0.015 - 0.030, ey - 0.040, 0.026, 0, 6.2832);
+      ctx.fillStyle = 'rgba(255,255,255,0.80)';
+      ctx.fill();
+      // upper lash line, heavy enough to read at card size
+      ctx.beginPath();
+      ctx.moveTo(ex - 0.20, ey + 0.01);
+      ctx.quadraticCurveTo(ex, ey - 0.17, ex + 0.20, ey + 0.01);
+      ctx.lineWidth = 0.058;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(22,12,7,0.86)';
+      ctx.stroke();
+      // lid crease above it
+      ctx.beginPath();
+      ctx.moveTo(ex - 0.17, ey - 0.14);
+      ctx.quadraticCurveTo(ex, ey - 0.26, ex + 0.17, ey - 0.13);
+      ctx.lineWidth = 0.030;
+      ctx.strokeStyle = 'rgba(60,32,16,0.26)';
+      ctx.stroke();
+    }
+
+    // nose: soft shadow down the right of the bridge, a lit bridge, one nostril
+    ctx.beginPath();
+    ctx.moveTo(0.04, -0.04);
+    ctx.quadraticCurveTo(0.14, 0.16, 0.07, 0.26);
+    ctx.quadraticCurveTo(-0.02, 0.34, -0.11, 0.27);
+    ctx.lineWidth = 0.075;
+    ctx.strokeStyle = 'rgba(52,28,16,0.30)';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-0.05, -0.02);
+    ctx.quadraticCurveTo(-0.09, 0.16, -0.04, 0.24);
+    ctx.lineWidth = 0.05;
+    ctx.strokeStyle = 'rgba(255,238,210,0.26)';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-0.09, 0.28, 0.036, 0.022, 0, 0, 6.2832);
+    ctx.fillStyle = 'rgba(38,18,9,0.58)';
+    ctx.fill();
+
+    mouth(ctx, skin, hi, dk);
+
+    // cheekbone: a lit plane under the eye and a shadow in the hollow below it
+    var kg = ctx.createRadialGradient(-0.44, 0.10, 0.02, -0.44, 0.10, 0.34);
+    kg.addColorStop(0, 'rgba(255,238,208,0.20)');
+    kg.addColorStop(1, 'rgba(255,238,208,0)');
+    ctx.fillStyle = kg;
+    ctx.fillRect(-0.9, -0.2, 0.9, 0.6);
+    var hg2 = ctx.createRadialGradient(-0.46, 0.42, 0.02, -0.46, 0.42, 0.36);
+    hg2.addColorStop(0, 'rgba(64,32,16,0.16)');
+    hg2.addColorStop(1, 'rgba(64,32,16,0)');
+    ctx.fillStyle = hg2;
+    ctx.fillRect(-0.95, 0.05, 1.0, 0.7);
+
+    // nose volume: a soft shadow under the tip and beside the bridge
+    var ng = ctx.createRadialGradient(0.02, 0.24, 0.01, 0.02, 0.24, 0.20);
+    ng.addColorStop(0, 'rgba(56,26,12,0.20)');
+    ng.addColorStop(1, 'rgba(56,26,12,0)');
+    ctx.fillStyle = ng;
+    ctx.fillRect(-0.25, 0.05, 0.5, 0.45);
+
+    // chin light
+    var cg = ctx.createRadialGradient(0, 0.90, 0.02, 0, 0.90, 0.30);
+    cg.addColorStop(0, 'rgba(255,236,206,0.16)');
+    cg.addColorStop(1, 'rgba(255,236,206,0)');
+    ctx.fillStyle = cg;
+    ctx.fillRect(-0.4, 0.6, 0.8, 0.5);
+  }
+
+  /* ---------- hair ---------- */
+  function hairMass(ctx, style, hair, hi) {
+    var light = sh(hair, 34);
+    if (style === 'topknot') {
+      // a tight cap with the hair gathered into a knot: the knot is the
+      // silhouette change, not a colour change
+      ctx.beginPath();
+      ctx.moveTo(-0.92, -0.26);
+      ctx.quadraticCurveTo(-0.98, -1.08, 0, -1.16);
+      ctx.quadraticCurveTo(0.98, -1.08, 0.92, -0.26);
+      ctx.quadraticCurveTo(0.60, -0.50, 0, -0.52);
+      ctx.quadraticCurveTo(-0.60, -0.50, -0.92, -0.26);
+      ctx.closePath();
+      ctx.fillStyle = hair;
+      ctx.fill();
+      // the knot, sitting high and slightly back
+      ctx.beginPath();
+      ctx.ellipse(0.10, -1.42, 0.30, 0.36, -0.20, 0, 6.2832);
+      ctx.fillStyle = sh(hair, 24);
+      ctx.fill();
+      ctx.lineWidth = 0.04;
+      ctx.strokeStyle = 'rgba(8,6,5,0.45)';
+      ctx.stroke();
+      // the tie where it gathers
+      ctx.beginPath();
+      ctx.ellipse(0.10, -1.14, 0.15, 0.075, -0.20, 0, 6.2832);
+      ctx.fillStyle = sh(hair, -34);
+      ctx.fill();
+      return;
+    }
+    if (style === 'bandana') {
+      // the cloth is drawn in gear(); underneath is a tight cap
+      ctx.beginPath();
+      ctx.moveTo(-0.92, -0.26);
+      ctx.quadraticCurveTo(-0.98, -1.08, 0, -1.16);
+      ctx.quadraticCurveTo(0.98, -1.08, 0.92, -0.26);
+      ctx.quadraticCurveTo(0.60, -0.50, 0, -0.52);
+      ctx.quadraticCurveTo(-0.60, -0.50, -0.92, -0.26);
+      ctx.closePath();
+      ctx.fillStyle = sh(hair, -18);
+      ctx.fill();
+      return;
+    }
+    if (style === 'braid') {
+      // shaved head, one long braid: the braid is the signature and it breaks
+      // the outline beside the jaw instead of sitting on the skull
+      ctx.beginPath();
+      ctx.moveTo(-0.94, -0.26);
+      ctx.quadraticCurveTo(-1.00, -1.10, 0, -1.18);
+      ctx.quadraticCurveTo(1.00, -1.10, 0.94, -0.26);
+      ctx.quadraticCurveTo(0.62, -0.50, 0, -0.52);
+      ctx.quadraticCurveTo(-0.62, -0.50, -0.94, -0.26);
+      ctx.closePath();
+      ctx.fillStyle = sh(hair, 12);
+      ctx.fill();
+      // The plait: one tapering ribbon from the crown, and inside it a run of
+      // lobes that lean alternately left and right. Overlapping ellipses that
+      // alternate their tilt read as a plait; evenly spaced discs read as beads.
+      var P0 = [-0.34, -1.00], P1 = [-1.10, -0.22], P2 = [-1.04, 1.34];
+      var NPT = 22, pts = [];
+      for (var i = 0; i <= NPT; i++) {
+        var tt = i / NPT, mt = 1 - tt;
+        var px = mt * mt * P0[0] + 2 * mt * tt * P1[0] + tt * tt * P2[0];
+        var py = mt * mt * P0[1] + 2 * mt * tt * P1[1] + tt * tt * P2[1];
+        var pr = 0.30 - 0.19 * tt * tt - 0.05 * tt;      // taper, tightest at the tip
+        pts.push([px, py, pr]);
+      }
+      function ribbonPath() {
+        ctx.beginPath();
+        for (var i = 0; i < pts.length; i++) {
+          var q = pts[i];
+          if (i === 0) ctx.moveTo(q[0] - q[2] * 0.55, q[1]);
+          else ctx.lineTo(q[0] - q[2], q[1]);
+        }
+        for (var i = pts.length - 1; i >= 0; i--) {
+          var q2 = pts[i];
+          ctx.lineTo(q2[0] + q2[2], q2[1]);
+        }
+        ctx.closePath();
+      }
+      ribbonPath();
+      ctx.fillStyle = sh(hair, 14);
+      ctx.fill();
+      ctx.save();
+      ribbonPath();
+      ctx.clip();
+      // lobes, leaning alternately, each tucked under the one above it
+      for (var li = 0; li < pts.length - 1; li++) {
+        var L = pts[li], lean = (li % 2 === 0) ? 0.62 : -0.62;
+        ctx.save();
+        ctx.translate(L[0], L[1]);
+        ctx.rotate(lean);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, L[2] * 1.28, L[2] * 0.62, 0, 0, 6.2832);
+        ctx.fillStyle = (li % 2 === 0) ? sh(hair, 26) : sh(hair, 6);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(0, L[2] * 0.30, L[2] * 1.16, L[2] * 0.30, 0, 0, Math.PI);
+        ctx.fillStyle = 'rgba(6,4,3,0.42)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(0, -L[2] * 0.26, L[2] * 1.10, L[2] * 0.20, 0, Math.PI, 0);
+        ctx.fillStyle = 'rgba(255,242,220,0.16)';
+        ctx.fill();
+        ctx.restore();
+      }
+      // the plait is round, not flat: shadow down the inner side
+      var bg2 = ctx.createLinearGradient(-1.30, 0, -0.70, 0);
+      bg2.addColorStop(0, 'rgba(255,242,220,0.12)');
+      bg2.addColorStop(0.48, 'rgba(0,0,0,0)');
+      bg2.addColorStop(1, 'rgba(0,0,0,0.46)');
+      ctx.fillStyle = bg2;
+      ctx.fillRect(-1.6, -1.3, 1.4, 3.0);
+      ctx.restore();
+      // a lit outer edge, so the plait reads against a dark background
+      ctx.beginPath();
+      for (var i = 0; i < pts.length; i++) {
+        var qq = pts[i];
+        if (i === 0) ctx.moveTo(qq[0] - qq[2] * 0.55, qq[1]);
+        else ctx.lineTo(qq[0] - qq[2] * 0.98, qq[1]);
+      }
+      ctx.lineWidth = 0.05;
+      ctx.strokeStyle = 'rgba(255,242,220,0.30)';
+      ctx.stroke();
+      // the tie at the tip, and a short tuft below it
+      ctx.beginPath();
+      ctx.ellipse(-1.03, 1.30, 0.115, 0.05, -0.10, 0, 6.2832);
+      ctx.fillStyle = sh(hair, 46);
+      ctx.fill();
+      ctx.lineWidth = 0.022;
+      ctx.strokeStyle = 'rgba(20,12,8,0.6)';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-1.08, 1.34);
+      ctx.quadraticCurveTo(-1.06, 1.52, -1.14, 1.60);
+      ctx.lineTo(-0.98, 1.58);
+      ctx.quadraticCurveTo(-0.99, 1.46, -0.98, 1.34);
+      ctx.closePath();
+      ctx.fillStyle = sh(hair, -8);
+      ctx.fill();
+      return;
+    }
+    if (style === 'curly' || style === 'afro') {
+      var n = style === 'afro' ? 10 : 11;
+      var rr = style === 'afro' ? 0.60 : 0.31;
+      var AF = [0.66, 0.52, 0.70, 0.55, 0.68, 0.54, 0.69, 0.56, 0.64, 0.58, 0.60, 0.56, 0.62];
+      for (var i = 0; i < n; i++) {
+        var a = Math.PI * (style === 'afro' ? (1.02 + (i / (n - 1)) * 0.96) : (1.04 + (i / (n - 1)) * 0.92));
+        var rx2 = style === 'afro' ? 0.92 : 0.80, ry2 = style === 'afro' ? 0.94 : 0.90;
+        var cx = Math.cos(a) * rx2, cy = Math.sin(a) * ry2 - (style === 'afro' ? 0.28 : 0.14);
+        ctx.beginPath();
+        ctx.arc(cx, cy, style === 'afro' ? AF[i] : rr, 0, 6.2832);
+        ctx.fillStyle = i < n * 0.32 ? light : hair;
+        ctx.fill();
+        // the lit edge follows the lobe it sits on
+        if (cx < 0.12 && cy < 0.10) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, (style === 'afro' ? AF[i] : rr) - 0.02, Math.PI * 1.08, Math.PI * 1.58);
+          ctx.lineWidth = 0.05;
+          ctx.strokeStyle = 'rgba(255,246,226,0.16)';
+          ctx.stroke();
+        }
+      }
+      ctx.beginPath();
+      ctx.ellipse(0, style === 'afro' ? -0.66 : -0.58, style === 'afro' ? 1.00 : 0.90, style === 'afro' ? 0.62 : 0.56, 0, Math.PI, 0);
+      ctx.fillStyle = hair;
+      ctx.fill();
+      return;
+    }
+    if (style === 'long') {
+      ctx.beginPath();
+      ctx.moveTo(-1.02, -0.30);
+      ctx.quadraticCurveTo(-1.10, -1.20, 0, -1.22);
+      ctx.quadraticCurveTo(1.10, -1.20, 1.02, -0.30);
+      ctx.quadraticCurveTo(1.06, 1.10, 0.86, 1.55);
+      ctx.lineTo(0.52, 1.50);
+      ctx.quadraticCurveTo(0.80, 0.60, 0.72, -0.34);
+      ctx.quadraticCurveTo(0, -0.62, -0.72, -0.34);
+      ctx.quadraticCurveTo(-0.80, 0.60, -0.52, 1.50);
+      ctx.lineTo(-0.86, 1.55);
+      ctx.quadraticCurveTo(-1.06, 1.10, -1.02, -0.30);
+      ctx.closePath();
+      ctx.fillStyle = hair;
+      ctx.fill();
+      return;
+    }
+    if (style === 'hood') {
+      // a hood is cloth: thick shell, opening tight around the face, and the
+      // fabric gathers on the shoulders instead of ending in a straight cut
+      ctx.beginPath();
+      ctx.moveTo(-1.50, 1.44);
+      ctx.quadraticCurveTo(-1.64, -1.22, 0, -1.58);
+      ctx.quadraticCurveTo(1.64, -1.22, 1.50, 1.44);
+      ctx.quadraticCurveTo(1.12, 1.18, 0.98, 0.52);
+      ctx.quadraticCurveTo(0.98, -0.10, 0.70, -0.60);
+      ctx.quadraticCurveTo(0, -0.95, -0.70, -0.60);
+      ctx.quadraticCurveTo(-0.98, -0.10, -0.98, 0.52);
+      ctx.quadraticCurveTo(-1.12, 1.18, -1.50, 1.44);
+      ctx.closePath();
+      var cloth = sh(hair, 58);
+      var hg = ctx.createLinearGradient(-1.4, -1.5, 1.2, 1.2);
+      hg.addColorStop(0, sh(cloth, 16));
+      hg.addColorStop(0.5, cloth);
+      hg.addColorStop(1, sh(cloth, -22));
+      ctx.fillStyle = hg;
+      ctx.fill();
+      ctx.lineWidth = 0.05;
+      ctx.strokeStyle = 'rgba(10,8,6,0.5)';
+      ctx.stroke();
+      // the opening edge: a wide band of cloth thickness, matte
+      ctx.beginPath();
+      ctx.moveTo(-0.98, 0.52);
+      ctx.quadraticCurveTo(-0.98, -0.10, -0.70, -0.60);
+      ctx.quadraticCurveTo(0, -0.95, 0.70, -0.60);
+      ctx.quadraticCurveTo(0.98, -0.10, 0.98, 0.52);
+      ctx.lineWidth = 0.17;
+      ctx.strokeStyle = sh(cloth, 24);
+      ctx.stroke();
+      ctx.lineWidth = 0.04;
+      ctx.strokeStyle = 'rgba(10,8,6,0.45)';
+      ctx.stroke();
+      // a soft shadow the shell casts into its own opening
+      ctx.beginPath();
+      ctx.moveTo(-0.98, 0.52);
+      ctx.quadraticCurveTo(-0.98, -0.10, -0.70, -0.60);
+      ctx.quadraticCurveTo(0, -0.95, 0.70, -0.60);
+      ctx.quadraticCurveTo(0.98, -0.10, 0.98, 0.52);
+      ctx.lineWidth = 0.09;
+      ctx.strokeStyle = 'rgba(8,6,5,0.18)';
+      ctx.stroke();
+      // the peak of the hood at the crown, and one drape fold each side
+      ctx.beginPath();
+      ctx.moveTo(-0.30, -1.36);
+      ctx.quadraticCurveTo(0, -1.62, 0.30, -1.36);
+      ctx.lineWidth = 0.05;
+      ctx.strokeStyle = 'rgba(255,240,214,0.20)';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-1.36, 0.96);
+      ctx.quadraticCurveTo(-1.50, -0.42, -1.00, -1.14);
+      ctx.lineWidth = 0.11;
+      ctx.strokeStyle = 'rgba(255,240,214,0.07)';
+      ctx.stroke();
+      return;
+    }
+    if (style === 'wrap') {
+      ctx.beginPath();
+      ctx.moveTo(-1.04, -0.18);
+      ctx.quadraticCurveTo(-1.10, -1.24, 0, -1.26);
+      ctx.quadraticCurveTo(1.10, -1.24, 1.04, -0.18);
+      ctx.quadraticCurveTo(0.80, -0.62, 0, -0.66);
+      ctx.quadraticCurveTo(-0.80, -0.62, -1.04, -0.18);
+      ctx.closePath();
+      var wrapG = ctx.createLinearGradient(-0.9, -1.1, 0.9, -0.2);
+      wrapG.addColorStop(0, sh(hair, 30));
+      wrapG.addColorStop(0.5, sh(hair, 12));
+      wrapG.addColorStop(1, sh(hair, -16));
+      ctx.fillStyle = wrapG;
+      ctx.fill();
+      // two folds where the cloth crosses the crown
+      ctx.lineWidth = 0.05;
+      ctx.strokeStyle = 'rgba(14,10,6,0.34)';
+      [-0.34, 0.26].forEach(function (xx) {
+        ctx.beginPath();
+        ctx.moveTo(xx, -0.92);
+        ctx.quadraticCurveTo(xx + 0.10, -0.60, xx + 0.04, -0.26);
+        ctx.stroke();
+      });
+      ctx.beginPath();
+      ctx.moveTo(-1.00, -0.56);
+      ctx.quadraticCurveTo(0, -0.92, 1.00, -0.56);
+      ctx.lineWidth = 0.05;
+      ctx.strokeStyle = 'rgba(255,244,222,0.24)';
+      ctx.stroke();
+      // the knot on the temple, joined to the cloth
+      ctx.beginPath();
+      ctx.ellipse(-0.86, -0.52, 0.16, 0.13, -0.3, 0, 6.2832);
+      ctx.fillStyle = sh(hair, 20);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-0.92, -0.44);
+      ctx.quadraticCurveTo(-1.02, -0.18, -0.92, 0.02);
+      ctx.lineTo(-0.78, -0.02);
+      ctx.quadraticCurveTo(-0.86, -0.20, -0.78, -0.42);
+      ctx.closePath();
+      ctx.fillStyle = sh(hair, -6);
+      ctx.fill();
+      return;
+    }
+    // fade, buzz, flat, cap, bald: a low crown that follows the skull
+    var lift = style === 'flat' ? 0.06 : 0;
+    var top = -1.12 + lift;
+    ctx.beginPath();
+    ctx.moveTo(-0.88, -0.14 - lift);                      // left temple
+    ctx.bezierCurveTo(-0.97, -0.54, -0.62, top, 0, top);
+    ctx.bezierCurveTo(0.62, top, 0.97, -0.54, 0.88, -0.14 - lift);
+    ctx.quadraticCurveTo(0.74, -0.28, 0.56, -0.50);       // back along the hairline
+    ctx.quadraticCurveTo(0.26, -0.68, 0, -0.68);
+    ctx.quadraticCurveTo(-0.26, -0.68, -0.56, -0.50);
+    ctx.quadraticCurveTo(-0.74, -0.30, -0.88, -0.14 - lift);
+    ctx.closePath();
+    ctx.fillStyle = hair;
+    ctx.fill();
+    // the crown catches the light, the roots stay dark. A fade or a buzz gets
+    // none of it: at card size the pale patch reads as a mistake, not a light
+    if (style === 'fade' || style === 'buzz' || style === 'topknot' || style === 'bandana') return;
+    ctx.save();
+    ctx.clip();
+    var hg = ctx.createLinearGradient(-0.80, top, 0.55, -0.30);
+    hg.addColorStop(0, 'rgba(255,240,218,0.17)');
+    hg.addColorStop(0.42, 'rgba(255,240,218,0.06)');
+    hg.addColorStop(0.62, 'rgba(255,240,218,0.02)');
+    hg.addColorStop(1, 'rgba(0,0,0,0.34)');
+    ctx.fillStyle = hg;
+    ctx.fillRect(-1, top - 0.1, 2, 1.2);
+    ctx.restore();
+    // short sides and a sideburn that runs down to the ear, so the hair is not
+    // a helmet sitting on top of the head
+    ctx.globalAlpha = style === 'buzz' ? 0.45 : 0.85;
+    ctx.fillStyle = hair;
+    [-1, 1].forEach(function (s2) {
+      ctx.beginPath();
+      ctx.moveTo(s2 * 0.90, -0.20 - lift);
+      ctx.quadraticCurveTo(s2 * 0.91, -0.02, s2 * 0.80, 0.06);
+      ctx.quadraticCurveTo(s2 * 0.76, -0.06, s2 * 0.75, -0.18 - lift);
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // rim light: a dark head on a dark card loses its outline, so every hair
+    // shape gets a light edge along the top left where the key light is
+    if (style === 'afro' || style === 'curly') return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    var rr2 = style === 'bandana' ? 1.06 : (style === 'topknot' ? 1.02 : (style === 'hood' ? 1.58 : (style === 'wrap' ? 1.06 : (style === 'afro' ? 1.14 : (style === 'long' ? 1.02 : 0.95)))));
+    var rr3 = rr2 + 0.05;
+    // one soft edge on the lit quarter only, hugging the shape it sits on
+    ctx.lineWidth = 0.055;
+    ctx.strokeStyle = 'rgba(255,246,226,0.26)';
+    ctx.beginPath();
+    ctx.arc(0, -0.18, rr2, Math.PI * 1.14, Math.PI * 1.50);
+    ctx.stroke();
+    ctx.lineWidth = 0.09;
+    ctx.strokeStyle = 'rgba(255,246,226,0.09)';
+    ctx.beginPath();
+    ctx.arc(0, -0.18, rr3, Math.PI * 1.16, Math.PI * 1.48);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function hairFront(ctx, style, hair, hi) {
+    // a lit crown: one soft band of light across the top of the hair
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, -0.30, 0.84, Math.PI * 1.06, Math.PI * 1.50);
+    ctx.lineWidth = 0.16;
+    ctx.strokeStyle = 'rgba(255,236,206,0.16)';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+    if (style === 'hood' || style === 'wrap') return;
+    // hairline across the forehead
+    ctx.beginPath();
+    ctx.moveTo(-0.64, -0.60);
+    ctx.quadraticCurveTo(-0.2, -0.80, 0.24, -0.76);
+    ctx.quadraticCurveTo(0.54, -0.72, 0.66, -0.56);
+    ctx.lineWidth = 0.10;
+    ctx.strokeStyle = 'rgba(14,10,8,0.34)';
+    ctx.stroke();
+  }
+
+  function mouth(ctx, skin, hi, dk) {
+    // lips: a dark line, a lit lower lip, corners tucked into shadow
+    ctx.beginPath();
+    ctx.moveTo(-0.23, 0.55);
+    ctx.quadraticCurveTo(0, 0.49, 0.23, 0.55);
+    ctx.lineWidth = 0.058;
+    ctx.strokeStyle = 'rgba(54,24,18,0.70)';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-0.14, 0.64);
+    ctx.quadraticCurveTo(0, 0.70, 0.14, 0.64);
+    ctx.lineWidth = 0.05;
+    ctx.strokeStyle = 'rgba(255,222,198,0.30)';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-0.26, 0.52);
+    ctx.quadraticCurveTo(-0.30, 0.62, -0.24, 0.66);
+    ctx.lineWidth = 0.04;
+    ctx.strokeStyle = 'rgba(52,26,16,0.28)';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0.26, 0.52);
+    ctx.quadraticCurveTo(0.30, 0.62, 0.24, 0.66);
+    ctx.stroke();
+  }
+
+  /* ---------- beard ---------- */
+  function beard(ctx, style, hair, skin, hi, dk) {
+    if (!style || style === 'none') return;
+    if (style === 'stubble') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(-0.86, 0.06);
+      ctx.quadraticCurveTo(-0.78, 0.92, 0, 1.06);
+      ctx.quadraticCurveTo(0.78, 0.92, 0.86, 0.06);
+      ctx.quadraticCurveTo(0.50, 0.52, 0, 0.50);
+      ctx.quadraticCurveTo(-0.50, 0.52, -0.86, 0.06);
+      ctx.closePath();
+      ctx.clip();
+      ctx.globalAlpha = 0.32;
+      ctx.fillStyle = hair;
+      ctx.fillRect(-1, 0, 2, 1.3);
+      ctx.restore();
+      return;
+    }
+    if (style === 'moustache') {
+      ctx.beginPath();
+      ctx.moveTo(-0.30, 0.46);
+      ctx.quadraticCurveTo(-0.10, 0.34, 0, 0.44);
+      ctx.quadraticCurveTo(0.10, 0.34, 0.30, 0.46);
+      ctx.quadraticCurveTo(0.12, 0.54, 0, 0.50);
+      ctx.quadraticCurveTo(-0.12, 0.54, -0.30, 0.46);
+      ctx.closePath();
+      ctx.fillStyle = hair;
+      ctx.fill();
+      return;
+    }
+    if (style === 'goatee') {
+      // one moustache with real weight, and a chin patch joined to it down the
+      // sides of the mouth, so it reads as a goatee and not a surprised mouth
+      ctx.beginPath();
+      ctx.moveTo(-0.28, 0.46);
+      ctx.quadraticCurveTo(-0.12, 0.34, 0, 0.44);
+      ctx.quadraticCurveTo(0.12, 0.34, 0.28, 0.46);
+      ctx.quadraticCurveTo(0.16, 0.55, 0.08, 0.52);
+      ctx.quadraticCurveTo(0, 0.49, -0.08, 0.52);
+      ctx.quadraticCurveTo(-0.16, 0.55, -0.28, 0.46);
+      ctx.closePath();
+      ctx.fillStyle = hair;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-0.28, 0.62);
+      ctx.quadraticCurveTo(-0.32, 0.80, -0.20, 0.96);
+      ctx.quadraticCurveTo(0, 1.06, 0.20, 0.96);
+      ctx.quadraticCurveTo(0.32, 0.80, 0.28, 0.62);
+      ctx.quadraticCurveTo(0.22, 0.70, 0.18, 0.72);
+      ctx.quadraticCurveTo(0, 0.80, -0.18, 0.70);
+      ctx.quadraticCurveTo(-0.22, 0.66, -0.30, 0.52);
+      ctx.closePath();
+      ctx.fillStyle = hair;
+      ctx.fill();
+      return;
+    }
+    // full or short: a jaw of beard with the moustache cut in above the mouth
+    var bottom = style === 'full' ? 1.12 : 0.96;
+    ctx.beginPath();
+    ctx.moveTo(-0.88, 0.02);
+    ctx.quadraticCurveTo(-0.86, 0.60, -0.56, 0.86);
+    ctx.quadraticCurveTo(-0.28, bottom, 0, bottom);
+    ctx.quadraticCurveTo(0.28, bottom, 0.56, 0.86);
+    ctx.quadraticCurveTo(0.86, 0.60, 0.88, 0.02);
+    ctx.quadraticCurveTo(0.62, 0.34, 0.30, 0.40);
+    ctx.quadraticCurveTo(0.14, 0.30, 0, 0.38);
+    ctx.quadraticCurveTo(-0.14, 0.30, -0.30, 0.40);
+    ctx.quadraticCurveTo(-0.62, 0.34, -0.88, 0.02);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(-0.6, 0.1, 0.8, bottom);
+    g.addColorStop(0, sh(hair, 22));
+    g.addColorStop(1, hair);
+    ctx.fillStyle = g;
+    ctx.fill();
+    // the lips stay clear of the hair: the mouth sits in a gap in the beard
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-0.88, 0.02);
+    ctx.quadraticCurveTo(-0.86, 0.60, -0.56, 0.86);
+    ctx.quadraticCurveTo(-0.28, bottom, 0, bottom);
+    ctx.quadraticCurveTo(0.28, bottom, 0.56, 0.86);
+    ctx.quadraticCurveTo(0.86, 0.60, 0.88, 0.02);
+    ctx.closePath();
+    ctx.clip();
+    // light on the top of the beard where it leaves the cheek, shadow under the lip
+    var bg3 = ctx.createLinearGradient(-0.6, 0.10, 0.7, bottom);
+    bg3.addColorStop(0, 'rgba(255,238,214,0.20)');
+    bg3.addColorStop(0.5, 'rgba(255,238,214,0.02)');
+    bg3.addColorStop(1, 'rgba(0,0,0,0.28)');
+    ctx.fillStyle = bg3;
+    ctx.fillRect(-1, 0, 2, bottom + 0.2);
+    ctx.restore();
+
+    // the mouth gap: skin back over the lips only, beard closes under the chin
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-0.26, 0.45);
+    ctx.quadraticCurveTo(0, 0.38, 0.26, 0.45);
+    ctx.quadraticCurveTo(0.31, 0.58, 0.20, 0.66);
+    ctx.quadraticCurveTo(0, 0.73, -0.20, 0.66);
+    ctx.quadraticCurveTo(-0.31, 0.58, -0.26, 0.45);
+    ctx.closePath();
+    ctx.fillStyle = sh(skin, -58);
+    ctx.fill();
+    ctx.restore();
+    ctx.beginPath();
+    ctx.moveTo(-0.32, 0.46);
+    ctx.quadraticCurveTo(-0.10, 0.32, 0, 0.44);
+    ctx.quadraticCurveTo(0.10, 0.32, 0.32, 0.46);
+    ctx.quadraticCurveTo(0.14, 0.52, 0, 0.48);
+    ctx.quadraticCurveTo(-0.14, 0.52, -0.32, 0.46);
+    ctx.closePath();
+    ctx.fillStyle = hair;
+    ctx.fill();
+    mouth(ctx, skin, hi, dk);
+  }
+
+  /* ---------- gear ---------- */
+  function gear(ctx, style, accent, vest, skin, hi, dk, band) {
+    if (style === 'bandana') {
+      // a bandana tied at the back: the knot and the two tails are the
+      // signature, and they break the outline above the shoulder
+      ctx.save();
+      headPath(ctx);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.moveTo(-1.02, -0.06);
+      ctx.quadraticCurveTo(-1.06, -1.16, 0, -1.24);
+      ctx.quadraticCurveTo(1.06, -1.16, 1.02, -0.06);
+      ctx.quadraticCurveTo(0.66, -0.30, 0, -0.32);
+      ctx.quadraticCurveTo(-0.66, -0.30, -1.02, -0.06);
+      ctx.closePath();
+      var bg4 = ctx.createLinearGradient(-1.0, -1.2, 0.9, -0.1);
+      bg4.addColorStop(0, sh(accent, 26));
+      bg4.addColorStop(0.55, accent);
+      bg4.addColorStop(1, sh(accent, -30));
+      ctx.fillStyle = bg4;
+      ctx.fill();
+      ctx.lineWidth = 0.04;
+      ctx.strokeStyle = 'rgba(8,6,5,0.45)';
+      ctx.stroke();
+      // one crease where the cloth pulls across the crown
+      ctx.beginPath();
+      ctx.moveTo(-0.72, -0.30);
+      ctx.quadraticCurveTo(-0.10, -0.66, 0.62, -0.34);
+      ctx.lineWidth = 0.045;
+      ctx.strokeStyle = 'rgba(8,6,5,0.22)';
+      ctx.stroke();
+      ctx.restore();
+      // knot and tails, outside the head so they show in the silhouette
+      ctx.beginPath();
+      ctx.ellipse(0.96, -0.46, 0.23, 0.19, 0.35, 0, 6.2832);
+      ctx.fillStyle = sh(accent, 8);
+      ctx.fill();
+      ctx.lineWidth = 0.04;
+      ctx.strokeStyle = 'rgba(8,6,5,0.45)';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(1.02, -0.36);
+      ctx.quadraticCurveTo(1.34, 0.02, 1.24, 0.56);
+      ctx.quadraticCurveTo(1.16, 0.80, 1.00, 0.72);
+      ctx.quadraticCurveTo(1.10, 0.30, 0.92, -0.30);
+      ctx.closePath();
+      ctx.fillStyle = sh(accent, -12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(1.04, -0.60);
+      ctx.quadraticCurveTo(1.36, -0.86, 1.34, -1.10);
+      ctx.quadraticCurveTo(1.24, -1.16, 1.14, -1.04);
+      ctx.quadraticCurveTo(1.10, -0.80, 0.92, -0.64);
+      ctx.closePath();
+      ctx.fillStyle = sh(accent, 18);
+      ctx.fill();
+      ctx.stroke();
+      return;
+    }
+    if (style === 'cap') {
+      ctx.beginPath();
+      ctx.moveTo(-0.96, -0.50);
+      ctx.quadraticCurveTo(-0.90, -1.18, 0, -1.20);
+      ctx.quadraticCurveTo(0.90, -1.18, 0.96, -0.50);
+      ctx.quadraticCurveTo(0.30, -0.70, -0.96, -0.50);
+      ctx.closePath();
+      ctx.fillStyle = sh(accent, -30);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-0.10, -0.58);
+      ctx.quadraticCurveTo(0.70, -0.54, 1.14, -0.34);
+      ctx.quadraticCurveTo(0.60, -0.32, -0.10, -0.44);
+      ctx.closePath();
+      ctx.fillStyle = sh(accent, -58);
+      ctx.fill();
+      return;
+    }
+    if ((style === 'fade' || style === 'buzz') && band) {
+      // headband: only the two characters whose identity it is wear one
+      ctx.save();
+      headPath(ctx);
+      ctx.clip();
+      // the band sits on the skull: its top edge follows the brow line and it
+      // dips down at both temples instead of running dead straight
+      ctx.beginPath();
+      ctx.moveTo(-0.94, -0.50);                            // left temple, top edge
+      ctx.quadraticCurveTo(0, -0.74, 0.94, -0.50);
+      ctx.lineTo(0.92, -0.24);                             // right temple, bottom edge
+      ctx.quadraticCurveTo(0, -0.44, -0.92, -0.24);
+      ctx.closePath();
+      var cloth = sh(accent, -16);
+      var bgr = ctx.createLinearGradient(0, -0.72, 0, -0.16);
+      bgr.addColorStop(0, sh(cloth, 18));
+      bgr.addColorStop(0.42, cloth);
+      bgr.addColorStop(0.72, sh(cloth, -16));
+      bgr.addColorStop(1, sh(cloth, -40));
+      ctx.fillStyle = bgr;
+      ctx.fill();
+      // weave: two thin lines along the band
+      ctx.lineWidth = 0.018;
+      ctx.strokeStyle = 'rgba(255,248,230,0.14)';
+      [-0.44, -0.36].forEach(function (yy) {
+        ctx.beginPath();
+        ctx.moveTo(-0.92, yy + 0.04);
+        ctx.quadraticCurveTo(0, yy - 0.14, 0.92, yy + 0.04);
+        ctx.stroke();
+      });
+      // thickness: the bottom edge is a fold, not a cut
+      ctx.beginPath();
+      ctx.moveTo(-0.86, -0.19);
+      ctx.quadraticCurveTo(0, -0.39, 0.86, -0.19);
+      ctx.lineWidth = 0.07;
+      ctx.strokeStyle = 'rgba(24,12,6,0.44)';
+      ctx.stroke();
+      // the band turns the side of the head: one fold, a value change there,
+      // and a tail hanging from the fold, all of a piece with the strip
+      // the turn is a crease, not a patch: no filled block on the temple
+      ctx.beginPath();
+      ctx.moveTo(-0.72, -0.56);
+      ctx.quadraticCurveTo(-0.78, -0.40, -0.70, -0.26);
+      ctx.lineWidth = 0.045;
+      ctx.strokeStyle = 'rgba(16,9,4,0.44)';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-0.62, -0.56);
+      ctx.quadraticCurveTo(-0.68, -0.40, -0.60, -0.26);
+      ctx.lineWidth = 0.03;
+      ctx.strokeStyle = 'rgba(255,248,228,0.20)';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-0.74, -0.34);
+      ctx.quadraticCurveTo(-0.90, -0.10, -0.84, 0.14);
+      ctx.lineTo(-0.70, 0.10);
+      ctx.quadraticCurveTo(-0.74, -0.12, -0.62, -0.30);
+      ctx.closePath();
+      ctx.fillStyle = sh(cloth, -12);
+      ctx.fill();
+      // the fold where the band crosses the temple
+      ctx.beginPath();
+      ctx.moveTo(-0.52, -0.63);
+      ctx.quadraticCurveTo(-0.58, -0.44, -0.50, -0.28);
+      ctx.lineWidth = 0.05;
+      ctx.strokeStyle = 'rgba(20,10,4,0.26)';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0.34, -0.62);
+      ctx.quadraticCurveTo(0.40, -0.44, 0.33, -0.28);
+      ctx.lineWidth = 0.045;
+      ctx.strokeStyle = 'rgba(20,10,4,0.20)';
+      ctx.stroke();
+      // lit top edge, shadow underneath, and a fold over the temple
+      ctx.beginPath();
+      ctx.moveTo(-0.52, -0.63);
+      ctx.quadraticCurveTo(0, -0.75, 0.52, -0.63);
+      ctx.lineWidth = 0.035;
+      ctx.strokeStyle = 'rgba(255,250,232,0.40)';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-0.86, -0.20);
+      ctx.quadraticCurveTo(0, -0.40, 0.86, -0.20);
+      ctx.lineWidth = 0.055;
+      ctx.strokeStyle = 'rgba(28,16,8,0.34)';
+      ctx.stroke();
+      ctx.restore();
+
+    }
+  }
+
+  globalThis.PORTRAIT = { draw: draw };
+})();
+
+</script>
+<script>
 /* ==== src/main.js ==== */
 /* ============================================================
    ALEX MILITIA - bootstrap, menus, game loop
@@ -9059,6 +11668,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   var S = {
     screen: 'home',
+    introSeen: false,
     match: null,
     cam: RENDER.Camera(),
     t: 0,
@@ -9072,6 +11682,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       castId: 'kamal', mapId: 'corniche', mode: 'ffa', bots: 5, minutes: 5, players: 6
     }
   };
+
+  // read-only test hook: open the page with #probe to inspect the live match
+  // state from the driver. Nothing in the game reads it.
+  if (location.hash === '#probe') {
+    globalThis.MILITIA_PROBE = { get state() { return S; } };
+  }
 
   /* ---------------- settings ---------------- */
   function load() {
@@ -9117,11 +11733,20 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   /* ---------------- screens ---------------- */
   function show(name) {
     S.screen = name;
+    // the card totals come from progression, so rebuild them every time the
+    // pick screen opens: a fighter who just played must show his new total
+    if (name === 'setup' && DECK && DECK.stats) buildDeckStats();
     document.body.classList.toggle('inmatch', name === null);
     var scr = document.querySelectorAll('.screen');
     for (var i = 0; i < scr.length; i++) scr[i].classList.remove('on');
     var el = document.getElementById('scr-' + name);
     if (el) el.classList.add('on');
+  }
+
+  function startIntro() {
+    if (typeof INTRO === 'undefined' || !INTRO) return;
+    show('intro');
+    INTRO.start();
   }
 
   function toast(msg) {
@@ -9181,38 +11806,118 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     DECK.idx = i;
     S.opts.castId = st.cast.id;
     save();
+    if (typeof updateDeckPos === 'function') updateDeckPos();
   }
 
-  // three stats that actually change a 2D shooter, straight from CAST.mods
+  // "5 of 28" under the deck: the strip is circular, so the card alone never
+  // tells a player where they are in the roster
+  function updateDeckPos() {
+    var el = document.getElementById('deckPos');
+    if (!el || !DECK.stats) return;
+    var n = DECK.stats.length, k = DECK.idx + 1;
+    var num = function (v) {
+      return S.opts.lang === 'ar' ? String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }) : String(v);
+    };
+    el.textContent = num(k) + ' ' + I18N.t('ofN') + ' ' + num(n);
+  }
+
+  // Four bars that add up to the card total, which is the only number on the card.
+  // House rule: everyone starts at exactly 100, the total is the sum of the bars,
+  // and it climbs to 300 as a fighter is upgraded. Signature stat 32-40 and leads
+  // the next stat by at least 8. Jetpack is derived from these, never shown.
   function buildDeckStats() {
     var list = CAST.LIST;
+    var keys = ['speed', 'power', 'acc', 'skill'];
     var raw = list.map(function (c) {
       var m = CAST.mods(c.id);
       return {
         speed: m.runMul,                                   // ground speed
-        jet: (m.jetMul + m.jetRegen) / 2,                  // jetpack push + recharge
-        aim: 1 / m.spreadMul                               // tighter spread = better aim
+        power: m.dmgMul * (1 + m.hpAdd / 300),             // damage and staying power
+        acc: 1 / m.spreadMul,                              // tighter spread = better accuracy
+        skill: m.airMul + m.jetRegen * 0.5                 // air control and jetpack recharge
       };
     });
-    var keys = ['speed', 'jet', 'aim'];
     var lo = {}, hi = {};
     keys.forEach(function (k) {
       lo[k] = Math.min.apply(null, raw.map(function (r) { return r[k]; }));
       hi[k] = Math.max.apply(null, raw.map(function (r) { return r[k]; }));
     });
     DECK.stats = list.map(function (c, i) {
-      var v = { cast: c };
+      var t = {};
       keys.forEach(function (k) {
-        var t = hi[k] > lo[k] ? (raw[i][k] - lo[k]) / (hi[k] - lo[k]) : 0.5;
-        v[k] = Math.round(25 + t * 75);                    // 25..100 so no bar ever looks empty
+        t[k] = hi[k] > lo[k] ? (raw[i][k] - lo[k]) / (hi[k] - lo[k]) : 0.5;
       });
-      // the big number is exactly what the three bars add up to, scaled to 60..120
-      v.rating = Math.round(60 + 60 * ((v.speed + v.jet + v.aim) / 300));
+      // the signature stat is the one this fighter leads the cast on
+      var sigKey = keys[0];
+      keys.forEach(function (k) { if (t[k] > t[sigKey] + 1e-9) sigKey = k; });
+      var sig = 32 + Math.round(t[sigKey] * 8);            // 32..40
+      var cap = sig - 8;                                   // leads the rest by 8+
+      var others = keys.filter(function (k) { return k !== sigKey; });
+      var wsum = 0;
+      others.forEach(function (k) { wsum += 0.35 + t[k]; });
+
+      // the same bars at any earned total: 0 points is 100, 200 points is 300
+      function barsAt(pts) {
+        var v = { cast: c, sig: sigKey };
+        v[sigKey] = sig;
+        var used = sig;
+        others.forEach(function (k, j) {
+          var val;
+          if (j === others.length - 1) val = 100 - used;
+          else val = Math.round((100 - sig) * (0.35 + t[k]) / wsum);
+          val = Math.max(8, Math.min(val, cap));
+          v[k] = val;
+          used += val;
+        });
+        // spend any residual one point at a time, never past the cap and never
+        // touching the signature bar, so the total lands on exactly 100
+        var guard = 0;
+        while (used !== 100 && guard++ < 400) {
+          var step = used < 100 ? 1 : -1;
+          var moved = false;
+          for (var oi = 0; oi < others.length && !moved; oi++) {
+            var kk = others[oi];
+            if (step > 0 && v[kk] < cap) { v[kk] += 1; used += 1; moved = true; }
+            else if (step < 0 && v[kk] > 8) { v[kk] -= 1; used -= 1; moved = true; }
+          }
+          if (!moved) break;
+        }
+        // progression: the total climbs from 100 to 300, the bars keep their
+        // share and the signature bar grows by up to six points of weight
+        var T = 100 + pts;
+        if (T !== 100) {
+          var p = pts / 200;
+          var wSig = sig + 6 * p, wOth = 100 - sig, W = wSig + wOth;
+          v[sigKey] = Math.round(T * wSig / W);
+          others.forEach(function (k) { v[k] = Math.round(T * v[k] / W); });
+          // land the four bars on exactly T
+          var sum = v.speed + v.power + v.acc + v.skill, g2 = 0;
+          while (sum !== T && g2++ < 200) {
+            var step2 = sum < T ? 1 : -1;
+            var big = others[0];
+            for (var bi = 1; bi < others.length; bi++) if (v[others[bi]] > v[big]) big = others[bi];
+            if (step2 < 0 && v[big] <= 9) big = sigKey;
+            v[big] += step2;
+            sum += step2;
+          }
+        }
+        return v;
+      }
+
+      var pts = (typeof SHOP !== 'undefined' && SHOP && SHOP.progress) ? SHOP.progress(c.id) : 0;
+      var v = barsAt(pts);
+      // the bar track runs 100 to 300: a fresh card shows empty tracks, and the
+      // start of every track IS 100, so no graduation mark is needed
+      var v0 = barsAt(0), v300 = barsAt(200);
+      v.base = {}; v.top = {};
+      keys.forEach(function (k) { v.base[k] = v0[k]; v.top[k] = v300[k]; });
+      v.rating = v.speed + v.power + v.acc + v.skill;
       return v;
     });
     for (var i = 0; i < DECK.stats.length; i++) {
       if (DECK.stats[i].cast.id === S.opts.castId) DECK.idx = i;
     }
+    if (typeof updateDeckPos === 'function') updateDeckPos();
   }
 
   function roundRectPath(c2, x, y, w, h, r) {
@@ -9254,14 +11959,26 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // draw the far cards first so the selected card sits on top
     order.sort(function (a, b) { return Math.abs(wrapOff(b)) - Math.abs(wrapOff(a)); });
 
+    // #proof draws two cards at the same size, the highest total and the
+    // lowest, so bar alignment can be judged without card size in the way
+    var proof = location.hash === '#proof';
+    if (proof) {
+      var hi2 = 0, lo2 = 0;
+      for (var pi = 0; pi < DECK.stats.length; pi++) {
+        if (DECK.stats[pi].rating > DECK.stats[hi2].rating) hi2 = pi;
+        if (DECK.stats[pi].rating < DECK.stats[lo2].rating) lo2 = pi;
+      }
+      order = [lo2, hi2];
+    }
+
     for (var oi = 0; oi < order.length; oi++) {
       var idx = order[oi];
       var st = DECK.stats[idx];
-      var off = wrapOff(idx);
-      var sel = off === 0;
-      var sc = sel ? 1 : 0.84;
+      var off = proof ? (oi === 0 ? -0.52 : 0.52) : wrapOff(idx);
+      var sel = proof ? false : (off === 0);
+      var sc = proof ? 1 : (sel ? 1 : 0.86);
       var x = cx + off * (cardW + gap);
-      var y = cy + (sel ? 0 : cardH * 0.055);
+      var y = cy + (proof ? 0 : (sel ? 0 : cardH * 0.055));
       var w2 = cardW * sc, h2 = cardH * sc;
       if (x + w2 / 2 < -40 || x - w2 / 2 > cw + 40) continue;
 
@@ -9278,77 +11995,103 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       c2.fillStyle = bg;
       c2.fillRect(-w2 / 2, -h2 / 2, w2, h2);
 
-      // portrait: the game's own fighter renderer, cropped to head and shoulders
-      var k = h2 * 0.70 / 60;
-      c2.save();
-      c2.translate(0, h2 * 0.44);
-      c2.scale(k, k);
-      var fake = {
-        x: -15, y: -60, w: 30, h: 60, vx: 0, vy: 0, aim: -0.42, onGround: true,
-        alive: true, jet: 100, jetOn: false, walkPhase: 0, hp: 100, hurt: 0,
-        invuln: 0, recoil: 0, weapon: 'rifle'
-      };
-      ART.drawFighter(c2, fake, st.cast.look, S.t, { bake: false });
-      c2.restore();
+      // portrait: the hero bust, drawn for the card at card resolution.
+      // The band stops behind the footer scrim so the chest fades into the panel
+      // instead of ending on a hard horizontal cut.
+      if (globalThis.PORTRAIT) {
+        PORTRAIT.draw(c2, st.cast, -w2 * 0.5, -h2 * 0.5 + h2 * 0.03, w2, h2 * 0.55);
+      }
 
-      // solid footer panel: the name and bars never sit on the weapon
-      var sh = c2.createLinearGradient(0, h2 * 0.02, 0, h2 * 0.20);
+      // solid footer panel: the name and bars never sit on the figure
+      var sh = c2.createLinearGradient(0, -h2 * 0.16, 0, h2 * 0.12);
       sh.addColorStop(0, 'rgba(10,13,18,0)');
-      sh.addColorStop(1, 'rgba(10,13,18,0.97)');
+      sh.addColorStop(0.45, 'rgba(10,13,18,0.62)');
+      sh.addColorStop(0.75, 'rgba(10,13,18,0.94)');
+      sh.addColorStop(1, 'rgba(10,13,18,0.98)');
       c2.fillStyle = sh;
-      c2.fillRect(-w2 / 2, h2 * 0.02, w2, h2 * 0.18);
-      c2.fillStyle = sel ? 'rgba(12,16,22,0.97)' : 'rgba(10,13,18,0.97)';
-      c2.fillRect(-w2 / 2, h2 * 0.20, w2, h2 * 0.30);
+      c2.fillRect(-w2 / 2, -h2 * 0.16, w2, h2 * 0.28);
+      c2.fillStyle = sel ? 'rgba(12,16,22,0.98)' : 'rgba(10,13,18,0.98)';
+      c2.fillRect(-w2 / 2, h2 * 0.10, w2, h2 * 0.40);
 
       if (!sel) {
-        c2.fillStyle = 'rgba(6,8,12,0.30)';
+        c2.fillStyle = 'rgba(6,8,12,0.09)';
         c2.fillRect(-w2 / 2, -h2 / 2, w2, h2);
       }
       c2.restore(); // clip
 
-      // rating, top corner in gold
+      // rating, top left in gold, with real margin off the corner and a soft
+      // shadow so it reads even where the hair reaches it
       c2.textAlign = 'left';
-      c2.font = '800 ' + Math.round(h2 * 0.115) + 'px system-ui, sans-serif';
-      c2.fillStyle = sel ? '#ffcf5b' : 'rgba(255,207,91,0.78)';
-      c2.fillText(String(st.rating), -w2 / 2 + w2 * 0.07, -h2 / 2 + h2 * 0.15);
+      c2.font = '800 ' + Math.round(h2 * 0.108) + 'px system-ui, sans-serif';
+      c2.save();
+      c2.shadowColor = 'rgba(0,0,0,0.62)';
+      c2.shadowBlur = Math.max(3, h2 * 0.035);
+      c2.shadowOffsetY = Math.max(1, h2 * 0.008);
+      c2.fillStyle = sel ? '#ffcf5b' : 'rgba(255,207,91,0.80)';
+      c2.fillText(String(st.rating), -w2 / 2 + w2 * 0.085, -h2 / 2 + h2 * 0.155);
+      c2.restore();
 
-      // name, bottom right, bold white, on its own band so it never sits on the arm
-      var nameY = h2 / 2 - h2 * 0.300;
-
+      // name, bottom right, bold white, on its own band under the figure
+      var nameY = h2 * 0.180;
+      var nm = st.cast.name[S.opts.lang] || st.cast.name.ar;
+      var nfs = Math.round(h2 * 0.090);
       c2.textAlign = 'right';
-      c2.font = '800 ' + Math.round(h2 * 0.085) + 'px system-ui, sans-serif';
+      do {
+        c2.font = '800 ' + nfs + 'px system-ui, sans-serif';
+        if (c2.measureText(nm).width <= w2 * 0.80 || nfs <= 8) break;
+        nfs -= 1;
+      } while (true);
       c2.fillStyle = sel ? '#ffffff' : 'rgba(255,255,255,0.86)';
-      c2.fillText(st.cast.name[S.opts.lang] || st.cast.name.ar, w2 / 2 - w2 * 0.06, nameY);
+      c2.fillText(nm, w2 / 2 - w2 * 0.07, nameY);
 
-      // three stat rows: label right, bar fills left to right, value at the left end
+      // four stat rows: label right, bar fills left to right, value at the left end
       var rows = [
         { k: 'speed', label: I18N.t('st_speed') },
-        { k: 'jet', label: I18N.t('st_jet') },
-        { k: 'aim', label: I18N.t('st_aim') }
+        { k: 'power', label: I18N.t('st_power') },
+        { k: 'acc', label: I18N.t('st_acc') },
+        { k: 'skill', label: I18N.t('st_skill') }
       ];
-      var rowY = h2 / 2 - h2 * 0.228;
-      var rowH = h2 * 0.075;
-      var pad = w2 * 0.06;
-      c2.font = '600 ' + Math.round(h2 * 0.055) + 'px system-ui, sans-serif';
+      var rowY = h2 * 0.258;
+      var rowH = h2 * 0.070;
+      var pad = w2 * 0.055;
+      c2.font = '700 ' + Math.round(h2 * 0.074) + 'px system-ui, sans-serif';
+      var numW = Math.max(c2.measureText('300').width, c2.measureText('100').width);
+      // one label column shared by all four rows: the widest label sets it, so
+      // every track starts and ends at the same x and the four bars can be
+      // compared by length. A per-row label width made مهارة's track a fifth
+      // shorter than قوة's, which is a lie about the numbers.
+      var labelColW = 0;
+      for (var lc = 0; lc < rows.length; lc++) {
+        var lwM = c2.measureText(rows[lc].label).width;
+        if (lwM > labelColW) labelColW = lwM;
+      }
+      var bx = -w2 / 2 + pad + numW + w2 * 0.030;
+      var bw = (w2 / 2 - pad - labelColW - w2 * 0.030) - bx;
+      // the four bars are a share of this card's own rating, not of the 300
+      // ceiling: the badge says how strong, the bars say what kind. A rating-100
+      // fighter draws 40/15/19/26 as 40, 15, 19 and 26 percent of the track, and
+      // the same fighter at 300 draws the same shape, only bigger numbers.
+      var rowTotal = 0;
+      for (var rt = 0; rt < rows.length; rt++) rowTotal += st[rows[rt].k] || 0;
       for (var ri = 0; ri < rows.length; ri++) {
         var ry = rowY + ri * rowH;
         var val = st[rows[ri].k];
         c2.textAlign = 'right';
-        c2.fillStyle = sel ? 'rgba(255,255,255,0.82)' : 'rgba(255,255,255,0.58)';
+        c2.fillStyle = sel ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.66)';
         c2.fillText(rows[ri].label, w2 / 2 - pad, ry);
-        var lw = c2.measureText(rows[ri].label).width;
         c2.textAlign = 'left';
         var valTxt = String(val);
-        var vw = c2.measureText(valTxt).width;
-        c2.fillStyle = sel ? 'rgba(255,255,255,0.64)' : 'rgba(255,255,255,0.46)';
+        c2.fillStyle = sel ? 'rgba(255,255,255,0.86)' : 'rgba(255,255,255,0.62)';
         c2.fillText(valTxt, -w2 / 2 + pad, ry);
-        var bx = -w2 / 2 + pad + vw + w2 * 0.05;
-        var bw = (w2 / 2 - pad - lw - w2 * 0.05) - bx;
+        // bx and bw are set once above, so all four rows share one track
         if (bw > 6) {
-          c2.fillStyle = 'rgba(255,255,255,0.13)';
+          c2.fillStyle = 'rgba(255,255,255,0.22)';
           c2.fillRect(bx, ry - rowH * 0.34, bw, Math.max(3, rowH * 0.34));
+          // share of the card's own total: the four fills always add up to the
+          // whole track, so the bar block reads as the fighter's shape
+          var fw = rowTotal > 0 ? Math.max(0, Math.min(1, val / rowTotal)) : 0;
           c2.fillStyle = sel ? '#ffcf5b' : 'rgba(255,207,91,0.62)';
-          c2.fillRect(bx, ry - rowH * 0.34, bw * (val / 100), Math.max(3, rowH * 0.34));
+          c2.fillRect(bx, ry - rowH * 0.34, bw * fw, Math.max(3, rowH * 0.34));
         }
       }
 
@@ -9522,6 +12265,21 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   function showOver() {
     var s = S.match;
     if (!s) return;
+    // gold: won, lost or drawn, once per match
+    if (typeof SHOP !== 'undefined' && SHOP && !s._paid) {
+      s._paid = true;
+      var ww = s.winner;
+      var won = ww && !ww.tie && ((s.mode === 'team' && ww.team === s.players[0].team) || (s.mode !== 'team' && ww.player === S.localId));
+      SHOP.award(won ? 'win' : 'loss');
+    }
+    // the fighter you played moves up: played +1, win +4, mission +3, cap 300
+    if (typeof SHOP !== 'undefined' && SHOP && !s._prog) {
+      s._prog = true;
+      var cid = S.opts.castId;
+      SHOP.addProgress(cid, 'played');
+      if (won) SHOP.addProgress(cid, 'win');
+      if (s.mode === 'mission') SHOP.addProgress(cid, 'mission');
+    }
     var title = document.getElementById('overTitle');
     var sub = document.getElementById('overSub');
     var tbl = document.getElementById('resTable');
@@ -9916,6 +12674,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
     if (/[?&]charsheet=1/.test(location.search)) { drawCharsheet(); return; }
 
+    if (S.screen === 'intro') {
+      INTRO.update(dt);
+      INTRO.draw(ctx, w, h, dpr);
+      return;
+    }
+
     if (s && S.screen === null && S.net.mode === 'client') {
       // client: send input, smooth the snapshots
       S.net.sendAt -= dt;
@@ -10094,6 +12858,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
     applyLang();
 
+    INTRO.onDone(function () {
+      S.introSeen = true; S.opts.introSeen = true; save();
+      show('home');
+    });
+    var skipIntro = function () { if (S.screen === 'intro') INTRO.skip(); };
+    canvas.addEventListener('pointerdown', skipIntro);
+    window.addEventListener('keydown', skipIntro);
+    var replay = document.getElementById('btn-intro');
+    if (replay) replay.addEventListener('click', function () { startIntro(); });
+
+
     document.getElementById('btn-solo').addEventListener('click', function () { show('setup'); });
     document.getElementById('btn-online').addEventListener('click', function () {
       var box = document.getElementById('netBox');
@@ -10107,6 +12882,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       show('net');
     });
     document.getElementById('btn-settings').addEventListener('click', function () { show('settings'); });
+    var bs = document.getElementById('btn-shop');
+    if (bs) bs.addEventListener('click', function () { show('shop'); if (typeof SHOP !== 'undefined') { SHOP.init(); SHOP.render(); } });
+    var bb = document.getElementById('btn-backshop');
+    if (bb) bb.addEventListener('click', function () { show('home'); });
     document.getElementById('btn-back1').addEventListener('click', function () { show('home'); });
     document.getElementById('btn-back2').addEventListener('click', function () { show('home'); });
     document.getElementById('btn-back3').addEventListener('click', function () { show('home'); });
@@ -10139,9 +12918,6 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       if (!b) return;
       S.opts.sound = b.getAttribute('data-sound') === '1';
       SFX.setEnabled(S.opts.sound);
-    var scr = /[?&]screen=([a-z]+)/.exec(location.search);
-    // 'over' carries live match data; never show it empty
-    if (scr && scr[1] !== 'over') show(scr[1]);
       save(); syncChips();
       if (S.opts.sound) { SFX.resume(); SFX.pickup(); }
     });
@@ -10345,6 +13121,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var scr = /[?&]screen=([a-z]+)/.exec(location.search);
     // 'over' carries live match data; never show it empty
     if (scr && scr[1] !== 'over') show(scr[1]);
+    else if (!S.opts.introSeen) startIntro();
     document.addEventListener('visibilitychange', function () {
       if (document.hidden && S.screen === null && !S.paused) {
         S.paused = true;
