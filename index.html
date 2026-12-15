@@ -385,7 +385,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button class="btn primary" id="btn-back2" data-i="back">رجوع</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
-    <div class="foot" id="buildId">build 0.9.15</div>
+    <div class="foot" id="buildId">build 0.9.16</div>
   </section>
 
   <!-- PAUSE -->
@@ -2569,6 +2569,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     return null;
   }
 
+  // Horizontal facing from the aim angle. Aiming straight up or down leaves the
+  // facing alone instead of flipping the body every frame as the stick crosses
+  // the vertical, which is what made him flicker left and right when he held
+  // the aim stick up.
+  function faceFor(p) {
+    var c = Math.cos(p.aim);
+    if (c > 0.12) p.face = 1;
+    else if (c < -0.12) p.face = -1;
+    else if (!p.face) p.face = 1;
+  }
+
   // Where the barrel actually is. fighter.js draws the shoulder at 0.06H across
   // and 0.66H up, the hand 0.34H along the aim from there, and the gun a further
   // fifth of the body height; the shot used to start 26 units from the middle of
@@ -2901,13 +2912,16 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // aim, so running left kept him looking right.
     if (inp.aimExplicit !== false && inp.aim !== null && inp.aim !== undefined && !isNaN(inp.aim)) {
       p.aim = inp.aim;
-      p.face = Math.cos(p.aim) >= 0 ? 1 : -1;
+      faceFor(p);
+    } else if (Math.abs(p.vx) > 40) {
+      // running without aiming: the body turns the way he runs, even while the
+      // fire button is held down. This used to sit behind the fire check, so a
+      // player firing while running left kept facing right the whole time.
+      p.face = p.vx > 0 ? 1 : -1;
     } else if (inp.fire) {
       // firing from the fire button without aiming: the body turns to the
       // bullets, so the gun and the rounds never point opposite ways
-      p.face = Math.cos(p.aim) >= 0 ? 1 : -1;
-    } else if (Math.abs(p.vx) > 40) {
-      p.face = p.vx > 0 ? 1 : -1;
+      faceFor(p);
     }
 
     // weapons
