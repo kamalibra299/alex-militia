@@ -385,7 +385,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button class="btn primary" id="btn-back2" data-i="back">رجوع</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
-    <div class="foot" id="buildId">build 0.9.21</div>
+    <div class="foot" id="buildId">build 0.9.22</div>
   </section>
 
   <!-- PAUSE -->
@@ -6636,6 +6636,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   }
 
   ART.drawFighter = function (ctx, p, look, t, opts) {
+    // the militia fighter is drawn by the shared character model (src/char.js),
+    // reached through FIGHTER so the weapon, muzzle and hit flash stay in one
+    // place; the baked sprite below is the fallback when that is absent
+    if (globalThis.FIGHTER) return globalThis.FIGHTER.draw(ctx, p, look, t, opts);
     opts = opts || {};
     var H = p.h, W = p.w;
     var cx = p.x + p.w / 2;
@@ -7266,6 +7270,590 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
 </script>
 <script>
+/* ==== src/char.js ==== */
+/* ============================================================
+   ALEX MILITIA - character model (step 1 rebuild)
+
+   One construction, three stances, three team palettes.
+
+   Everything is a fraction of the fighter's height H, drawn from a skeleton,
+   so a stance is a set of joint positions rather than a second drawing, and
+   crouch/prone are never a scaleY of standing. Feet sit on y = 0 and the body
+   grows upward (negative y), the frame fighter.js already draws in.
+
+   The stand stance keeps the near shoulder at (0.06H, -0.66H) and the hand
+   0.34H along the aim, because sim.js muzzlePoint() spawns the round from
+   exactly that point. Move the shoulder and the muzzle stops matching the
+   barrel.
+
+   Team identity is carried four ways so it survives grayscale: the palette,
+   the jetpack silhouette, the shoulder-pad silhouette, and the chest badge
+   shape (circle / triangle / diamond). Individual identity stays on the head
+   (hair, beard, headgear) and on the kit accent.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var OUT = '#141110';          // one ink for every outline
+
+  function shade(hex, amt) {
+    var c = String(hex).replace('#', '');
+    if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+    var r = Math.max(0, Math.min(255, parseInt(c.slice(0, 2), 16) + amt));
+    var g = Math.max(0, Math.min(255, parseInt(c.slice(2, 4), 16) + amt));
+    var b = Math.max(0, Math.min(255, parseInt(c.slice(4, 6), 16) + amt));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  /* ---------------- shape helpers ---------------- */
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+  }
+
+  // ink first, then fill: the outline sits outside the shape, so overlapping
+  // parts cover each other's inner edges instead of stacking hairlines
+  function part(ctx, build, fill, out) {
+    ctx.beginPath();
+    build();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = out * 2;
+    ctx.stroke();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  }
+
+  function cel(ctx, y0, y1, a, b, at) {
+    var g = ctx.createLinearGradient(0, y0, 0, y1);
+    var cut = at === undefined ? 0.46 : at;
+    g.addColorStop(0, a);
+    g.addColorStop(cut, a);
+    g.addColorStop(cut + 0.01, b);
+    g.addColorStop(1, b);
+    return g;
+  }
+
+  // a tapered limb: thick at the joint, thinner at the far end, round at both
+  function taper(ctx, x1, y1, x2, y2, w1, w2) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var len = Math.hypot(dx, dy) || 1;
+    var nx = -dy / len, ny = dx / len;
+    ctx.moveTo(x1 + nx * w1 / 2, y1 + ny * w1 / 2);
+    ctx.lineTo(x2 + nx * w2 / 2, y2 + ny * w2 / 2);
+    ctx.arc(x2, y2, w2 / 2, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+    ctx.lineTo(x1 - nx * w1 / 2, y1 - ny * w1 / 2);
+    ctx.arc(x1, y1, w1 / 2, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+    ctx.closePath();
+  }
+
+  function rot(x, y, a) {
+    var c = Math.cos(a), s = Math.sin(a);
+    return { x: x * c - y * s, y: x * s + y * c };
+  }
+
+  /* ---------------- stances ----------------
+     Joints in units of H, origin on the ground under the hips. */
+  var STANCE = {
+    stand: {
+      hipY: -0.400, hipX: 0.000, lean: 0.02, headTilt: 0.00,
+      torsoLen: 0.260, headLen: 0.368, headR: 0.128,
+      kneeY: -0.205, ankleY: -0.058, kneeOff: 0.70, ankleOff: 1.05,
+      hipSpread: 0.075, crouchLegs: 0, tucked: false, prone: false,
+      footNear: 0.085, footFar: -0.075, kneeFwd: 0.055,
+      pack: { x: -0.148, y: -0.230, rot: 0 }
+    },
+    crouch: {
+      hipY: -0.205, hipX: 0.014, lean: 0.17, headTilt: 0.05,
+      torsoLen: 0.240, headLen: 0.300, headR: 0.125,
+      kneeY: -0.140, ankleY: -0.052, kneeOff: 0.52, ankleOff: 0.86,
+      hipSpread: 0.075, crouchLegs: 1, tucked: false, prone: false,
+      footNear: 0.075, footFar: -0.065, kneeFwd: 0.055,
+      pack: { x: -0.145, y: -0.226, rot: 0 }
+    },
+    cover: {
+      hipY: -0.190, hipX: 0.008, lean: 0.10, headTilt: 0.18,
+      torsoLen: 0.235, headLen: 0.285, headR: 0.122,
+      kneeY: -0.120, ankleY: -0.050, kneeOff: 0.44, ankleOff: 0.74,
+      hipSpread: 0.075, crouchLegs: 1, tucked: true, prone: false,
+      footNear: 0.070, footFar: -0.060, kneeFwd: 0.052,
+      pack: { x: -0.143, y: -0.222, rot: 0 }
+    },
+    prone: {
+      hipY: -0.110, hipX: -0.075, lean: 1.10, headTilt: 0.0,
+      torsoLen: 0.260, headLen: 0.330, headR: 0.118,
+      kneeY: -0.075, ankleY: -0.060, kneeOff: 0.30, ankleOff: 0.52,
+      hipSpread: 0.055, crouchLegs: 0, tucked: false, prone: true, torsoW: 0.85,
+      footNear: 0.000, footFar: -0.030, kneeFwd: 0.000,
+      pack: { x: -0.075, y: -0.180, rot: 0.35 }
+    }
+  };
+
+  /* ---------------- skeleton ---------------- */
+  function skeleton(o) {
+    var H = o.H;
+    var st = STANCE[o.stance] || STANCE.stand;
+    var pose = o.pose || {};
+    var lean = st.lean + (pose.lean || 0) * 0.6;
+    var hip = { x: st.hipX * H, y: st.hipY * H };
+
+    var chest = (function () {
+      var c = rot(0, -st.torsoLen * H, lean);
+      return { x: hip.x + c.x, y: hip.y + c.y };
+    })();
+    var neck = (function () {
+      var c = rot(0.01 * H, -(st.torsoLen + 0.040) * H, lean);
+      return { x: hip.x + c.x, y: hip.y + c.y };
+    })();
+    var head = (function () {
+      var c = rot(0.020 * H, -st.headLen * H, lean);
+      return { x: hip.x + c.x, y: hip.y + c.y };
+    })();
+    var headR = st.headR * H;
+
+    // the near shoulder is pinned to the point sim.js fires from
+    var shNear, shFar;
+    if (st.prone) {
+      shNear = { x: chest.x + 0.060 * H, y: chest.y - 0.030 * H };
+      shFar = { x: chest.x + 0.030 * H, y: chest.y + 0.015 * H };
+    } else {
+      var sLocal = rot(0.06 * H, -st.torsoLen * H, lean);
+      shNear = { x: hip.x + sLocal.x, y: hip.y + sLocal.y };
+      var fLocal = rot(-0.060 * H, -st.torsoLen * H + 0.010 * H, lean);
+      shFar = { x: hip.x + fLocal.x, y: hip.y + fLocal.y };
+    }
+
+    var ls = (pose.ls || 0), rs = (pose.rs || 0);
+    var air = !!o.air;
+    var lift = air ? 0.05 * H : 0;
+    var stride = st.crouchLegs ? 0.72 : 1.0;
+
+    var hipN = { x: hip.x + st.hipSpread * H * 0.5, y: hip.y };
+    var hipF = { x: hip.x - st.hipSpread * H * 0.5, y: hip.y };
+    if (st.prone) {
+      hipN = { x: hip.x + 0.010 * H, y: hip.y - 0.008 * H };
+      hipF = { x: hip.x - 0.020 * H, y: hip.y + 0.014 * H };
+    }
+
+    function legJoints(hipJ, s, back) {
+      var planted = (back ? st.footFar : st.footNear) || 0;
+      var kneeX = hipJ.x + (st.kneeOff * s * H * stride) + (back ? -0.014 * H : 0.014 * H)
+                + planted * 0.35 * H + (st.kneeFwd || 0) * H;
+      var kneeY = st.kneeY * H - lift * 0.5;
+      var ankleX = hipJ.x + (st.ankleOff * s * H * stride) + (back ? -0.024 * H : 0.024 * H)
+                + planted * H;
+      var ankleY = st.ankleY * H - lift * (back ? 0.3 : 0.6);
+      if (st.crouchLegs) {
+        kneeX = hipJ.x + (0.120 + 0.26 * s) * H;
+        ankleX = hipJ.x + (0.060 + 0.22 * s) * H;
+        kneeY = st.kneeY * H - lift * 0.4;
+      }
+      if (st.prone) {
+        kneeX = hipJ.x - (0.150 + 0.20 * Math.abs(s)) * H;
+        ankleX = hipJ.x - (0.300 + 0.24 * Math.abs(s)) * H;
+        kneeY = st.kneeY * H - (0.030 + 0.02 * Math.abs(s)) * H;
+        ankleY = st.ankleY * H - (0.012 + 0.01 * Math.abs(s)) * H;
+      }
+      return { knee: { x: kneeX, y: kneeY }, ankle: { x: ankleX, y: ankleY } };
+    }
+
+    var legN = legJoints(hipN, ls, false);
+    var legF = legJoints(hipF, rs, true);
+
+    var aim = o.aim || 0;
+    var hand, elbow, farHand, farElbow;
+    if (o.restArm) {
+      // reference pose: weapon held at low ready, elbow bent, hand in front of
+      // the chest. In prone the same grip lies along the ground.
+      if (st.prone) {
+        hand = { x: shNear.x + 0.170 * H, y: shNear.y + 0.030 * H };
+        elbow = { x: shNear.x + 0.075 * H, y: shNear.y + 0.045 * H };
+        farHand = { x: hand.x - 0.055 * H, y: hand.y + 0.030 * H };
+        farElbow = { x: shFar.x + 0.060 * H, y: shFar.y + 0.040 * H };
+        aim = 0.02;
+      } else {
+        hand = { x: shNear.x + 0.148 * H, y: shNear.y + 0.150 * H };
+        elbow = { x: shNear.x + 0.020 * H, y: shNear.y + 0.130 * H };
+        farHand = { x: hand.x - 0.060 * H, y: hand.y + 0.025 * H };
+        farElbow = { x: shFar.x + 0.030 * H, y: shFar.y + 0.135 * H };
+        aim = 0.14;
+      }
+    } else {
+      var handD = 0.34 * H;
+      hand = { x: shNear.x + Math.cos(aim) * handD, y: shNear.y + Math.sin(aim) * handD };
+      elbow = {
+        x: shNear.x + Math.cos(aim) * handD * 0.55 - Math.sin(aim) * 0.030 * H,
+        y: shNear.y + Math.sin(aim) * handD * 0.55 + Math.cos(aim) * 0.030 * H
+      };
+      farHand = { x: hand.x - Math.cos(aim) * 0.060 * H, y: hand.y - Math.sin(aim) * 0.060 * H + 0.014 * H };
+      farElbow = {
+        x: shFar.x + (farHand.x - shFar.x) * 0.5 - Math.sin(aim) * 0.020 * H,
+        y: shFar.y + (farHand.y - shFar.y) * 0.5 + 0.035 * H
+      };
+    }
+
+    return {
+      H: H, st: st, lean: lean, hip: hip, chest: chest, neck: neck, head: head, headR: headR,
+      shNear: shNear, shFar: shFar, legN: legN, legF: legF,
+      hand: hand, elbow: elbow, farHand: farHand, farElbow: farElbow, aim: aim
+    };
+  }
+
+  /* ---------------- jetpack: the team's second signature ---------------- */
+  function drawPack(ctx, S, o) {
+    var H = S.H, pal = o.pal, out = o.out;
+    var team = o.team || 'blue';
+    // where the pack hangs is per stance: in prone it lies along the spine
+    var pk = S.st.pack || { x: -0.168, y: -0.230, rot: 0 };
+    var back = rot(pk.x * H, pk.y * H, S.lean);
+    var px = S.hip.x + back.x, py = S.hip.y + back.y;
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(S.lean + (pk.rot || 0));
+
+    if (o.jetOn) {
+      var fl = H * (0.20 + Math.random() * 0.13);
+      var fg = ctx.createLinearGradient(0, 0.11 * H, 0, 0.11 * H + fl);
+      fg.addColorStop(0, 'rgba(255,248,205,0.95)');
+      fg.addColorStop(0.35, 'rgba(255,170,60,0.92)');
+      fg.addColorStop(1, 'rgba(255,80,25,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.moveTo(-0.062 * H, 0.10 * H);
+      ctx.lineTo(0.040 * H, 0.10 * H);
+      ctx.lineTo(-0.010 * H, 0.10 * H + fl);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    if (team === 'red') {
+      // twin tanks with a real gap between them: at 1x that gap is the team cue
+      part(ctx, function () { rr(ctx, -0.098 * H, -0.150 * H, 0.062 * H, 0.262 * H, 0.030 * H); }, shade(pal.pack, -18), out);
+      part(ctx, function () { rr(ctx, -0.014 * H, -0.166 * H, 0.062 * H, 0.278 * H, 0.030 * H); }, pal.pack, out);
+      part(ctx, function () { rr(ctx, -0.092 * H, 0.092 * H, 0.048 * H, 0.034 * H, 0.010 * H); }, '#3a4048', out * 0.7);
+      part(ctx, function () { rr(ctx, -0.008 * H, 0.092 * H, 0.048 * H, 0.034 * H, 0.010 * H); }, '#3a4048', out * 0.7);
+      part(ctx, function () { rr(ctx, -0.018 * H, -0.128 * H, 0.028 * H, 0.100 * H, 0.008 * H); }, pal.trim, out * 0.5);
+    } else if (team === 'gold') {
+      // one tank plus a stub wing that breaks the shoulder line
+      part(ctx, function () { rr(ctx, -0.082 * H, -0.150 * H, 0.124 * H, 0.262 * H, 0.034 * H); }, pal.pack, out);
+      part(ctx, function () {
+        ctx.moveTo(0.032 * H, -0.140 * H);
+        ctx.lineTo(0.122 * H, -0.070 * H);
+        ctx.lineTo(0.032 * H, -0.004 * H);
+        ctx.closePath();
+      }, shade(pal.pack, 30), out * 0.85);
+      part(ctx, function () { rr(ctx, -0.062 * H, 0.090 * H, 0.084 * H, 0.034 * H, 0.010 * H); }, '#3a4048', out * 0.7);
+      part(ctx, function () { rr(ctx, -0.062 * H, -0.118 * H, 0.084 * H, 0.036 * H, 0.008 * H); }, pal.trim, out * 0.5);
+    } else {
+      // one wide slab, rounded, with two nozzle cups
+      part(ctx, function () { rr(ctx, -0.086 * H, -0.156 * H, 0.140 * H, 0.252 * H, 0.030 * H); }, pal.pack, out);
+      part(ctx, function () { rr(ctx, -0.074 * H, 0.078 * H, 0.050 * H, 0.036 * H, 0.012 * H); }, '#3a4048', out * 0.7);
+      part(ctx, function () { rr(ctx, -0.016 * H, 0.078 * H, 0.050 * H, 0.036 * H, 0.012 * H); }, '#3a4048', out * 0.7);
+      part(ctx, function () { rr(ctx, -0.074 * H, -0.126 * H, 0.114 * H, 0.038 * H, 0.008 * H); }, pal.trim, out * 0.5);
+    }
+    ctx.restore();
+  }
+
+  /* ---------------- legs ---------------- */
+  function drawLeg(ctx, S, hipJ, leg, back, o) {
+    var H = S.H, pal = o.pal, out = o.out;
+    var wThigh = (back ? 0.100 : 0.108) * H;
+    var wCalf = (back ? 0.076 : 0.082) * H;
+    var trouser = back ? shade(pal.pants, -24) : pal.pants;
+
+    part(ctx, function () { taper(ctx, hipJ.x, hipJ.y, leg.knee.x, leg.knee.y, wThigh, wCalf * 1.06); }, trouser, out);
+    part(ctx, function () { taper(ctx, leg.knee.x, leg.knee.y, leg.ankle.x, leg.ankle.y, wCalf * 1.06, wCalf * 0.84); }, trouser, out);
+    // knee pad
+    part(ctx, function () { ctx.arc(leg.knee.x, leg.knee.y, wCalf * 0.50, 0, 6.3); },
+      back ? shade(pal.pants, -40) : shade(pal.pants, 30), out * 0.7);
+
+    // boot: shaft over the ankle, then a foot with a toe and a lit sole
+    var bx = leg.ankle.x, by = leg.ankle.y;
+    var toe = 0.095 * H, heel = 0.050 * H, shaft = 0.080 * H, sole = 0.030 * H;
+    part(ctx, function () {
+      rr(ctx, bx - heel * 0.62, by - shaft * 0.55, heel * 1.32, shaft, 0.014 * H);
+    }, back ? shade(pal.boot, -16) : shade(pal.boot, 16), out * 0.85);
+    part(ctx, function () {
+      ctx.moveTo(bx - heel, by + shaft * 0.45);
+      ctx.lineTo(bx + toe, by + shaft * 0.45);
+      ctx.quadraticCurveTo(bx + toe + 0.016 * H, by + shaft * 0.45, bx + toe, by + shaft * 0.45 + sole * 0.55);
+      ctx.lineTo(bx + toe * 0.78, by + shaft * 0.45 + sole);
+      ctx.lineTo(bx - heel, by + shaft * 0.45 + sole);
+      ctx.closePath();
+    }, back ? shade(pal.boot, -6) : pal.boot, out * 0.9);
+    // sole line
+    ctx.strokeStyle = 'rgba(240,236,225,0.28)';
+    ctx.lineWidth = H * 0.010;
+    ctx.beginPath();
+    ctx.moveTo(bx - heel * 0.9, by + shaft * 0.45 + sole * 0.78);
+    ctx.lineTo(bx + toe * 0.92, by + shaft * 0.45 + sole * 0.78);
+    ctx.stroke();
+  }
+
+  /* ---------------- torso ---------------- */
+  function drawTorso(ctx, S, o) {
+    var H = S.H, pal = o.pal, out = o.out;
+    var team = o.team || 'blue';
+    ctx.save();
+    ctx.translate(S.hip.x, S.hip.y);
+    ctx.rotate(S.lean);
+
+    // a prone body is seen edge-on, so it is slimmer than the standing torso
+    var tw = S.st.torsoW || 1;
+    var waist = 0.108 * H * tw, chestW = 0.158 * H * tw, top = -0.262 * H;
+
+    // shirt: tapered from chest to waist, the base volume
+    part(ctx, function () {
+      ctx.moveTo(-waist, 0.020 * H);
+      ctx.quadraticCurveTo(-chestW * 0.92, top * 0.70, -chestW, top * 0.94);
+      ctx.quadraticCurveTo(-chestW * 0.86, top - 0.016 * H, -chestW * 0.50, top - 0.016 * H);
+      ctx.lineTo(chestW * 0.50, top - 0.016 * H);
+      ctx.quadraticCurveTo(chestW * 0.86, top - 0.016 * H, chestW, top * 0.94);
+      ctx.quadraticCurveTo(chestW * 0.92, top * 0.70, waist, 0.020 * H);
+      ctx.quadraticCurveTo(0, 0.048 * H, -waist, 0.020 * H);
+      ctx.closePath();
+    }, cel(ctx, top, 0.02 * H, pal.light, pal.base, 0.30), out);
+
+    // chest plate: a bib in the secondary colour, small enough that the shirt
+    // colour still carries the body
+    part(ctx, function () {
+      ctx.moveTo(-chestW * 0.60, -0.150 * H);
+      ctx.lineTo(-chestW * 0.72, top * 0.86);
+      ctx.quadraticCurveTo(0, top * 1.06, chestW * 0.72, top * 0.86);
+      ctx.lineTo(chestW * 0.60, -0.150 * H);
+      ctx.quadraticCurveTo(0, -0.120 * H, -chestW * 0.60, -0.150 * H);
+      ctx.closePath();
+    }, cel(ctx, top, -0.14 * H, shade(pal.dark, 34), shade(pal.dark, -6), 0.55), out * 0.75);
+    // top edge of the plate catches the light
+    ctx.strokeStyle = 'rgba(255,250,240,0.30)';
+    ctx.lineWidth = H * 0.012;
+    ctx.beginPath();
+    ctx.moveTo(-chestW * 0.62, top * 0.90);
+    ctx.quadraticCurveTo(0, top * 1.10, chestW * 0.62, top * 0.90);
+    ctx.stroke();
+
+    // belt
+    part(ctx, function () { rr(ctx, -waist * 1.02, -0.052 * H, waist * 2.04, 0.050 * H, 0.014 * H); }, shade(pal.boot, 26), out * 0.7);
+    part(ctx, function () { rr(ctx, -0.022 * H, -0.048 * H, 0.044 * H, 0.040 * H, 0.008 * H); }, pal.trim, out * 0.45);
+
+    // collar in the accent, the small bright shape that reads at 1x
+    part(ctx, function () { rr(ctx, -0.052 * H, top - 0.024 * H, 0.104 * H, 0.034 * H, 0.012 * H); }, pal.trim, out * 0.55);
+    ctx.restore();
+  }
+
+  /* ---------------- arms ---------------- */
+  function drawArm(ctx, a, b, c, w, o, back, badge) {
+    var H = o.H, out = o.out;
+    var sleeve = back ? shade(o.pal.base, -36) : o.pal.base;
+    var glove = back ? shade(o.pal.boot, -8) : shade(o.pal.boot, 22);
+    part(ctx, function () { taper(ctx, a.x, a.y, b.x, b.y, w, w * 0.84); }, sleeve, out);
+    part(ctx, function () { taper(ctx, b.x, b.y, c.x, c.y, w * 0.84, w * 0.68); }, sleeve, out);
+    // shoulder cap: the joint reads as a shoulder instead of a stick end
+    part(ctx, function () { ctx.arc(a.x, a.y, w * 0.66, 0, 6.3); },
+      back ? shade(o.pal.base, -46) : o.pal.light, out * 0.9);
+    if (badge) {
+      var mx = a.x + (b.x - a.x) * 0.45, my = a.y + (b.y - a.y) * 0.45;
+      var br = w * 0.30;
+      var team = o.team || 'blue';
+      part(ctx, function () {
+        if (team === 'red') {
+          ctx.moveTo(mx, my - br * 1.15);
+          ctx.lineTo(mx + br, my + br * 0.8);
+          ctx.lineTo(mx - br, my + br * 0.8);
+          ctx.closePath();
+        } else if (team === 'gold') {
+          ctx.moveTo(mx, my - br * 1.15);
+          ctx.lineTo(mx + br, my);
+          ctx.lineTo(mx, my + br * 1.15);
+          ctx.lineTo(mx - br, my);
+          ctx.closePath();
+        } else {
+          ctx.arc(mx, my, br, 0, 6.3);
+        }
+      }, o.pal.trim, out * 0.45);
+    }
+    // fist: a rounded block along the forearm, so the hand is not a floating ball
+    var ang = Math.atan2(c.y - b.y, c.x - b.x);
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(ang);
+    part(ctx, function () { rr(ctx, -w * 0.30, -w * 0.44, w * 0.86, w * 0.88, w * 0.26); }, glove, out * 0.8);
+    ctx.restore();
+  }
+
+  /* ---------------- head ---------------- */
+  function drawHead(ctx, S, o) {
+    var H = S.H, pal = o.pal, out = o.out, look = o.look || {};
+    var R = S.headR;
+    ctx.save();
+    ctx.translate(S.head.x, S.head.y);
+    ctx.rotate(S.lean * 0.85 + (S.st.headTilt || 0));
+
+    var skin = look.skin || '#d9a06a';
+    var skinD = shade(skin, -40);
+    var hairC = look.hair ? shade(look.hair, 34) : '#33241a';
+    var accent = o.accent || pal.trim;
+
+    // neck
+    part(ctx, function () { rr(ctx, -0.040 * H, R * 0.58, 0.080 * H, 0.075 * H, 0.016 * H); }, skinD, out * 0.65);
+
+    // ear on the near side
+    part(ctx, function () { ctx.ellipse(-R * 0.02, R * 0.12, R * 0.19, R * 0.24, 0, 0, 6.3); }, shade(skin, -18), out * 0.6);
+
+    // skull
+    part(ctx, function () { ctx.arc(0, 0, R, 0, 6.3); }, cel(ctx, -R, R, shade(skin, 26), skin, 0.40), out * 1.05);
+
+    // cheek shadow, clipped to the skull
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.98, 0, 6.3); ctx.clip();
+    ctx.fillStyle = skinD;
+    ctx.globalAlpha = 0.42;
+    ctx.beginPath(); ctx.ellipse(-R * 0.18, R * 0.60, R * 0.84, R * 0.40, 0, 0, 6.3); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    // hair under the headgear
+    part(ctx, function () {
+      ctx.arc(0, -R * 0.02, R * 1.00, Math.PI * 1.16, Math.PI * 1.88);
+      ctx.closePath();
+    }, hairC, out * 0.85);
+
+    var gear = look.gear || 'band';
+    if (gear === 'helmet') {
+      // a helmet that leaves the face open: dome, brim, chin strap
+      part(ctx, function () {
+        ctx.arc(0, -R * 0.10, R * 1.05, Math.PI * 1.04, Math.PI * 1.96);
+        ctx.closePath();
+      }, cel(ctx, -R * 1.1, 0, pal.light, pal.base, 0.5), out);
+      part(ctx, function () { rr(ctx, -R * 1.06, -R * 0.34, R * 1.44, R * 0.15, R * 0.06); }, shade(pal.base, -34), out * 0.7);
+      ctx.strokeStyle = OUT; ctx.lineWidth = R * 0.11; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(R * 0.40, -R * 0.24);
+      ctx.quadraticCurveTo(R * 0.30, R * 0.66, -R * 0.10, R * 0.84);
+      ctx.stroke();
+    } else if (gear === 'cap') {
+      part(ctx, function () {
+        ctx.arc(0, -R * 0.16, R * 1.00, Math.PI * 1.0, Math.PI * 2.0);
+        ctx.closePath();
+      }, cel(ctx, -R * 1.1, 0, shade(pal.trim, 10), pal.trim, 0.6), out);
+      part(ctx, function () { rr(ctx, R * 0.08, -R * 0.34, R * 1.02, R * 0.14, R * 0.06); }, shade(pal.trim, -50), out * 0.65);
+    } else if (gear === 'wrap') {
+      part(ctx, function () {
+        ctx.arc(0, -R * 0.06, R * 1.02, Math.PI * 1.06, Math.PI * 1.94);
+        ctx.closePath();
+      }, cel(ctx, -R * 1.1, 0, shade(pal.trim, 12), pal.trim, 0.6), out);
+      part(ctx, function () { rr(ctx, -R * 1.12, -R * 0.10, R * 0.42, R * 1.00, R * 0.16); }, shade(pal.trim, -46), out * 0.65);
+    } else {
+      // bandana: a flat band across the brow, tail at the back
+      part(ctx, function () { rr(ctx, -R * 1.02, -R * 0.56, R * 2.04, R * 0.40, R * 0.09); }, cel(ctx, -R * 0.6, -R * 0.2, shade(pal.trim, 16), pal.trim, 0.5), out * 0.85);
+      part(ctx, function () { rr(ctx, -R * 1.26, -R * 0.48, R * 0.44, R * 0.18, R * 0.06); }, shade(pal.trim, -44), out * 0.55);
+    }
+
+    // brow + eye: one eye at this size, two turn to mush
+    ctx.strokeStyle = OUT; ctx.lineWidth = R * 0.13; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(R * 0.16, -R * 0.20);
+    ctx.lineTo(R * 0.66, -R * 0.13);
+    ctx.stroke();
+    ctx.fillStyle = '#fdfaf4';
+    ctx.beginPath(); ctx.ellipse(R * 0.42, R * 0.08, R * 0.25, R * 0.24, 0, 0, 6.3); ctx.fill();
+    ctx.fillStyle = '#1a1410';
+    ctx.beginPath(); ctx.ellipse(R * 0.50, R * 0.09, R * 0.14, R * 0.18, 0, 0, 6.3); ctx.fill();
+
+    // nose: a small bump on the facing side, then a chin shadow
+    ctx.fillStyle = shade(skin, -14);
+    ctx.beginPath();
+    ctx.moveTo(R * 0.90, R * 0.06);
+    ctx.lineTo(R * 1.04, R * 0.26);
+    ctx.lineTo(R * 0.86, R * 0.28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = shade(skin, -50);
+    ctx.lineWidth = R * 0.08;
+    ctx.beginPath();
+    ctx.moveTo(R * 0.46, R * 0.52);
+    ctx.lineTo(R * 0.74, R * 0.50);
+    ctx.stroke();
+
+    // beard
+    var bs = look.beardStyle;
+    if (bs && bs !== 'none') {
+      var beardC = look.beard ? shade(look.beard, 46) : hairC;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0, 0, R * 0.97, 0, 6.3); ctx.clip();
+      ctx.beginPath();
+      if (bs === 'full') ctx.ellipse(R * 0.06, R * 0.86, R * 0.88, R * 0.44, 0, 0, 6.3);
+      else if (bs === 'goatee') ctx.ellipse(R * 0.40, R * 0.80, R * 0.32, R * 0.28, 0, 0, 6.3);
+      else ctx.ellipse(R * 0.10, R * 0.92, R * 0.62, R * 0.26, 0, 0, 6.3);
+      ctx.fillStyle = beardC; ctx.fill();
+      ctx.restore();
+    }
+
+    // rim light on the lit side
+    ctx.strokeStyle = 'rgba(255,248,232,0.40)';
+    ctx.lineWidth = R * 0.09;
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 0.92, Math.PI * 1.14, Math.PI * 1.60);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+
+  /* ---------------- the whole fighter ---------------- */
+  function draw(ctx, o) {
+    o = o || {};
+    o.H = o.H || 60;
+    o.out = o.out || o.H * 0.042;
+    o.pose = o.pose || {};
+    o.pal = o.pal || PALETTES.blue;
+    o.team = o.team || 'blue';
+
+    var S = skeleton(o);
+    var H = S.H;
+    var wArm = 0.074 * H;
+
+    ctx.save();
+    if (!o.noArms) drawArm(ctx, S.shFar, S.farElbow, S.farHand, wArm * 0.95, o, true);
+    if (!o.noLegs) drawLeg(ctx, S, { x: S.hip.x - 0.042 * H, y: S.hip.y }, S.legF, true, o);
+    if (!o.noPack) drawPack(ctx, S, o);
+    if (!o.noLegs) drawLeg(ctx, S, { x: S.hip.x + 0.042 * H, y: S.hip.y }, S.legN, false, o);
+    if (!o.noTorso) drawTorso(ctx, S, o);
+    if (!o.noHead) drawHead(ctx, S, o);
+    if (!o.noArms) drawArm(ctx, S.shNear, S.elbow, S.hand, wArm, o, false, true);
+
+    if (typeof o.gun === 'function') {
+      ctx.save();
+      ctx.translate(S.hand.x, S.hand.y);
+      ctx.rotate(S.aim);
+      o.gun(ctx, H, o.out, o.recoil || 0);
+      ctx.restore();
+    }
+    ctx.restore();
+    return S;
+  }
+
+  // palette table from the step-1 instruction: primary / secondary / accent.
+  // base = primary cloth, dark = secondary (plate, deep shadow), trim = accent.
+  var PALETTES = {
+    blue: { base: '#2a5580', dark: '#48596b', light: '#3f78a8', pants: '#2f3d4c', boot: '#1b222b', pack: '#2a527a', trim: '#8fdcf5' },
+    red: { base: '#cc5232', dark: '#6b5450', light: '#e0714a', pants: '#544a48', boot: '#2a2324', pack: '#a03a22', trim: '#ffb07a' },
+    gold: { base: '#d9a83c', dark: '#8a7040', light: '#f0c96a', pants: '#5f5130', boot: '#332a1a', pack: '#b0872a', trim: '#fff2c0' }
+  };
+
+  globalThis.CHAR = { draw: draw, skeleton: skeleton, PALETTES: PALETTES, STANCE: STANCE, shade: shade };
+})();
+
+</script>
+<script>
 /* ==== src/fighter.js ==== */
 /* ============================================================
    ALEX MILITIA - character renderer (anime / cel-shaded, built for the
@@ -7673,183 +8261,46 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (face < 0) ctx.scale(-1, 1);
     var aim = face < 0 ? Math.PI - p.aim : p.aim;
 
-    // ---- jetpack (outside the body silhouette, behind everything) ----
-    var jx = -H * 0.34, jy = -H * 0.68, jw = H * 0.16, jh = H * 0.32;
-    if (p.jetOn) {
-      var fl = H * (0.22 + Math.random() * 0.16);
-      var fg = ctx.createLinearGradient(0, jy + jh, 0, jy + jh + fl);
-      fg.addColorStop(0, 'rgba(255,246,200,0.95)');
-      fg.addColorStop(0.4, 'rgba(255,168,60,0.9)');
-      fg.addColorStop(1, 'rgba(255,70,20,0)');
-      ctx.fillStyle = fg;
-      ctx.beginPath();
-      ctx.moveTo(jx + jw * 0.15, jy + jh);
-      ctx.lineTo(jx + jw * 0.85, jy + jh);
-      ctx.lineTo(jx + jw * 0.5, jy + jh + fl);
-      ctx.closePath(); ctx.fill();
-    }
-    part(ctx, function () { rr(ctx, jx, jy, jw, jh, H * 0.05); }, pal.pack, out);
-    part(ctx, function () { rr(ctx, jx + jw * 0.15, jy + jh - H * 0.05, jw * 0.7, H * 0.05, H * 0.02); }, '#2b2f36', out * 0.8);
-    // pack accent stripe
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = 0.9;
-    ctx.fillRect(jx + jw * 0.1, jy + jh * 0.22, jw * 0.8, H * 0.035);
-    ctx.globalAlpha = 1;
-
-    // ---- legs ----
-    var hipY = -H * 0.36;
-    var l1x = -H * 0.10, l2x = H * 0.10;
-    var kneeY = -H * 0.18;
-    var ls = pose.ls * H, rs = pose.rs * H;
-    var footL = l1x + ls * 1.3, footR = l2x + rs * 1.3;
-    var lift = air ? H * 0.05 : 0;
-    limb(ctx, l1x, hipY, l1x + ls * 0.8, kneeY - lift, H * 0.11, pal.pants, out);
-    limb(ctx, l1x + ls * 0.8, kneeY - lift, footL, -H * 0.02 - lift * 0.6, H * 0.09, pal.pants, out);
-    limb(ctx, l2x, hipY, l2x + rs * 0.8, kneeY - lift * 0.5, H * 0.11, pal.pants, out);
-    limb(ctx, l2x + rs * 0.8, kneeY - lift * 0.5, footR, -H * 0.02 - lift * 0.3, H * 0.09, pal.pants, out);
-    // boots
-    part(ctx, function () { rr(ctx, footL - H * 0.075, -H * 0.045 - lift * 0.6, H * 0.15, H * 0.05, H * 0.02); }, pal.boot, out * 0.8);
-    part(ctx, function () { rr(ctx, footR - H * 0.075, -H * 0.045 - lift * 0.3, H * 0.15, H * 0.05, H * 0.02); }, pal.boot, out * 0.8);
-
-    // ---- torso ----
-    var tx = -H * 0.20, ty = -H * 0.72, tw = H * 0.40, th = H * 0.38;
-    part(ctx, function () { rr(ctx, tx, ty, tw, th, H * 0.07); }, cel(ctx, ty, ty + th, pal.base, pal.dark), out);
-    // chest accent band
-    ctx.save();
-    ctx.beginPath(); rr(ctx, tx + tw * 0.12, ty + th * 0.42, tw * 0.76, H * 0.055, H * 0.02);
-    ctx.fillStyle = accent; ctx.globalAlpha = 0.95; ctx.fill(); ctx.restore();
-    // shoulder patch
-    if (look.mark === 'patch') {
-      part(ctx, function () { rr(ctx, tx + tw * 0.56, ty + th * 0.06, tw * 0.3, H * 0.07, H * 0.02); }, accent, out * 0.6);
-    }
-    // harness strap
-    ctx.save();
-    ctx.strokeStyle = shade(pal.dark, -14); ctx.lineWidth = H * 0.045;
-    ctx.beginPath(); ctx.moveTo(tx + tw * 0.22, ty + th * 0.1); ctx.lineTo(tx + tw * 0.62, ty + th * 0.9); ctx.stroke();
-    ctx.restore();
-
-    // team shoulder patch: a solid team-coloured block on the near shoulder, so
-    // friend or enemy survives even with names, bars and HUD switched off
-    part(ctx, function () {
-      rr(ctx, -H * 0.20, -H * 0.60, H * 0.17, H * 0.10, H * 0.03);
-    }, teamCol, out * 0.8);
-
-    // ---- arms + weapon ----
-    var shx = H * 0.06, shy = -H * 0.66;
-    var handD = H * 0.34;
-    var hx = shx + Math.cos(aim) * handD, hy = shy + Math.sin(aim) * handD;
-    var ex = shx + Math.cos(aim) * handD * 0.5 - Math.sin(aim) * H * 0.03;
-    var ey = shy + Math.sin(aim) * handD * 0.5 + Math.cos(aim) * H * 0.03;
-    // rear arm first (behind the gun)
-    limb(ctx, shx - H * 0.04, shy + H * 0.02, hx, hy + H * 0.02, H * 0.085, shade(pal.base, -24), out);
-    // gripping hand sits under the weapon
-    part(ctx, function () { ctx.arc(hx, hy + H * 0.012, H * 0.05, 0, 6.3); }, skin, out * 0.8);
-    // gun in the hands
-    ctx.save();
-    ctx.translate(hx, hy);
-    ctx.rotate(aim);
-    gun(ctx, p.weapon, H, out, p.recoil || 0);
-    ctx.restore();
-    // front arm over the gun
-    limb(ctx, shx, shy, ex, ey, H * 0.09, pal.base, out);
-    limb(ctx, ex, ey, hx, hy, H * 0.08, pal.base, out);
-    // front hand over the grip
-    part(ctx, function () { ctx.arc(hx + H * 0.02, hy - H * 0.01, H * 0.042, 0, 6.3); }, skin, out * 0.7);
-
-    // ---- neck scarf: a bright flash of accent that reads at 50 px ----
-    if (look.mark === 'scarf') {
-      part(ctx, function () { rr(ctx, -H * 0.13, -H * 0.755, H * 0.28, H * 0.07, H * 0.03); }, accent, out * 0.7);
-      part(ctx, function () { rr(ctx, -H * 0.16, -H * 0.72, H * 0.09, H * 0.17, H * 0.04); }, shade(accent, -34), out * 0.6);
-    }
-
-    // ---- head ----
-    var headR = H * 0.155, hcx = H * 0.02, hcy = -H * 0.855;
-    // neck
-    part(ctx, function () { rr(ctx, -H * 0.045, hcy + headR * 0.5, H * 0.09, H * 0.10, H * 0.02); }, skinD, out * 0.7);
-    // head
-    part(ctx, function () { ctx.arc(hcx, hcy, headR, 0, 6.3); }, cel(ctx, hcy - headR, hcy + headR, shade(skin, 14), skinD), out * 1.15);
-    // hair / helmet
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(hcx, hcy - headR * 0.02, headR * 1.0, Math.PI * 1.18, Math.PI * 1.82);
-    ctx.closePath();
-    ctx.strokeStyle = OUT; ctx.lineWidth = out * 1.2; ctx.lineJoin = 'round'; ctx.stroke();
-    ctx.fillStyle = hairC; ctx.fill();
-    ctx.restore();
-    // ---- headgear: the mark that identifies a fighter at 50 px ----
-    var gear = look.gear || 'band';
-    if (gear === 'cap') {
-      part(ctx, function () {
-        ctx.arc(hcx, hcy - headR * 0.20, headR * 0.98, Math.PI * 1.0, Math.PI * 2.0);
-        ctx.closePath();
-      }, accent, out * 0.9);
-      part(ctx, function () { rr(ctx, hcx - headR * 0.15, hcy - headR * 0.34, headR * 1.5, headR * 0.26, headR * 0.1); }, shade(accent, -46), out * 0.7);
-    } else if (gear === 'helmet') {
-      part(ctx, function () {
-        ctx.arc(hcx, hcy - headR * 0.10, headR * 1.02, Math.PI * 1.02, Math.PI * 1.98);
-        ctx.closePath();
-      }, pal.light, out * 0.9);
-      ctx.fillStyle = accent;
-      ctx.fillRect(hcx - headR * 0.16, hcy - headR * 1.02, headR * 0.32, headR * 0.5);
-      ctx.strokeStyle = OUT; ctx.lineWidth = headR * 0.16;
-      ctx.beginPath();
-      ctx.moveTo(hcx - headR * 0.62, hcy - headR * 0.1);
-      ctx.quadraticCurveTo(hcx - headR * 0.2, hcy + headR * 0.9, hcx + headR * 0.55, hcy + headR * 0.5);
-      ctx.stroke();
-    } else if (gear === 'wrap') {
-      part(ctx, function () {
-        ctx.arc(hcx, hcy - headR * 0.02, headR * 1.02, Math.PI * 1.04, Math.PI * 1.96);
-        ctx.closePath();
-      }, accent, out * 0.9);
-      part(ctx, function () { rr(ctx, hcx - headR * 1.15, hcy - headR * 0.1, headR * 0.5, headR * 1.25, headR * 0.2); }, shade(accent, -40), out * 0.7);
-    } else {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(hcx - headR * 0.98, hcy - headR * 0.60, headR * 1.96, headR * 0.26);
-      ctx.clip();
-      ctx.beginPath(); ctx.arc(hcx, hcy, headR * 0.99, 0, 6.3);
-      ctx.fillStyle = accent; ctx.fill();
-      ctx.restore();
-      part(ctx, function () { rr(ctx, hcx - headR * 1.25, hcy - headR * 0.5, headR * 0.5, headR * 0.18, headR * 0.08); }, accent, out * 0.6);
-    }
+    // ---- body: the shared character model in src/char.js ----
+    // One skeleton, three stances. The shoulder stays at 0.06H across and 0.66H
+    // up and the hand 0.34H along the aim, which is exactly where sim.js
+    // muzzlePoint() fires from, so the barrel and the round still agree.
+    var teamName = TEAM_PAL[teamIdx];
+    var cpal = (globalThis.CHAR && CHAR.PALETTES[teamName]) || PAL[look.palette] || PAL.olive;
+    var S = CHAR.draw(ctx, {
+      H: H,
+      pal: cpal,
+      team: teamName,
+      look: look,
+      accent: accent,
+      stance: p.stance || 'stand',
+      pose: pose,
+      aim: aim,
+      air: air,
+      jetOn: p.jetOn,
+      recoil: p.recoil || 0,
+      out: out,
+      gun: function (g, hh, oo, rc) { gun(g, p.weapon, hh, oo, rc); }
+    });
     // team pip above the head: identity without relying on colour alone
     if (opts.band) {
       ctx.fillStyle = opts.band;
       ctx.beginPath();
-      ctx.moveTo(hcx, hcy - headR * 1.55);
-      ctx.lineTo(hcx - headR * 0.26, hcy - headR * 1.95);
-      ctx.lineTo(hcx + headR * 0.26, hcy - headR * 1.95);
+      ctx.moveTo(S.head.x, S.head.y - S.headR * 1.55);
+      ctx.lineTo(S.head.x - S.headR * 0.26, S.head.y - S.headR * 1.95);
+      ctx.lineTo(S.head.x + S.headR * 0.26, S.head.y - S.headR * 1.95);
       ctx.closePath(); ctx.fill();
     }
-    // beard
-    if (look.beardStyle && look.beardStyle !== 'none') {
-      ctx.save();
-      ctx.beginPath();
-      if (look.beardStyle === 'full') ctx.arc(hcx, hcy + headR * 0.20, headR * 0.88, 0.18 * Math.PI, 0.82 * Math.PI);
-      else if (look.beardStyle === 'goatee') ctx.arc(hcx + headR * 0.2, hcy + headR * 0.58, headR * 0.40, 0, 6.3);
-      else ctx.arc(hcx, hcy + headR * 0.38, headR * 0.60, 0.22 * Math.PI, 0.78 * Math.PI);
-      ctx.fillStyle = shade(beardC, 16); ctx.fill();
-      ctx.strokeStyle = OUT; ctx.lineWidth = out * 0.6; ctx.stroke();
-      ctx.restore();
-    }
-    // eye + brow: one clear eye reads at 50 px, two turn to mush
-    ctx.fillStyle = '#14100c';
-    ctx.beginPath();
-    ctx.ellipse(hcx + headR * 0.42, hcy + headR * 0.05, headR * 0.12, headR * 0.16, 0, 0, 6.3);
-    ctx.fill();
-    ctx.strokeStyle = OUT; ctx.lineWidth = headR * 0.16; ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(hcx + headR * 0.22, hcy - headR * 0.22);
-    ctx.lineTo(hcx + headR * 0.70, hcy - headR * 0.16);
-    ctx.stroke();
 
     // ---- hit flash ----
     if (p.hurt > 0) {
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = Math.min(0.8, p.hurt * 1.7);
       ctx.fillStyle = '#ff5a3c';
-      ctx.beginPath(); rr(ctx, tx, ty, tw, th + H * 0.3, H * 0.08); ctx.fill();
-      ctx.beginPath(); ctx.arc(hcx, hcy, headR, 0, 6.3); ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(S.hip.x, (S.hip.y + S.head.y) / 2, H * 0.24, H * 0.40, 0, 0, 6.3);
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(S.head.x, S.head.y, S.headR, 0, 6.3); ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
     }
