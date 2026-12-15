@@ -1,7 +1,7 @@
 /* ALEX MILITIA - offline shell.
    The whole game is one HTML file, so the cache is one entry. Bump CACHE when
    the build changes and the new one takes over on the next open. */
-var CACHE = 'alex-militia-0.9.20';
+var CACHE = 'alex-militia-0.9.19-rollback';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
