@@ -8665,6 +8665,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       // who is on your side: in a team mode it is the team, in free-for-all it
       // is just you, so every other fighter reads as an enemy
       var teamIdx = s.mode === 'team' ? (pl.team === 0 ? 0 : 1) : (pl.id === opts.localId ? 0 : 1);
+      // team ring under the feet: a solid, always-visible team cue that does not
+      // depend on the sprite's own colours
+      var tcol = teamIdx === 0 ? '#4d9bff' : teamIdx === 2 ? '#ffcf5b' : '#ff5a4a';
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = tcol;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(pl.x + pl.w / 2, pl.y + pl.h + 2, pl.w * 0.62, pl.h * 0.10, 0, 0, 6.3);
+      ctx.stroke();
+      ctx.restore();
       ART.drawFighter(ctx, pl, look, t, { band: band, teamIdx: teamIdx });
       ctx.globalAlpha = 1;
       // no name labels over fighters; a thin health bar only once they are hurt
