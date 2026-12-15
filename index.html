@@ -385,7 +385,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button class="btn primary" id="btn-back2" data-i="back">رجوع</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
-    <div class="foot" id="buildId">build 0.9.19</div>
+    <div class="foot" id="buildId">build 0.9.21</div>
   </section>
 
   <!-- PAUSE -->
@@ -2179,10 +2179,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   'use strict';
 
   var GRAV = 2400;
-  var RUN = 420;
-  var ACC = 3000;
-  var AIR_ACC = 1700;
-  var FRIC = 2600;
+  var RUN = 110;
+  var ACC = 420;
+  var AIR_ACC = 300;
+  var FRIC = 600;
   var JUMP = 700;
   var JET_ACC = 3500;
   var JET_DRAIN = 44;
@@ -2246,23 +2246,23 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       kick: 4.0, tracer: '#e8d7b0', len: 3, kind: 'slipper', life: 0.9, sound: 'slipper'
     },
     burst: {
-      id: 'burst', slot: 1, barrel: 0.20, dmg: 17, interval: 0.62, mag: 21, reload: 1.9,
+      id: 'burst', slot: 1, barrel: 0.24, dmg: 17, interval: 0.62, mag: 21, reload: 1.9,
       speed: 1900, spread: 0.030, reserve: 63, auto: true, pellets: 1,
       kick: 2.4, tracer: '#ffe08a', len: 8, sound: 'rifle',
       burst: 3, burstGap: 0.075
     },
     br: {
-      id: 'br', slot: 1, barrel: 0.46, dmg: 36, interval: 0.55, mag: 8, reload: 2.3,
+      id: 'br', slot: 1, barrel: 0.6, dmg: 36, interval: 0.55, mag: 8, reload: 2.3,
       speed: 2350, spread: 0.010, reserve: 24, auto: false, pellets: 1,
       kick: 6.5, tracer: '#cfe6ff', len: 12, sound: 'rifle'
     },
     lmg: {
-      id: 'lmg', slot: 1, barrel: 0.44, dmg: 13, interval: 0.088, mag: 75, reload: 3.6,
+      id: 'lmg', slot: 1, barrel: 0.59, dmg: 13, interval: 0.088, mag: 75, reload: 3.6,
       speed: 1820, spread: 0.105, reserve: 150, auto: true, pellets: 1,
       kick: 2.6, tracer: '#ffe0a0', len: 10, sound: 'minigun'
     },
     gl: {
-      id: 'gl', slot: 1, barrel: 0.42, dmg: 34, interval: 1.1, mag: 4, reload: 2.6,
+      id: 'gl', slot: 1, barrel: 0.58, dmg: 34, interval: 1.1, mag: 4, reload: 2.6,
       speed: 880, spread: 0.02, reserve: 8, auto: false, pellets: 1,
       kick: 8, tracer: '#ffcf7a', len: 6, kind: 'shell', life: 3.2,
       splash: 78, splashR: 108, arc: 700, sound: 'rocket'
@@ -2887,7 +2887,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (Math.abs(target) > 1) {
       p.vx += clamp(target - p.vx, -acc * dt, acc * dt);
       p.face = target > 0 ? 1 : -1;
-    } else if (p.onGround) {
+    } else {
+      // friction applies in the air too: releasing the stick must stop the
+      // fighter, not leave him sliding across the map
       var f = FRIC * dt;
       if (Math.abs(p.vx) <= f) p.vx = 0; else p.vx -= Math.sign(p.vx) * f;
     }
@@ -3742,13 +3744,19 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         ctx.fillStyle = '#cbb794';
         for (var tx = x; tx < x + w - 14; tx += 34) ctx.fillRect(tx, y - 14, 20, 14);
         break;
-      case 'station':
-        ctx.fillStyle = '#3b4a5a'; ctx.fillRect(x, y, w, h);
+      case 'station': {
+        // every fill here is clamped: a station whose height is smaller than the
+        // 20 px roof offset used to draw a negative-height rect, and a negative
+        // height paints upward, leaving a pale translucent plane in the sky that
+        // read as a box around the fighter. Solid canopy, no alpha wash.
+        var stW = Math.max(8, w), stH = Math.max(10, h);
+        ctx.fillStyle = '#3b4a5a'; ctx.fillRect(x, y, stW, stH);
         ctx.fillStyle = '#6d7f92';
-        for (var sx = x + 12; sx < x + w - 40; sx += 46) ctx.fillRect(sx, y + 20, 30, h - 30);
-        ctx.fillStyle = 'rgba(255,225,150,0.75)';
-        ctx.fillRect(x + 10, y + 8, w - 20, 8);
+        for (var sx = x + 12; sx < x + stW - 40; sx += 46) ctx.fillRect(sx, y + 20, 30, Math.max(4, stH - 30));
+        ctx.fillStyle = '#e8c46a';
+        ctx.fillRect(x + 10, y + 8, Math.max(4, stW - 20), 8);
         break;
+      }
       case 'crate':
         ctx.fillStyle = '#9b6b3f'; ctx.fillRect(x, y, w, h);
         ctx.strokeStyle = 'rgba(60,35,15,0.5)'; ctx.lineWidth = 3;
@@ -7354,6 +7362,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
      the fighter's height H, and the barrel tip lands where the simulation
      spawns the round (hand + 0.20H), so the flash, the tracer and the drawing
      all end at the same point. */
+  // How big each weapon is drawn relative to the body. At gameplay size the
+  // fighter is 60 px tall and the gun about 25, which is too small for a drum,
+  // a bipod or a scope to exist at all; these scale the weapon up so the shapes
+  // survive at 1x, and the lengths spread from the stubby burst rifle to the
+  // long sniper.
+  var GUN_SCALE = {
+    pistol: 1.05, smg: 1.15, burst: 1.15, rifle: 1.30, br: 1.30, lmg: 1.30,
+    gl: 1.35, shotgun: 1.25, sniper: 1.35, minigun: 1.30, flame: 1.15,
+    melee: 1.00, rocket: 1.20, slipper: 1.00
+  };
+
   function gun(ctx, id, H, out, recoil) {
     var back = (recoil || 0) * H * 0.05;
     var steel = '#3f454d', steelL = '#6b737d', steelD = '#22262c';
@@ -8677,12 +8696,15 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // the far city has to fit in the sky room above the horizon: on a high camera
     // the horizon sits near the top and a full-height band would be clipped away,
     // leaving the water band empty
-    var bandH = Math.min(cam.h * 0.86, Math.max(cam.h * 0.22, horizonY * 0.98));
+    // The far city must read as a city, not as a translucent panel in the sky:
+    // a tall band put isolated pale blocks right where the fighter flies, and on
+    // a phone those read as a grey box around him. Keep the band low and solid.
+    var bandH = Math.min(cam.h * 0.46, Math.max(cam.h * 0.20, horizonY * 0.78));
     // on the coast the city sits across the water; inland it sits behind the street
     var anchor = th.sea ? horizonY + 6 : groundScreen - 6;
     var px = -cam.x * 0.22 % cam.w;
     ctx.save();
-    var skyA = ART.skylineAlpha ? ART.skylineAlpha(theme) : 1;
+    var skyA = Math.max(0.78, ART.skylineAlpha ? ART.skylineAlpha(theme) : 1);
     ctx.globalAlpha = skyA;
     ctx.drawImage(line, px - cam.w, anchor - bandH, cam.w, bandH);
     ctx.drawImage(line, px, anchor - bandH, cam.w, bandH);
@@ -9398,6 +9420,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     this.buttons = {}; // id -> pressed
     this.mouse = { x: 0, y: 0, down: false };
     this.aimAngle = 0;
+    this.scheme = 'pubg';   // set by main.js; the classic scheme keeps its stick angle
+    this.aimDelta = 0;
+    this.aimLast = null;
+    this.AIM_RAD_PER_PX = 0.20 * Math.PI / 180; // 0.20 deg per px, per the 18:00 spec
     this.fireHeld = false;
     this.usingMouse = false;
     this.onPause = null;
@@ -9456,6 +9482,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       } else if (p.x >= L.midX && !self.stickR.active) {
         self.stickR.active = true; self.stickR.id = id;
         self.stickR.bx = p.x; self.stickR.by = p.y; self.stickR.dx = 0; self.stickR.dy = 0;
+        self.stickR.fresh = true; self.aimLast = { x: p.x, y: p.y };
       }
       try { c.setPointerCapture(id); } catch (err) {}
       e.preventDefault();
@@ -9473,6 +9500,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       } else if (self.stickR.active && self.stickR.id === id) {
         self.stickR.dx = p.x - self.stickR.bx;
         self.stickR.dy = p.y - self.stickR.by;
+        // free aim: 0.20 degrees of rotation per pixel of horizontal drag,
+        // continuous and proportional, no snapping to the stick angle
+        if (self.aimLast) self.aimDelta += (p.x - self.aimLast.x) * self.AIM_RAD_PER_PX;
+        self.aimLast = { x: p.x, y: p.y };
       }
       e.preventDefault();
     }
@@ -9494,6 +9525,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       }
       if (self.stickR.active && self.stickR.id === id) {
         self.stickR.active = false; self.stickR.id = null; self.stickR.dx = 0; self.stickR.dy = 0;
+        self.aimLast = null; self.aimDelta = 0;
       }
     }
 
@@ -9521,9 +9553,15 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var left = k.KeyA || k.ArrowLeft, right = k.KeyD || k.ArrowRight;
     if (left) out.mx -= 1;
     if (right) out.mx += 1;
-    var stickDead = 12;
+    var stickDead = 10, stickFull = 54;
+    var lmag = 0, lf = 0;
     if (this.stickL.active) {
-      if (Math.abs(this.stickL.dx) > stickDead) out.mx = Math.max(-1, Math.min(1, this.stickL.dx / 70));
+      lmag = Math.hypot(this.stickL.dx, this.stickL.dy);
+      if (lmag > stickDead) {
+        // linear outside the dead zone, normalized so a diagonal is never faster
+        lf = Math.min(1, (lmag - stickDead) / (stickFull - stickDead));
+        out.mx = Math.max(-1, Math.min(1, (this.stickL.dx / lmag) * lf));
+      }
     }
     // jet
     if (k.Space || k.KeyW || k.ArrowUp) out.jet = true;
@@ -9532,20 +9570,28 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // thumb left for the movement stick and could only go straight up. Pushing
     // the movement stick up now flies too: thrust and steering from one thumb,
     // and the button still works for anyone who uses it.
-    if (this.stickL.active) {
-      var upAmt = -this.stickL.dy / 70;
+    if (this.stickL.active && lmag > stickDead) {
+      var upAmt = (-this.stickL.dy / lmag) * lf;
       if (upAmt > 0.55) { out.jet = true; out.jetFromStick = true; }
     }
     // aim
-    var rx = 0, ry = 0, hasAim = false;
-    if (this.stickR.active) {
-      rx = this.stickR.dx; ry = this.stickR.dy;
-      // Dragging the aim stick only aims. Firing is the fire button, unless
-      // auto-fire is switched on in Settings.
-      if (Math.hypot(rx, ry) > 14) { hasAim = true; if (this.autoFire) out.fire = true; }
+    var hasAim = false;
+    if (this.stickR.active && this.scheme !== 'pubg') {
+      // classic scheme: the right stick's own angle aims, as it always has
+      var rdx = this.stickR.dx, rdy = this.stickR.dy;
+      if (Math.hypot(rdx, rdy) > 14) { hasAim = true; out.aim = Math.atan2(rdy, rdx); }
+      if (this.autoFire) out.fire = true;
+    } else if (this.stickR.active) {
+      // Drag anywhere on the right half to aim: the angle follows the thumb's
+      // horizontal travel at 0.20 deg per px, and starts from the aim the
+      // fighter already has so the barrel never jumps on touch down.
+      if (this.stickR.fresh) { if (me) this.aimAngle = me.aim; this.stickR.fresh = false; }
+      if (this.aimDelta) { this.aimAngle += this.aimDelta; this.aimDelta = 0; }
+      hasAim = true;
+      if (this.autoFire) out.fire = true;
     }
     if (hasAim) {
-      out.aim = Math.atan2(ry, rx);
+      out.aim = this.aimAngle;
     } else if (this.usingMouse && cam) {
       // mouse aim in world space
       var wx = cam.x + (this.mouse.x / this.canvas.clientWidth) * cam.w;
@@ -13661,6 +13707,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     load();
     resize();
     INPUT = new Input(canvas, function (w, h) { return UI.layout(w, h, S.opts.scheme); });
+    INPUT.scheme = S.opts.scheme || 'pubg';
     INPUT.autoFire = !!S.opts.autoFire;
     INPUT.onScore = function () { S.showScores = !S.showScores; };
     // Multiplayer is not in tonight's build: the room and code screens are
@@ -13766,6 +13813,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var b = e.target.closest('.chip');
       if (!b) return;
       S.opts.scheme = b.getAttribute('data-scheme');
+      if (INPUT) INPUT.scheme = S.opts.scheme;
       save(); syncChips();
       toast(S.opts.scheme === 'pubg' ? I18N.t('schemePubg') : I18N.t('schemeClassic'));
     });
