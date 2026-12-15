@@ -75,6 +75,13 @@
   .chip{border:1px solid var(--line);background:#11161c;color:var(--dim);padding:9px 13px;border-radius:11px;
     font:600 14px inherit;cursor:pointer}
   .chip.on{background:rgba(255,209,102,0.14);border-color:var(--gold);color:#ffe6a8}
+  #scr-setup{background:linear-gradient(180deg,rgba(8,10,13,0.42) 0%,rgba(8,10,13,0.72) 46%,rgba(8,10,13,0.92) 100%)}
+  #mapChips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  #mapChips::-webkit-scrollbar{display:none}
+  #mapChips .chip{white-space:nowrap;flex:0 0 auto}
+  .deckhead{font-size:12px;font-weight:700;letter-spacing:.02em;color:rgba(255,255,255,.62);text-align:center;margin:2px 0 6px}
+  .deckwrap{width:100%;max-width:760px;height:min(64vh,330px);position:relative;margin:0 auto 10px}
+  #castDeck{width:100%;height:100%;display:block;touch-action:pan-y}
   .cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;max-height:36vh;overflow-y:auto;padding-inline-end:2px}
   .castcard{background:#11161c;border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;cursor:pointer;position:relative}
   .castcard.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 6px 22px rgba(255,190,80,0.12)}
@@ -113,16 +120,29 @@
     .card h3{font-size:13px;margin-bottom:7px}
     .chip{padding:7px 11px;font-size:13px}
     .cast{max-height:30vh}
+    .deckwrap{height:min(calc(100vh - 200px),300px)}
+    .deckhead{font-size:11px;margin:0 0 4px}
+    #scr-setup .optstrip{display:flex;flex:0 0 auto;width:100%;max-width:100%;min-width:0;align-items:stretch;padding-inline:12px;gap:10px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+    #scr-setup .optstrip::-webkit-scrollbar{display:none}
+    #scr-setup .optstrip .card{flex:0 0 auto;margin:0;padding:8px 10px}
+    #scr-setup .optstrip .card h3{font-size:12px;margin-bottom:5px}
+    #scr-setup .optstrip .chip{padding:6px 10px;font-size:12px}
+    #scr-setup .optstrip .card:nth-child(1){width:min(340px,78vw)}
+    #scr-setup .optstrip .card:nth-child(2){width:210px}
+    #scr-setup .optstrip .card:nth-child(3){width:180px}
+    #scr-setup .optstrip .card:nth-child(4){width:170px}
+    #scr-setup .optstrip .chip{white-space:nowrap;flex:0 0 auto}
+    #scr-setup .optstrip .chips{flex-wrap:nowrap;overflow:visible}
     table.res{font-size:13px}
     table.res th,table.res td{padding:2px 8px}
     .over-sub{font-size:12px}
     .over-title{font-size:clamp(18px,4.6vw,26px)}
     #scr-over .menu{margin-top:6px}
     .foot{font-size:10px}
-    #scr-setup{padding-bottom:60px}
+    #scr-setup{padding-bottom:66px}
     #scr-setup .menu{position:fixed;bottom:0;inset-inline:0;
       flex-direction:row;justify-content:center;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:10px;z-index:5;
-      background:linear-gradient(to top,rgba(8,10,13,0.98) 55%,rgba(8,10,13,0.75) 85%,rgba(8,10,13,0))}
+      background:linear-gradient(to top,rgba(8,10,13,0.99) 62%,rgba(8,10,13,0.92) 82%,rgba(8,10,13,0))}
     #scr-setup .menu .btn{max-width:240px;flex:1}
   }
   @media (orientation:portrait){
@@ -158,21 +178,25 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   <!-- SETUP -->
   <section class="screen" id="scr-setup">
-    <div class="card">
-      <h3 data-i="chooseChar">اختار لاعبك</h3>
-      <div class="cast" id="castList"></div>
-    </div>
-    <div class="card">
-      <h3 data-i="map">الخريطة</h3>
-      <div class="chips" id="mapChips"></div>
-    </div>
-    <div class="card">
-      <h3 data-i="mode">النمط</h3>
-      <div class="chips" id="modeChips"></div>
-      <h3 style="margin-top:12px" data-i="playersN">عدد اللاعبين</h3>
-      <div class="chips" id="playerChips"></div>
-      <h3 style="margin-top:12px" data-i="matchTime">مدة الماتش</h3>
-      <div class="chips" id="timeChips"></div>
+    <div class="deckhead" id="deckHead" data-i="pickFighter">اختار مقاتلك</div>
+    <div class="deckwrap"><canvas id="castDeck" role="img" aria-label="اختار لاعبك"></canvas></div>
+    <div class="optstrip">
+      <div class="card">
+        <h3 data-i="map">الخريطة</h3>
+        <div class="chips" id="mapChips"></div>
+      </div>
+      <div class="card">
+        <h3 data-i="mode">النمط</h3>
+        <div class="chips" id="modeChips"></div>
+      </div>
+      <div class="card">
+        <h3 data-i="playersN">عدد اللاعبين</h3>
+        <div class="chips" id="playerChips"></div>
+      </div>
+      <div class="card">
+        <h3 data-i="matchTime">مدة الماتش</h3>
+        <div class="chips" id="timeChips"></div>
+      </div>
     </div>
     <div class="menu">
       <button class="btn primary" id="btn-start" data-i="start">ابدأ</button>
@@ -213,6 +237,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button class="btn primary" id="btn-back2" data-i="back">رجوع</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
+    <div class="foot" id="buildId">build 0.9.2</div>
   </section>
 
   <!-- PAUSE -->
@@ -379,6 +404,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     pasteHost: { ar: 'حط هنا الكود اللي رجعلك من صاحبك', en: 'Put the code your friend sent back here', ru: 'Вставьте ответный код друга' },
     pasteGuest: { ar: 'حط هنا الكود اللي الهوست بعتلك', en: 'Put the code the host sent you here', ru: 'Вставьте код от хоста' },
     draw: { ar: 'تعادل', en: 'Draw', ru: 'Ничья' },
+    pickFighter: { ar: 'اختار مقاتلك', en: 'Choose your fighter', ru: 'Выберите бойца' },
+    st_speed: { ar: 'سرعة', en: 'Speed', ru: 'Скорость' },
+    st_jet: { ar: 'طيران', en: 'Jet', ru: 'Реактив' },
+    st_aim: { ar: 'تصويب', en: 'Aim', ru: 'Прицел' },
     youWon: { ar: 'كسبت', en: 'You won', ru: 'Вы победили' },
     rotateHint: { ar: 'لف الموبايل بالعرض', en: 'Turn the phone sideways', ru: 'Поверните телефон' },
     pasteLabel: { ar: 'حط هنا الكود اللي صاحبك بعتلك', en: 'Put the code your friend sent you here', ru: 'Вставьте сюда код от друга' },
@@ -9064,7 +9093,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
   }
-  window.addEventListener('resize', function () { resize(); drawStaticCast(); });
+  window.addEventListener('resize', function () { resize(); });
   window.addEventListener('orientationchange', function () { setTimeout(function () { resize(); }, 250); });
 
   /* ---------------- language ---------------- */
@@ -9103,60 +9132,258 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     t._h = setTimeout(function () { t.classList.remove('on'); }, 1800);
   }
 
-  /* ---------------- cast picker ---------------- */
+  /* ---------------- cast deck: portrait cards, militia stats ---------------- */
+  var DECK = { stats: null, idx: 0, dragX: 0, dragging: false, downX: 0 };
+
   function buildCastList() {
-    var host = document.getElementById('castList');
-    if (!host) return;
-    host.innerHTML = '';
-    CAST.LIST.forEach(function (c) {
-      var d = document.createElement('div');
-      d.className = 'castcard' + (c.id === S.opts.castId ? ' on' : '');
-      d.setAttribute('data-cast', c.id);
-      var rt = document.createElement('div');
-      rt.className = 'rt';
-      rt.textContent = c.rating;
-      var cv = document.createElement('canvas');
-      cv.width = 160; cv.height = 120;
-      cv.className = 'castcv';
-      var nm = document.createElement('div');
-      nm.className = 'nm';
-      nm.textContent = c.name[S.opts.lang] || c.name.ar;
-      d.appendChild(rt); d.appendChild(cv); d.appendChild(nm);
-      d.addEventListener('click', function () {
-        S.opts.castId = c.id;
-        save();
-        var cards = host.querySelectorAll('.castcard');
-        for (var i = 0; i < cards.length; i++) cards[i].classList.remove('on');
-        d.classList.add('on');
-      });
-      host.appendChild(d);
+    buildDeckStats();
+    var cv = document.getElementById('castDeck');
+    if (!cv || cv._bound) return;
+    cv._bound = true;
+    var pick = function (e) {
+      var r = cv.getBoundingClientRect();
+      var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      var w = r.width;
+      // left third = previous, right third = next, middle = keep
+      var nn = DECK.stats.length;
+      if (x < w * 0.34) DECK.idx = (DECK.idx - 1 + nn) % nn;
+      else if (x > w * 0.66) DECK.idx = (DECK.idx + 1) % nn;
+      selectDeckCard(DECK.idx);
+    };
+    cv.addEventListener('pointerdown', function (e) { DECK.dragging = true; DECK.downX = e.clientX; DECK.moved = 0; });
+    cv.addEventListener('pointermove', function (e) {
+      if (!DECK.dragging) return;
+      DECK.moved = e.clientX - DECK.downX;
     });
-    drawStaticCast();
+    cv.addEventListener('pointerup', function (e) {
+      if (!DECK.dragging) return;
+      DECK.dragging = false;
+      if (Math.abs(DECK.moved) > 40) {
+        var nn2 = DECK.stats.length;
+        if (DECK.moved < 0) DECK.idx = (DECK.idx + 1) % nn2;
+        else DECK.idx = (DECK.idx - 1 + nn2) % nn2;
+        selectDeckCard(DECK.idx);
+      } else {
+        pick(e);
+      }
+    });
+    cv.addEventListener('pointercancel', function () { DECK.dragging = false; });
+    cv.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var nn3 = DECK.stats.length; DECK.idx = (DECK.idx + (e.deltaY > 0 ? 1 : -1) + nn3) % nn3;
+      selectDeckCard(DECK.idx);
+    }, { passive: false });
   }
 
-  function drawStaticCast() {
-    var cards = document.querySelectorAll('.castcard');
-    for (var i = 0; i < cards.length; i++) {
-      var id = cards[i].getAttribute('data-cast');
-      var cv = cards[i].querySelector('canvas');
-      if (!cv) continue;
-      var c2 = cv.getContext('2d');
-      c2.clearRect(0, 0, cv.width, cv.height);
-      var look = CAST.get(id).look;
+  function selectDeckCard(i) {
+    var st = DECK.stats[i];
+    if (!st) return;
+    DECK.idx = i;
+    S.opts.castId = st.cast.id;
+    save();
+  }
+
+  // three stats that actually change a 2D shooter, straight from CAST.mods
+  function buildDeckStats() {
+    var list = CAST.LIST;
+    var raw = list.map(function (c) {
+      var m = CAST.mods(c.id);
+      return {
+        speed: m.runMul,                                   // ground speed
+        jet: (m.jetMul + m.jetRegen) / 2,                  // jetpack push + recharge
+        aim: 1 / m.spreadMul                               // tighter spread = better aim
+      };
+    });
+    var keys = ['speed', 'jet', 'aim'];
+    var lo = {}, hi = {};
+    keys.forEach(function (k) {
+      lo[k] = Math.min.apply(null, raw.map(function (r) { return r[k]; }));
+      hi[k] = Math.max.apply(null, raw.map(function (r) { return r[k]; }));
+    });
+    DECK.stats = list.map(function (c, i) {
+      var v = { cast: c };
+      keys.forEach(function (k) {
+        var t = hi[k] > lo[k] ? (raw[i][k] - lo[k]) / (hi[k] - lo[k]) : 0.5;
+        v[k] = Math.round(25 + t * 75);                    // 25..100 so no bar ever looks empty
+      });
+      // the big number is exactly what the three bars add up to, scaled to 60..120
+      v.rating = Math.round(60 + 60 * ((v.speed + v.jet + v.aim) / 300));
+      return v;
+    });
+    for (var i = 0; i < DECK.stats.length; i++) {
+      if (DECK.stats[i].cast.id === S.opts.castId) DECK.idx = i;
+    }
+  }
+
+  function roundRectPath(c2, x, y, w, h, r) {
+    c2.beginPath();
+    c2.moveTo(x + r, y);
+    c2.arcTo(x + w, y, x + w, y + h, r);
+    c2.arcTo(x + w, y + h, x, y + h, r);
+    c2.arcTo(x, y + h, x, y, r);
+    c2.arcTo(x, y, x + w, y, r);
+    c2.closePath();
+  }
+
+  function drawDeck() {
+    var cv = document.getElementById('castDeck');
+    if (!cv || !DECK.stats) return;
+    var cw = cv.clientWidth, ch = cv.clientHeight;
+    if (!cw || !ch) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) {
+      cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+    }
+    var c2 = cv.getContext('2d');
+    c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c2.clearRect(0, 0, cw, ch);
+
+    var n = DECK.stats.length;
+    var cardH = ch * 0.97, cardW = cardH * 0.66;
+    var gap = cardW * 0.14;
+    var cx = cw / 2, cy = ch / 2;
+    var half = Math.floor(n / 2);
+    var wrapOff = function (i) {
+      var d = i - DECK.idx;
+      if (d > half) d -= n;
+      if (d < -half) d += n;
+      return d;
+    };
+    var order = [];
+    for (var i = 0; i < n; i++) order.push(i);
+    // draw the far cards first so the selected card sits on top
+    order.sort(function (a, b) { return Math.abs(wrapOff(b)) - Math.abs(wrapOff(a)); });
+
+    for (var oi = 0; oi < order.length; oi++) {
+      var idx = order[oi];
+      var st = DECK.stats[idx];
+      var off = wrapOff(idx);
+      var sel = off === 0;
+      var sc = sel ? 1 : 0.84;
+      var x = cx + off * (cardW + gap);
+      var y = cy + (sel ? 0 : cardH * 0.055);
+      var w2 = cardW * sc, h2 = cardH * sc;
+      if (x + w2 / 2 < -40 || x - w2 / 2 > cw + 40) continue;
+
+      c2.save();
+      c2.translate(x, y);
+      roundRectPath(c2, -w2 / 2, -h2 / 2, w2, h2, Math.min(16, w2 * 0.09));
+      c2.save();
+      c2.clip();
+
+      // card ground
+      var bg = c2.createLinearGradient(0, -h2 / 2, 0, h2 / 2);
+      bg.addColorStop(0, sel ? '#2b3444' : '#1a212b');
+      bg.addColorStop(1, sel ? '#141a22' : '#0f141a');
+      c2.fillStyle = bg;
+      c2.fillRect(-w2 / 2, -h2 / 2, w2, h2);
+
+      // portrait: the game's own fighter renderer, cropped to head and shoulders
+      var k = h2 * 0.70 / 60;
+      c2.save();
+      c2.translate(0, h2 * 0.44);
+      c2.scale(k, k);
       var fake = {
-        x: 0, y: 0, w: 26, h: 46, vx: 0, vy: 0, aim: -0.35, onGround: true,
+        x: -15, y: -60, w: 30, h: 60, vx: 0, vy: 0, aim: -0.42, onGround: true,
         alive: true, jet: 100, jetOn: false, walkPhase: 0, hp: 100, hurt: 0,
         invuln: 0, recoil: 0, weapon: 'rifle'
       };
-      c2.save();
-      c2.translate(cv.width * 0.34, cv.height * 0.3);
-      c2.scale(1.35, 1.35);
-      // ground line
-      c2.fillStyle = 'rgba(255,255,255,0.08)';
-      c2.fillRect(-30, 47, 90, 2);
-      ART.drawFighter(c2, fake, look, 0, { band: CAST.get(id).kit });
+      ART.drawFighter(c2, fake, st.cast.look, S.t, { bake: false });
+      c2.restore();
+
+      // solid footer panel: the name and bars never sit on the weapon
+      var sh = c2.createLinearGradient(0, h2 * 0.02, 0, h2 * 0.20);
+      sh.addColorStop(0, 'rgba(10,13,18,0)');
+      sh.addColorStop(1, 'rgba(10,13,18,0.97)');
+      c2.fillStyle = sh;
+      c2.fillRect(-w2 / 2, h2 * 0.02, w2, h2 * 0.18);
+      c2.fillStyle = sel ? 'rgba(12,16,22,0.97)' : 'rgba(10,13,18,0.97)';
+      c2.fillRect(-w2 / 2, h2 * 0.20, w2, h2 * 0.30);
+
+      if (!sel) {
+        c2.fillStyle = 'rgba(6,8,12,0.30)';
+        c2.fillRect(-w2 / 2, -h2 / 2, w2, h2);
+      }
+      c2.restore(); // clip
+
+      // rating, top corner in gold
+      c2.textAlign = 'left';
+      c2.font = '800 ' + Math.round(h2 * 0.115) + 'px system-ui, sans-serif';
+      c2.fillStyle = sel ? '#ffcf5b' : 'rgba(255,207,91,0.78)';
+      c2.fillText(String(st.rating), -w2 / 2 + w2 * 0.07, -h2 / 2 + h2 * 0.15);
+
+      // name, bottom right, bold white, on its own band so it never sits on the arm
+      var nameY = h2 / 2 - h2 * 0.300;
+
+      c2.textAlign = 'right';
+      c2.font = '800 ' + Math.round(h2 * 0.085) + 'px system-ui, sans-serif';
+      c2.fillStyle = sel ? '#ffffff' : 'rgba(255,255,255,0.86)';
+      c2.fillText(st.cast.name[S.opts.lang] || st.cast.name.ar, w2 / 2 - w2 * 0.06, nameY);
+
+      // three stat rows: label right, bar fills left to right, value at the left end
+      var rows = [
+        { k: 'speed', label: I18N.t('st_speed') },
+        { k: 'jet', label: I18N.t('st_jet') },
+        { k: 'aim', label: I18N.t('st_aim') }
+      ];
+      var rowY = h2 / 2 - h2 * 0.228;
+      var rowH = h2 * 0.075;
+      var pad = w2 * 0.06;
+      c2.font = '600 ' + Math.round(h2 * 0.055) + 'px system-ui, sans-serif';
+      for (var ri = 0; ri < rows.length; ri++) {
+        var ry = rowY + ri * rowH;
+        var val = st[rows[ri].k];
+        c2.textAlign = 'right';
+        c2.fillStyle = sel ? 'rgba(255,255,255,0.82)' : 'rgba(255,255,255,0.58)';
+        c2.fillText(rows[ri].label, w2 / 2 - pad, ry);
+        var lw = c2.measureText(rows[ri].label).width;
+        c2.textAlign = 'left';
+        var valTxt = String(val);
+        var vw = c2.measureText(valTxt).width;
+        c2.fillStyle = sel ? 'rgba(255,255,255,0.64)' : 'rgba(255,255,255,0.46)';
+        c2.fillText(valTxt, -w2 / 2 + pad, ry);
+        var bx = -w2 / 2 + pad + vw + w2 * 0.05;
+        var bw = (w2 / 2 - pad - lw - w2 * 0.05) - bx;
+        if (bw > 6) {
+          c2.fillStyle = 'rgba(255,255,255,0.13)';
+          c2.fillRect(bx, ry - rowH * 0.34, bw, Math.max(3, rowH * 0.34));
+          c2.fillStyle = sel ? '#ffcf5b' : 'rgba(255,207,91,0.62)';
+          c2.fillRect(bx, ry - rowH * 0.34, bw * (val / 100), Math.max(3, rowH * 0.34));
+        }
+      }
+
+      // frame: bright gold on the chosen card
+      roundRectPath(c2, -w2 / 2, -h2 / 2, w2, h2, Math.min(16, w2 * 0.09));
+      c2.lineWidth = sel ? Math.max(2, w2 * 0.018) : Math.max(1, w2 * 0.008);
+      c2.strokeStyle = sel ? '#ffcf5b' : 'rgba(255,255,255,0.14)';
+      c2.stroke();
       c2.restore();
     }
+  }
+
+  /* live scene behind the card deck: bots fight on the chosen map while you pick */
+  function ensureDemo() {
+    if (S.demo) return;
+    var players = [];
+    var ids = CAST.LIST.map(function (c) { return c.id; });
+    for (var i = 0; i < 4; i++) {
+      players.push({ name: 'demo' + i, castId: ids[(i + 3) % ids.length], team: i % 2, bot: true });
+    }
+    S.demo = SIM.createMatch({
+      mapId: S.opts.mapId, mode: 'ffa', duration: 0, scoreToWin: 0, players: players
+    });
+    S.demoCam = { x: 0, y: 0, w: 1280, h: RENDER.VIEW_H, shakeX: 0, shakeY: 0 };
+  }
+
+  function stepDemo(dt) {
+    ensureDemo();
+    if (!S.demo) return;
+    // run just long enough to look alive, then hold the frame still
+    S.demoT = (S.demoT || 0) + dt;
+    if (S.demoT > 1.2) return;
+    SIM.step(S.demo, Math.min(dt, 0.05));
+    if (S.demo.state === 'over') { S.demo = null; S.demoT = 0; ensureDemo(); return; }
+    RENDER.updateCamera(S.demoCam, S.demo, dt, S.demo.players[0], 16 / 9, RENDER.VIEW_H / 1.05);
   }
 
   /* ---------------- chips ---------------- */
@@ -9745,6 +9972,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       RENDER.updateCamera(S.cam, s, dt, focus, w / h, RENDER.VIEW_H / zoom);
     }
 
+    if (S.screen === 'setup') { stepDemo(dt); }
+    if (S.screen === 'setup') { drawDeck(); }
+
     draw(w, h, dt);
   }
 
@@ -9780,6 +10010,21 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     var s = S.match;
+    if (S.screen === 'setup' && S.demo) {
+      var dc = S.demoCam;
+      dc.w = 1280; dc.h = RENDER.VIEW_H;
+      var dsx = canvas.width / dc.w, dsy = canvas.height / dc.h;
+      ctx.setTransform(dsx, 0, 0, dsy, 0, 0);
+      RENDER.drawWorld(ctx, S.demo, dc, S.t, {
+        lang: S.opts.lang, brand: S.opts.brand, localId: 0,
+        noBake: /[?&]nobake=1/.test(location.search)
+      });
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      // hold the frame and dim it: text never sits on motion
+      ctx.fillStyle = 'rgba(7,9,13,0.38)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
     if (!s || S.screen !== null) {
       // idle background on menus
       ctx.fillStyle = '#0a0d10';
