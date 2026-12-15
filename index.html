@@ -385,7 +385,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button class="btn primary" id="btn-back2" data-i="back">رجوع</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
-    <div class="foot" id="buildId">build 0.9.25</div>
+    <div class="foot" id="buildId">build 0.9.31</div>
   </section>
 
   <!-- PAUSE -->
@@ -2366,38 +2366,77 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     return true;
   }
 
+  // Spawn regions are fractions of each map's playable rectangle, so they work
+  // on every map without hardcoded coordinates.
+  var SPAWN_FRAC = {
+    0: { x0: 0.075, x1: 0.175, y0: 0.125, y1: 0.275 },   // blue, top left
+    1: { x0: 0.825, x1: 0.925, y0: 0.125, y1: 0.275 },   // red, top right
+    2: { x0: 0.450, x1: 0.550, y0: 0.725, y1: 0.875 }    // gold, bottom middle
+  };
+
+  function spawnRegion(a, team) {
+    var f = SPAWN_FRAC[team] || SPAWN_FRAC[0];
+    var w = a.x1 - a.x0, h = a.y1 - a.y0;
+    return { x0: a.x0 + w * f.x0, x1: a.x0 + w * f.x1, y0: a.y0 + h * f.y0, y1: a.y0 + h * f.y1 };
+  }
+
+  // Is this feet-position a legal spawn? Box fully inside the playable rect, no
+  // solid overlap, no other player, an open escape route, and 500 units from any
+  // living opponent's centre.
+  function spawnOk(p, map, s, a, cx, cy) {
+    var x = cx - p.w / 2, y = cy - p.h;
+    if (x < a.x0 + 1 || x + p.w > a.x1 - 1) return -1;
+    if (y < a.y0 + 1 || y + p.h > a.y1 - 1) return -1;
+    if (!boxFree(map, x, y, p.w, p.h)) return -1;
+    var minOpp = 1e9;
+    for (var j = 0; j < s.players.length; j++) {
+      var o = s.players[j];
+      if (o === p || !o.spawned) continue;
+      var ox = o.x + o.w / 2, oy = o.y + o.h / 2;
+      if (o.alive && Math.abs(o.x - x) < p.w && Math.abs(o.y - y) < p.h) return -1;
+      if (o.team !== undefined && o.team !== p.team) minOpp = Math.min(minOpp, Math.hypot(ox - cx, oy - cy));
+    }
+    if (minOpp < 500) return -1;
+    var openL = boxFree(map, x - 26, y, p.w, p.h) || boxFree(map, x - 52, y, p.w, p.h);
+    var openR = boxFree(map, x + 26, y, p.w, p.h) || boxFree(map, x + 52, y, p.w, p.h);
+    if (!openL && !openR) return -1;
+    return minOpp === 1e9 ? 4000 : minOpp;
+  }
+
   function pickSpawn(p, map, s) {
-    var valid = [];
-    for (var i = 0; i < map.spawns.length; i++) {
-      var sp = map.spawns[i];
-      if (boxFree(map, sp.x - p.w / 2, sp.y - p.h, p.w, p.h)) valid.push(sp);
+    var a = s.arena || { x0: 0, y0: 0, x1: map.world.w, y1: map.world.h };
+    // free-for-all players may carry no team: spread them across the three
+    // regions by id so enemies never pile into the blue corner
+    // team mode uses the player's team; free-for-all has no teams, so players
+    // are spread across the three regions by id instead of all landing in blue
+    var team = (s.mode === 'team') ? (p.team || 0) : ((p.id || 0) % 3);
+    var reg = spawnRegion(a, team);
+    var best = null, bestScore = -1;
+
+    // random tries first, then a grid of the region, so a crowded map still
+    // finds a legal spot instead of falling back to an unsafe one
+    for (var i = 0; i < 80 && !best; i++) {
+      var cx = reg.x0 + Math.random() * (reg.x1 - reg.x0);
+      var cy = reg.y0 + Math.random() * (reg.y1 - reg.y0);
+      var sc = spawnOk(p, map, s, a, cx, cy);
+      if (sc > bestScore) { bestScore = sc; best = sc >= 0 ? { x: cx, y: cy } : null; }
     }
-    // if a map's own spawn points are crowded, fall back to free ground spots
-    if (valid.length < 3) {
-      var gy = (map.groundY || map.world.h * 0.8) - p.h;
-      for (var gx = 60; gx < map.world.w - 60; gx += 55) {
-        if (boxFree(map, gx, gy, p.w, p.h)) valid.push({ x: gx + p.w / 2, y: map.groundY || map.world.h * 0.8 });
+    if (!best) {
+      for (var gx = reg.x0 + 10; gx <= reg.x1 - 10 && !best; gx += 18) {
+        for (var gy = reg.y0 + 10; gy <= reg.y1 - 10 && !best; gy += 18) {
+          var sc2 = spawnOk(p, map, s, a, gx, gy);
+          if (sc2 >= 0) { best = { x: gx, y: gy }; }
+        }
       }
     }
-    if (!valid.length) valid = map.spawns.slice();
-    // score each candidate: far from living enemies, not the one just used
-    var scored = valid.map(function (sp) {
-      var x = sp.x - p.w / 2, y = sp.y - p.h;
-      var d = 1e9, seen = 0;
-      for (var j = 0; j < s.players.length; j++) {
-        var o = s.players[j];
-        if (o === p || !o.alive || !o.spawned) continue;
-        seen++;
-        d = Math.min(d, Math.hypot(o.x - x, o.y - y));
-      }
-      if (!seen) d = Math.random() * 400;
-      var age = s.time - (sp.usedAt === undefined ? -99 : sp.usedAt);
-      return { sp: sp, d: d + Math.min(300, age * 12) };
-    });
-    scored.sort(function (a, b) { return b.d - a.d; });
-    var pick = scored[Math.floor(Math.random() * Math.min(3, scored.length))].sp;
-    pick.usedAt = s.time;
-    return pick;
+    if (!best) {
+      // last resort: the region centre, still validated for solid overlap
+      var mx = (reg.x0 + reg.x1) / 2, my = (reg.y0 + reg.y1) / 2;
+      var guard = 0;
+      while (!boxFree(map, mx - p.w / 2, my - p.h, p.w, p.h) && guard++ < 40) my -= 10;
+      best = { x: mx, y: my };
+    }
+    return { x: best.x, y: best.y + p.h / 2, usedAt: s.time };
   }
 
   function spawnPlayer(p, map, s) {
@@ -8439,7 +8478,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       thrust: (globalThis.CHAR && CHAR.thrustOf) ? CHAR.thrustOf(p) : (p.jetOn ? 1 : 0),
       recoil: p.recoil || 0,
       out: out,
-      gun: function (g, hh, oo, rc) { gun(g, p.weapon, hh, oo, rc); }
+      gun: globalThis.__CAPBARE ? null : function (g, hh, oo, rc) { gun(g, p.weapon, hh, oo, rc); }
     });
     // team pip above the head: identity without relying on colour alone
     if (opts.band) {
@@ -8995,27 +9034,70 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     return { x: 0, y: 0, w: 1280, h: VIEW_H, shakeX: 0, shakeY: 0 };
   }
 
-  function updateCamera(cam, s, dt, focus, aspect, viewH) {
+  // Camera, step 3: fixed zoom, a dead zone, speed-scaled look-ahead, one
+  // transform for every world object, clamped to the world it renders.
+  // The CSS numbers in the spec are converted with the live scale, so the same
+  // behaviour holds at any viewport height.
+  var CAM = {
+    DEAD_X: 56, DEAD_Y: 36,       // CSS px dead zone
+    LEAD_X: 90, LEAD_Y: 36,       // CSS px look-ahead at full speed
+    VMAX: 220,                    // CSS px per second
+    TAU: 0.10,                    // exponential smoothing, seconds
+    RUN: 110                      // the player's top speed, CSS px per second
+  };
+
+  function updateCamera(cam, s, dt, focus, aspect, viewH, cssH) {
     var h = viewH || VIEW_H;
     var w = h * aspect;
     cam.w = w; cam.h = h;
-    // the fighter sits a little below centre so the fight above stays visible
-    var tx = focus.x - w / 2, ty = focus.y - h * 0.58;
-    tx += Math.cos(focus.aim || 0) * 50;
-    ty += Math.sin(focus.aim || 0) * 24;
-    if (cam.init !== true) { cam.x = tx; cam.y = ty; cam.init = true; }
-    cam.x += (tx - cam.x) * Math.min(1, dt * 7);
-    cam.y += (ty - cam.y) * Math.min(1, dt * 7);
-    var W = s.map.world.w, H = s.map.world.h;
-    var maxY = Math.min(H - h, (s.map.groundY || H) - h * 0.82);
-    // keep the ground in the frame: when the fighter is high the camera would
-    // otherwise point at nothing but sky
-    var keepGround = (s.map.groundY || H) - h * 0.90;
-    if (ty < keepGround) ty = Math.min(keepGround, ty + (keepGround - ty) * 0.85);
-    cam.x = Math.max(0, Math.min(W - w, cam.x));
-    cam.y = Math.max(0, Math.min(maxY, cam.y));
-    if (cam.x < 0) cam.x = 0;
-    if (cam.y < 0) cam.y = 0;
+    var scale = (cssH || 390) / h;                 // CSS px per world unit
+    var deadX = CAM.DEAD_X / scale, deadY = CAM.DEAD_Y / scale;
+    var leadX = CAM.LEAD_X / scale, leadY = CAM.LEAD_Y / scale;
+    var vmax = CAM.VMAX / scale;                   // world units per second
+    var runW = CAM.RUN / scale;
+
+    // limits come from the map's own playable rectangle, never the outer world
+    var ar = s.arena || { x0: 0, y0: 0, x1: s.map.world.w, y1: s.map.world.h };
+    var minX, maxX, minY, maxY;
+    if (ar.x1 - ar.x0 <= w) { minX = maxX = ar.x0 + (ar.x1 - ar.x0) / 2 - w / 2; }
+    else { minX = ar.x0; maxX = ar.x1 - w; }
+    if (ar.y1 - ar.y0 <= h) { minY = maxY = ar.y0 + (ar.y1 - ar.y0) / 2 - h / 2; }
+    else { minY = ar.y0; maxY = ar.y1 - h; }
+
+    // the anchor is the player's collision box centre
+    var ax = focus.x + (focus.w || 30) / 2;
+    var ay = focus.y + (focus.h || 60) / 2;
+
+    // look-ahead grows with speed and returns to zero when he stops
+    var lx = Math.max(-1, Math.min(1, (focus.vx || 0) / runW)) * leadX;
+    var ly = Math.max(-1, Math.min(1, (focus.vy || 0) / runW)) * leadY;
+    var tx = ax + lx, ty = ay + ly;
+
+    if (cam.init !== true) {
+      cam.x = Math.max(minX, Math.min(maxX, tx - w / 2));
+      cam.y = Math.max(minY, Math.min(maxY, ty - h / 2));
+      cam.init = true;
+    }
+
+    // dead zone: the camera only chases once the anchor leaves the box
+    var cx = cam.x + w / 2, cy = cam.y + h / 2;
+    var dx = tx - cx, dy = ty - cy;
+    if (dx > deadX / 2) cx = tx - deadX / 2;
+    else if (dx < -deadX / 2) cx = tx + deadX / 2;
+    if (dy > deadY / 2) cy = ty - deadY / 2;
+    else if (dy < -deadY / 2) cy = ty + deadY / 2;
+
+    // exponential smoothing, frame-rate independent, capped in speed
+    var goalX = cx - w / 2, goalY = cy - h / 2;
+    var k = 1 - Math.exp(-dt / CAM.TAU);
+    var mx = (goalX - cam.x) * k, my = (goalY - cam.y) * k;
+    var mag = Math.sqrt(mx * mx + my * my), cap = vmax * dt;
+    if (mag > cap && mag > 0) { mx *= cap / mag; my *= cap / mag; }
+    cam.x += mx; cam.y += my;
+
+    cam.x = Math.max(minX, Math.min(maxX, cam.x));
+    cam.y = Math.max(minY, Math.min(maxY, cam.y));
+
     var sh = s.shake;
     cam.shakeX = (Math.random() - 0.5) * sh;
     cam.shakeY = (Math.random() - 0.5) * sh;
@@ -9394,7 +9476,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // aim guide for the local player
     var lp = null;
     for (var ai = 0; ai < s.players.length; ai++) if (s.players[ai].id === opts.localId) lp = s.players[ai];
-    if (lp && lp.alive) {
+    if (lp && lp.alive && !globalThis.__CAPMODE) {
       var ax0 = lp.x + lp.w / 2 + Math.cos(lp.aim) * 26;
       var ay0 = lp.y + lp.h * 0.42 + Math.sin(lp.aim) * 26;
       var dist = 320;
@@ -9420,6 +9502,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // players
     for (var o = 0; o < s.players.length; o++) {
       var pl = s.players[o];
+      // capture mode only: a player can be hidden so a frame difference isolates him
+      if (globalThis.__CAPMODE && pl.__hide) continue;
       if (!pl.alive && s.time - pl.respawnAt > -0.1 && pl.respawnAt - s.time > 2.9) continue;
       var look = CAST.get(pl.castId || 'kamal').look;
       var band = s.mode === 'team' ? (pl.team === 0 ? '#e2483d' : '#3d7fe2') : (pl.id === opts.localId ? '#6be07a' : '#ffd166');
@@ -9430,19 +9514,21 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       // team ring under the feet: a solid, always-visible team cue that does not
       // depend on the sprite's own colours
       var tcol = teamIdx === 0 ? '#4d9bff' : teamIdx === 2 ? '#ffcf5b' : '#ff5a4a';
-      ctx.save();
-      ctx.globalAlpha = 0.85;
-      ctx.strokeStyle = tcol;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.ellipse(pl.x + pl.w / 2, pl.y + pl.h + 2, pl.w * 0.62, pl.h * 0.10, 0, 0, 6.3);
-      ctx.stroke();
-      ctx.restore();
+      if (!globalThis.__CAPBARE) {
+        ctx.save();
+        ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = tcol;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(pl.x + pl.w / 2, pl.y + pl.h + 2, pl.w * 0.62, pl.h * 0.10, 0, 0, 6.3);
+        ctx.stroke();
+        ctx.restore();
+      }
       ART.drawFighter(ctx, pl, look, t, { band: band, teamIdx: teamIdx });
       ctx.globalAlpha = 1;
       // team colour across the chest, drawn by the world renderer so it shows
       // whichever body painter the cast uses: you read friend or enemy at a glance
-      if (pl.alive) {
+      if (pl.alive && !globalThis.__CAPBARE) {
         var bw = pl.w * 0.78, bh = Math.max(4, pl.h * 0.10);
         var bx = pl.x + pl.w / 2 - bw / 2, by = pl.y + pl.h * 0.40;
         ctx.save();
@@ -9458,7 +9544,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       // no name labels over fighters; a thin health bar only once they are hurt
       if (!pl.alive) continue;
       var nx = pl.x + pl.w / 2, ny = pl.y - 9;
-      if (pl.hp < pl.maxHp - 0.5) {
+      if (pl.hp < pl.maxHp - 0.5 && !globalThis.__CAPMODE) {
         var hbw = 22, hp = Math.max(0, pl.hp) / pl.maxHp;
         ctx.fillStyle = 'rgba(0,0,0,0.55)';
         ctx.fillRect(nx - hbw / 2, ny - 10, hbw, 3);
@@ -9546,7 +9632,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   globalThis.RENDER = {
     Camera: Camera, updateCamera: updateCamera, drawWorld: drawWorld,
-    drawOverlayFx: drawOverlayFx, VIEW_H: VIEW_H
+    drawOverlayFx: drawOverlayFx, VIEW_H: VIEW_H, CAM: CAM
   };
 })();
 
@@ -13038,6 +13124,15 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   var canvas = document.getElementById('game');
   var ctx = canvas.getContext('2d');
+  // Test-only capture mode (?cap=1): hides the HUD, the aim guide and health
+  // bars and pins the art clock, so a decoded frame contains nothing but the
+  // world and the fighter. Off by default and not reachable from gameplay.
+  var CAP = /[?&]cap=(1|bare)/.test(location.search);
+  if (CAP) globalThis.__CAPMODE = true;
+  // ?cap=bare also drops the weapon and the team ring, so the frame difference
+  // measures the bare body and nothing it is holding
+  if (/[?&]cap=bare/.test(location.search)) globalThis.__CAPBARE = true;
+
   var dpr = Math.min(2, window.devicePixelRatio || 1);
 
   var S = {
@@ -14147,7 +14242,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     S.t += dt;
 
     var s = S.match;
-    if (s && globalThis.CHAR && CHAR.tick) CHAR.tick(s, dt);
+    if (CAP) { S.t = 5; if (s) s.time = 5; }
+    if (s && globalThis.CHAR && CHAR.tick && !CAP) CHAR.tick(s, dt);
     var w = canvas.clientWidth, h = canvas.clientHeight;
 
     if (/[?&]charsheet=1/.test(location.search)) { drawCharsheet(); return; }
@@ -14175,7 +14271,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       }
       smoothView(dt);
       var zoom2 = parseFloat((/[?&]zoom=([0-9.]+)/.exec(location.search) || [0, 1])[1]) || 1;
-      RENDER.updateCamera(S.cam, s, dt, s.players[S.localId], w / h, camViewH(w, h, zoom2));
+      RENDER.updateCamera(S.cam, s, dt, s.players[S.localId], w / h, camViewH(w, h, zoom2), h);
     } else if (s && S.screen === null) {
       if (!S.paused) {
         var me = s.players[S.localId];
@@ -14199,7 +14295,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         } else {
           me.input.mx = 0; me.input.jet = false; me.input.fire = false;
         }
-        SIM.step(s, dt);
+        if (!CAP) SIM.step(s, dt);
         pumpEvents(s);
         if (S.net.mode === 'host') {
           S.net.sendAt -= dt;
@@ -14217,7 +14313,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       }
       var focus = s.players[S.localId];
       var zoom = parseFloat((/[?&]zoom=([0-9.]+)/.exec(location.search) || [0, 1])[1]) || 1;
-      RENDER.updateCamera(S.cam, s, dt, focus, w / h, camViewH(w, h, zoom));
+      RENDER.updateCamera(S.cam, s, dt, focus, w / h, camViewH(w, h, zoom), h);
     }
 
     if (S.screen === 'setup') { stepDemo(dt); }
@@ -14292,15 +14388,15 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       noBake: /[?&]nobake=1/.test(location.search)
     });
     // taunts
-    drawTaunts(ctx, s);
+    if (!CAP) drawTaunts(ctx, s);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.scale(canvas.width / cam.w * (1 / 1), canvas.height / cam.h);
     // overlay fx in logical view units
     ctx.setTransform(sx, 0, 0, sy, 0, 0);
-    RENDER.drawOverlayFx(ctx, s, cam, s.players[S.localId], S.t);
+    if (!CAP) RENDER.drawOverlayFx(ctx, s, cam, s.players[S.localId], S.t);
     // HUD in css pixels
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    UI.drawHUD(ctx, s, s.players[S.localId], w, h, S.t, INPUT, { scores: !!S.showScores, scheme: S.opts.scheme, cam: { x: cam.x, y: cam.y, w: cam.w, h: cam.h } });
+    if (!CAP) UI.drawHUD(ctx, s, s.players[S.localId], w, h, S.t, INPUT, { scores: !!S.showScores, scheme: S.opts.scheme, cam: { x: cam.x, y: cam.y, w: cam.w, h: cam.h } });
     perfAcc.sum += performance.now() - __t0;
     perfAcc.n++;
   }
