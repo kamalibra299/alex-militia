@@ -385,7 +385,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button class="btn primary" id="btn-back2" data-i="back">رجوع</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
-    <div class="foot" id="buildId">build 0.9.16</div>
+    <div class="foot" id="buildId">build 0.9.17</div>
   </section>
 
   <!-- PAUSE -->
@@ -641,6 +641,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     w_shotgun: { ar: 'خرطوش', en: 'Shotgun', ru: 'Дробовик' },
     w_sniper: { ar: 'قناصة', en: 'Sniper', ru: 'Снайперка' },
     w_rocket: { ar: 'آر بي جي', en: 'RPG', ru: 'РПГ' },
+    w_burst: { ar: 'بندقية رشقات', en: 'Burst rifle', ru: 'Штурмовая очередь' },
+    w_br: { ar: 'بندقية قتال', en: 'Battle rifle', ru: 'Боевая винтовка' },
+    w_lmg: { ar: 'رشاش ثقيل', en: 'LMG', ru: 'Пулемёт' },
+    w_gl: { ar: 'قاذف قنابل', en: 'Grenade launcher', ru: 'Гранатомёт' },
     p_health: { ar: 'صحة', en: 'Health', ru: 'Аптечка' },
     p_grenade: { ar: 'قنابل', en: 'Grenades', ru: 'Гранаты' },
     name: { ar: 'الاسم', en: 'Name', ru: 'Имя' },
@@ -2235,6 +2239,28 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       speed: 980, spread: 0.03, reserve: 4, auto: false, pellets: 1,
       kick: 4.0, tracer: '#e8d7b0', len: 3, kind: 'slipper', life: 0.9, sound: 'slipper'
     },
+    burst: {
+      id: 'burst', slot: 1, dmg: 17, interval: 0.62, mag: 21, reload: 1.9,
+      speed: 1900, spread: 0.030, reserve: 63, auto: true, pellets: 1,
+      kick: 2.4, tracer: '#ffe08a', len: 8, sound: 'rifle',
+      burst: 3, burstGap: 0.075
+    },
+    br: {
+      id: 'br', slot: 1, dmg: 36, interval: 0.55, mag: 8, reload: 2.3,
+      speed: 2350, spread: 0.010, reserve: 24, auto: false, pellets: 1,
+      kick: 6.5, tracer: '#cfe6ff', len: 12, sound: 'rifle'
+    },
+    lmg: {
+      id: 'lmg', slot: 1, dmg: 13, interval: 0.088, mag: 75, reload: 3.6,
+      speed: 1820, spread: 0.105, reserve: 150, auto: true, pellets: 1,
+      kick: 2.6, tracer: '#ffe0a0', len: 10, sound: 'minigun'
+    },
+    gl: {
+      id: 'gl', slot: 1, dmg: 34, interval: 1.1, mag: 4, reload: 2.6,
+      speed: 880, spread: 0.02, reserve: 8, auto: false, pellets: 1,
+      kick: 8, tracer: '#ffcf7a', len: 6, kind: 'shell', life: 3.2,
+      splash: 78, splashR: 108, arc: 700, sound: 'rocket'
+    },
     rocket: {
       id: 'rocket', slot: 1, dmg: 28, interval: 1.25, mag: 2, reload: 2.4,
       speed: 720, spread: 0.01, reserve: 3, auto: false, pellets: 1,
@@ -2256,10 +2282,11 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   var RESPAWN = {
     health: 9, grenade: 11,
     pistol: 13, smg: 13, rifle: 13, shotgun: 13, sniper: 13,
-    rocket: 18, minigun: 18, flame: 16, melee: 16, slipper: 15
+    rocket: 18, minigun: 18, flame: 16, melee: 16, slipper: 15,
+    burst: 14, br: 14, lmg: 18, gl: 18
   };
 
-  var PICKUP_KINDS = ['health', 'smg', 'rifle', 'shotgun', 'sniper', 'rocket', 'minigun', 'flame', 'melee', 'slipper', 'grenade'];
+  var PICKUP_KINDS = ['health', 'smg', 'rifle', 'shotgun', 'sniper', 'rocket', 'minigun', 'flame', 'melee', 'slipper', 'grenade', 'burst', 'br', 'lmg', 'gl'];
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -2612,6 +2639,20 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var w = WEAPONS[p.weapon];
     if (s.time < p.nextFire || p.reloading) return;
     if (p.mag <= 0) { startReload(s, p); return; }
+    shootOne(s, p, w);
+    var iv = w.spin ? w.interval * (1.9 - 1.35 * (p.spin || 0)) : w.interval;
+    p.nextFire = s.time + iv;
+    // a burst weapon puts three rounds down range from one trigger pull; the
+    // rest of the burst is stepped in stepPlayer so the gaps stay even whether
+    // or not the button is still held
+    if (w.burst) {
+      p.burstLeft = w.burst - 1;
+      p.burstGap = w.burstGap || 0.07;
+      p.burstNext = s.time + p.burstGap;
+    }
+  }
+
+  function shootOne(s, p, w) {
     p.mag--;
     // the warm-up ends the moment the player fires his first shot
     if (!p.bot) s.playerFired = true;
@@ -2620,8 +2661,6 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     p.recoilAim = (p.recoilAim || 0) + (w.kick || 3) * 0.0032;
     // a minigun spins up: the first rounds are slow, then it pours
     if (w.spin) p.spin = Math.min(1, (p.spin || 0) + 0.10);
-    var iv = w.spin ? w.interval * (1.9 - 1.35 * (p.spin || 0)) : w.interval;
-    p.nextFire = s.time + iv;
     p.recoil = Math.min(1, p.recoil + w.kick * 0.1);
     muzzle(s, p, w);
     s.events.push({ t: s.time, type: 'shot', by: p.id, w: p.weapon });
@@ -2641,7 +2680,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // small self kick
     p.vx -= Math.cos(p.aim) * w.kick * 5;
     if (!p.onGround) p.vy -= Math.sin(p.aim) * w.kick * 2;
-    if (w.id === 'shotgun' || w.id === 'sniper') s.shake = Math.max(s.shake, 5);
+    if (w.id === 'shotgun' || w.id === 'sniper' || w.id === 'br') s.shake = Math.max(s.shake, 5);
   }
 
   function startReload(s, p) {
@@ -2937,6 +2976,15 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       if (p.mag <= 0 && !p.reloading) startReload(s, p);
     } else p.triggerHeld = false;
 
+    // the rest of a burst fires on its own clock
+    if (p.burstLeft > 0 && s.time >= p.burstNext && !p.reloading) {
+      if (p.mag > 0) {
+        shootOne(s, p, WEAPONS[p.weapon]);
+        p.burstLeft--;
+        p.burstNext = s.time + p.burstGap;
+      } else p.burstLeft = 0;
+    }
+
     // walk animation
     if (p.onGround) p.walkPhase += Math.abs(p.vx) * dt * 0.035;
   }
@@ -2971,12 +3019,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         continue;
       }
 
+      if (pr.kind === 'shell') pr.vy += (pr.w && pr.w.arc ? pr.w.arc : 640) * dt;
       var nx = pr.x + pr.vx * dt, ny = pr.y + pr.vy * dt;
       // terrain
       var th = rayHit(solids, pr.x, pr.y, nx, ny);
       if (th < 1) {
         var hx = pr.x + (nx - pr.x) * th, hy = pr.y + (ny - pr.y) * th;
-        if (pr.kind === 'rocket') explode(s, hx, hy, pr.w);
+        if (pr.kind === 'rocket' || pr.kind === 'shell') explode(s, hx, hy, pr.w);
         else burst(s, hx, hy, 4, '#ffd9a0', 160, 0.25, 2.5);
         s.projectiles.splice(i, 1);
         continue;
@@ -2994,7 +3043,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       }
       if (hitP) {
         var ix = pr.x + (nx - pr.x) * bestT, iy = pr.y + (ny - pr.y) * bestT;
-        if (pr.kind === 'rocket') {
+        if (pr.kind === 'rocket' || pr.kind === 'shell') {
           explode(s, ix, iy, pr.w);
         } else {
           damage(s, hitP, pr.dmg, getPlayer(s, pr.owner), 'gun');
@@ -7361,6 +7410,54 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         shape(rect(0.02, 0.014, 0.055, 0.09, 0.008), poly);         // magazine
         shape(rect(-0.10, 0.012, 0.05, 0.085, 0.008), woodD);       // grip
         shape(rect(0.06, -0.010, 0.03, 0.030, 0.004), accent);      // bolt handle
+        break;
+      }
+      case 'burst': {
+        // three-round burst rifle: compact receiver, carry handle, short barrel
+        poly = '#46543c'; steel = '#6f7a66'; steelD = '#232a20'; wood = '#6a5433'; woodD = '#3c2f1b';
+        shape(rect(-0.22, -0.052, 0.30, 0.080, 0.008), poly);
+        shape(rect(-0.26, -0.042, 0.05, 0.082, 0.01), steelD);
+        shape(rect(0.06, -0.040, 0.24, 0.036, 0.006), steel);
+        shape(rect(0.28, -0.046, 0.05, 0.044, 0.006), steelD);
+        shape(rect(-0.04, -0.075, 0.16, 0.026, 0.005), steelD);   // carry handle
+        shape(rect(0.00, 0.012, 0.06, 0.13, 0.008), poly);        // magazine
+        shape(rect(-0.12, 0.010, 0.05, 0.10, 0.008), woodD);      // grip
+        break;
+      }
+      case 'br': {
+        // battle rifle: long, heavy, one big scope
+        poly = '#3a4160'; steel = '#7f8aa8'; steelD = '#1d2133'; wood = '#4a3f5c'; woodD = '#2a2438';
+        shape(rect(-0.30, -0.050, 0.34, 0.085, 0.008), poly);
+        shape(rect(-0.34, -0.040, 0.06, 0.095, 0.01), woodD);
+        shape(rect(0.04, -0.042, 0.34, 0.040, 0.006), steel);
+        shape(rect(0.36, -0.050, 0.08, 0.048, 0.006), steelD);    // heavy muzzle
+        shape(rect(-0.02, -0.098, 0.20, 0.038, 0.008), steelD);   // long scope
+        shape(rect(0.02, 0.014, 0.08, 0.14, 0.008), poly);        // magazine
+        shape(rect(-0.14, 0.012, 0.06, 0.11, 0.008), wood);       // grip
+        break;
+      }
+      case 'lmg': {
+        // light machine gun: drum, bipod, thick barrel, boxy body
+        poly = '#6a5330'; steel = '#a08a55'; steelD = '#33280f'; wood = '#7d6234'; woodD = '#3f2f14';
+        shape(rect(-0.28, -0.060, 0.34, 0.100, 0.008), poly);
+        shape(rect(-0.32, -0.050, 0.05, 0.100, 0.01), steelD);
+        shape(rect(0.06, -0.050, 0.30, 0.048, 0.006), steel);
+        shape(rect(0.34, -0.058, 0.07, 0.056, 0.006), steelD);
+        shape(rect(0.02, -0.092, 0.10, 0.030, 0.006), steelD);    // feed tray
+        shape(rect(-0.02, 0.028, 0.14, 0.15, 0.014), woodD);      // drum/box mag
+        shape(rect(-0.16, 0.010, 0.06, 0.11, 0.008), wood);       // grip
+        shape(rect(0.30, 0.010, 0.03, 0.09, 0.004), steelD);      // bipod leg
+        break;
+      }
+      case 'gl': {
+        // grenade launcher: fat short tube, wide muzzle, small drum
+        poly = '#7a3a26'; steel = '#b06a44'; steelD = '#3a1a10'; wood = '#8a4a2c'; woodD = '#40200f';
+        shape(rect(-0.24, -0.070, 0.34, 0.110, 0.012), poly);
+        shape(rect(-0.28, -0.058, 0.06, 0.095, 0.012), steelD);
+        shape(rect(0.10, -0.086, 0.26, 0.072, 0.010), steel);     // fat tube
+        shape(rect(0.34, -0.098, 0.07, 0.095, 0.010), steelD);    // flared muzzle
+        shape(rect(0.00, 0.014, 0.10, 0.10, 0.010), woodD);       // drum
+        shape(rect(-0.14, 0.008, 0.06, 0.11, 0.008), wood);       // grip
         break;
       }
       case 'rocket': {
