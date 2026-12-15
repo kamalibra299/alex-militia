@@ -79,20 +79,35 @@
   #mapChips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px}
   #mapChips::-webkit-scrollbar{display:none}
   #mapChips .chip{white-space:nowrap;flex:0 0 auto}
-  .deckpos{text-align:center;font:700 12px system-ui,sans-serif;letter-spacing:.02em;color:rgba(255,255,255,.52);margin:-2px 0 8px}
+  .deckpos{text-align:center;font:700 12px system-ui,sans-serif;letter-spacing:.02em;color:rgba(255,255,255,.52);min-width:90px}
   .deckhead{font-size:12px;font-weight:700;letter-spacing:.02em;color:rgba(255,255,255,.62);text-align:center;margin:2px 0 6px}
   .deckwrap{width:100%;max-width:760px;height:min(64vh,330px);position:relative;margin:0 auto 10px}
-  .deckarrow{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;
-    background:rgba(14,19,25,.82);border:1px solid rgba(255,210,120,.55);color:#ffd166;font:800 22px/1 system-ui,sans-serif;
-    display:flex;align-items:center;justify-content:center;z-index:3;cursor:pointer;padding:0;
+  .wpnrow{display:flex;gap:8px;justify-content:center;align-items:center;margin:0 auto 6px;flex-wrap:wrap}
+  .wpntag{font:700 12px system-ui,sans-serif;color:#ffe6b8;background:rgba(20,26,33,.92);
+    border:1px solid rgba(255,209,102,.4);border-radius:999px;padding:5px 12px;white-space:nowrap}
+  .decknav{display:flex;align-items:center;justify-content:center;gap:16px;margin:2px auto 6px;width:100%;max-width:520px}
+  .deckarrow{width:48px;height:48px;border-radius:50%;flex:0 0 48px;
+    background:rgba(14,19,25,.9);border:1px solid rgba(255,210,120,.55);color:#ffd166;font:800 24px/1 system-ui,sans-serif;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
     -webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.45)}
-  .deckarrow:active{background:rgba(255,209,102,.22);transform:translateY(-50%) scale(.94)}
-  #deckPrev{left:2px} #deckNext{right:2px}
+  .deckarrow:active{background:rgba(255,209,102,.22);transform:scale(.94)}
   #scr-guide{justify-content:center}
   .rotatehint{display:none;text-align:center;font:700 12px system-ui,sans-serif;color:#ffd166;
     background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.35);border-radius:10px;
     padding:6px 10px;margin:0 auto 8px;max-width:420px}
-  @media (orientation: portrait){ .rotatehint{display:block} }
+  @media (orientation: portrait){
+    .rotatehint{display:block}
+    /* One portrait screen, no scrolling: the four option cards become a 2x2
+       grid and the deck gives up a little height, so ابدأ stays on screen. */
+    .deckwrap{height:min(50vh,250px)}
+    #scr-setup .optstrip{display:grid;grid-template-columns:1fr 1fr;gap:8px;
+      padding-inline:10px;overflow:visible;align-items:stretch}
+    #scr-setup .optstrip .card{margin:0;padding:8px 10px;min-width:0}
+    #scr-setup .optstrip .card h3{font-size:12px;margin-bottom:5px}
+    #scr-setup .optstrip .chip{padding:6px 9px;font-size:12px}
+    #scr-setup .menu{margin-top:8px}
+    #scr-setup .menu .btn{padding:10px 14px;font-size:15px}
+  }
   .guidelist{width:100%;max-width:560px;margin:0 auto 12px;padding-inline:16px;display:flex;flex-direction:column;gap:8px}
   .guiderow{display:flex;gap:10px;align-items:flex-start;background:rgba(17,22,28,.9);border:1px solid var(--line);
     border-radius:14px;padding:10px 12px;text-align:start}
@@ -113,6 +128,9 @@
   .foot b{color:#8f9aa5;font-weight:600}
   .hint{color:var(--dim);font-size:12.5px;line-height:1.6;margin:8px 0 0}
   #scr-over{overflow:hidden}
+  /* the setup screen can be taller than a short landscape phone: let it scroll
+     instead of letting the last chip row slide under the buttons */
+  #scr-setup{overflow-y:auto;overflow-x:hidden}
   #scr-over table.res{flex:1 1 auto;min-height:0;overflow-y:auto;display:block}
   #scr-over .menu{flex:0 0 auto;margin-top:10px;padding-top:4px}
   table.res{width:min(520px,94vw);border-collapse:collapse;margin-top:12px;font-size:14px}
@@ -139,12 +157,12 @@
     .card h3{font-size:13px;margin-bottom:7px}
     .chip{padding:7px 11px;font-size:13px}
     .cast{max-height:30vh}
-    .deckwrap{height:min(calc(100vh - 190px),300px)}
+    .deckwrap{height:min(calc(100vh - 288px),260px);min-height:104px}
     .deckhead{font-size:11px;margin:0 0 2px}
-    .deckpos{font-size:11px;margin:-2px 0 4px}
-    #scr-setup .menu{margin-top:6px}
+    .deckpos{font-size:11px}
+    #scr-setup .menu{margin-top:8px;flex:0 0 auto;padding-bottom:6px}
     #scr-setup .menu .btn{padding:9px 14px;font-size:14px}
-    #scr-setup .optstrip{display:flex;flex:0 0 auto;width:100%;max-width:100%;min-width:0;align-items:stretch;padding-inline:12px;gap:10px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+    #scr-setup .optstrip{display:flex;flex:0 0 auto;width:100%;max-width:100%;min-width:0;align-items:stretch;padding-inline:12px;gap:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
     #scr-setup .optstrip::-webkit-scrollbar{display:none}
     #scr-setup .optstrip .card{flex:0 0 auto;margin:0;padding:8px 10px}
     #scr-setup .optstrip .card h3{font-size:12px;margin-bottom:5px}
@@ -246,13 +264,15 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   <!-- SETUP -->
   <section class="screen" id="scr-setup">
     <div class="deckhead" id="deckHead" data-i="pickFighter">اختار مقاتلك</div>
-    <div class="deckwrap"><canvas id="castDeck" role="img" aria-label="اختار لاعبك"></canvas>
+    <div class="deckwrap"><canvas id="castDeck" role="img" aria-label="اختار لاعبك"></canvas></div>
+    <div class="decknav">
       <button class="deckarrow" id="deckPrev" aria-label="المقاتل السابق">‹</button>
+      <div class="deckpos" id="deckPos"></div>
       <button class="deckarrow" id="deckNext" aria-label="المقاتل التالي">›</button>
     </div>
-    <div class="deckpos" id="deckPos"></div>
     <div class="rotatehint" data-i="rotateBefore">اللعب بالعرض · لف الموبايل قبل ما تبدأ</div>
     <div class="deckhint" id="deckHint" data-i="deckHint">اسحب الكروت أو دوس على السهم لتغيير المقاتل</div>
+    <div class="wpnrow"><span class="wpntag" id="wpnTag">السلاح: مسدس</span><span class="wpntag" id="castTag">المقاتل: كمال</span></div>
     <div class="optstrip">
       <div class="card">
         <h3 data-i="map">الخريطة</h3>
@@ -341,6 +361,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       </div>
     </div>
     <div class="card">
+      <h3 data-i="controlsScheme">التحكم</h3>
+      <div class="chips" id="schemeChips">
+        <button class="chip" data-scheme="pubg" data-i="schemePubg">بابجي</button>
+        <button class="chip" data-scheme="classic" data-i="schemeClassic">الكلاسيكي</button>
+      </div>
+      <p class="hint" data-i="schemeHint"></p>
+    </div>
+    <div class="card">
       <h3 data-i="fireMode">طريقة الضرب</h3>
       <div class="chips" id="fireChips">
         <button class="chip" data-fire="0" data-i="autoFireOff">زرار بس</button>
@@ -357,7 +385,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button class="btn primary" id="btn-back2" data-i="back">رجوع</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
-    <div class="foot" id="buildId">build 0.9.12</div>
+    <div class="foot" id="buildId">build 0.9.14</div>
   </section>
 
   <!-- PAUSE -->
@@ -493,12 +521,24 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     health: { ar: 'صحة', en: 'Health', ru: 'Здоровье' },
     fuel: { ar: 'طيران', en: 'Jet', ru: 'Ранец' },
     fireBtn: { ar: 'اضرب', en: 'Fire', ru: 'Огонь' },
+    armorGone: { ar: 'الدرع اتكسر', en: 'armour broken', ru: 'броня пробита' },
+    level: { ar: 'المستوى', en: 'Level', ru: 'Уровень' },
+    xpGain: { ar: 'خبرة النهارده', en: 'experience', ru: 'опыт' },
+    controlsScheme: { ar: 'طريقة التحكم', en: 'Control scheme', ru: 'Схема управления' },
+    schemePubg: { ar: 'بابجي', en: 'PUBG style', ru: 'Как в PUBG' },
+    schemeClassic: { ar: 'الكلاسيكي', en: 'Classic', ru: 'Классика' },
+    schemeHint: { ar: 'بابجي: إيدك الشمال تمشي من أي مكان، وإيدك اليمين تنشّن من أي مكان، وزر الضرب كبير تحت يمين. الكلاسيكي: نفس التحكم القديم.', en: 'PUBG style: left thumb moves from anywhere, right thumb aims from anywhere, big fire button bottom right. Classic: the old layout.', ru: 'PUBG: левый палец двигает, правый целится, большая кнопка огня справа снизу. Классика: старая схема.' },
+    scoreName: { ar: 'الاسم', en: 'Name', ru: 'Имя' },
+    scoreKills: { ar: 'قتل', en: 'Kills', ru: 'Убийства' },
+    scoreDeaths: { ar: 'موت', en: 'Deaths', ru: 'Смерти' },
+    weaponIs: { ar: 'السلاح', en: 'Weapon', ru: 'Оружие' },
+    fighterIs: { ar: 'المقاتل', en: 'Fighter', ru: 'Боец' },
     fireMode: { ar: 'طريقة الضرب', en: 'Firing', ru: 'Стрельба' },
     fireModeHint: { ar: 'الافتراضي: التنشين يوجّه بس، والضرب من زرار ◎. لو شغّلت الخيار ده، سحب التنشين بيضرب كمان.', en: 'Default: aiming only points, the ◎ button fires. Switch this on and dragging the aim stick fires too.', ru: 'По умолчанию прицел только целится, стреляет кнопка ◎. Включите — и прицел тоже стреляет.' },
     autoFireOn: { ar: 'تنشين + ضرب', en: 'Aim + fire', ru: 'Прицел + огонь' },
     autoFireOff: { ar: 'زرار بس', en: 'Button only', ru: 'Только кнопка' },
     rotateBefore: { ar: 'اللعب بالعرض · لف الموبايل قبل ما تبدأ', en: 'Play in landscape: turn your phone before you start', ru: 'Играйте горизонтально: поверните телефон до старта' },
-    warmup: { ar: 'تسخين · البوتات مش بتضرب لحد أول طلقة منك', en: 'Warm-up: the bots hold fire until your first shot', ru: 'Разминка: боты не стреляют до вашего первого выстрела' },
+    warmup: { ar: 'البوتات مش بتضربك — باقي', en: 'Bots cannot hit you for', ru: 'Боты не могут вас ранить ещё' },
     hp: { ar: 'صحة', en: 'HP', ru: 'ЗД' },
     reloading: { ar: 'بيغير', en: 'Reloading', ru: 'Перезарядка' },
     grenades: { ar: 'قنابل', en: 'Grenades', ru: 'Гранаты' },
@@ -2142,8 +2182,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   var JET_ACC = 3500;
   var JET_DRAIN = 44;
   var JET_REGEN = 36;
-  // the bots hold their fire until the player shoots, and never longer than this
-  var WARMUP_LIMIT = 20;
+  // the opening seconds: bots fly and track, but cannot damage a human player
+  var WARMUP_LIMIT = 8;
   var JET_MAX = 100;
   var MAX_FALL = 1900;
   var PW = 30, PH = 60;
@@ -2268,6 +2308,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       x: 0, y: 0, vx: 0, vy: 0, w: PW, h: PH,
       onGround: false, face: 1, aim: 0, aimTarget: null,
       hp: 100 + mods.hpAdd, alive: true, respawnAt: 0, invuln: 0,
+      // armour is a real pool now: it soaks part of every hit until it breaks
+      armorMax: Math.round(Math.min(60, 18 + (100 + mods.hpAdd - 93) * 1.1 + (1 - (mods.takenMul || 1)) * 90)),
+      armor: 0,
       jet: JET_MAX, jetLock: false,
       weapon: 'pistol', mag: WEAPONS.pistol.mag, reserve: {}, grenades: 2 + mods.grenadeBonus,
       throws: { frag: 2 + mods.grenadeBonus, gas: 1, flash: 1, incend: 1, charge: 1 },
@@ -2345,7 +2388,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     p.throwSel = p.throwSel || 'frag';
     p.blindUntil = 0;
     p.reloading = false; p.reloadEnd = 0; p.nextFire = 0;
-    p.invuln = 1.6; p.streak = 0; p.spawn = s.time;
+    p.invuln = 2.0; p.streak = 0; p.spawn = s.time;
+    p.armor = p.armorMax || 0; p.armorBroken = 0;
   }
 
   /* ---------- arena: the marked zone the fight has to stay inside ----------
@@ -2385,12 +2429,16 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var list = opts.players || [];
     for (var i = 0; i < list.length; i++) {
       var p = makePlayer(i, list[i].name || ('P' + (i + 1)), list[i].team || 0, list[i].bot, list[i].castId);
+      p.armor = p.armorMax; // everyone starts armoured
       s.players.push(p);
       spawnPlayer(p, map, s);
     }
-    // pickups from map definition
+    // pickups from map definition. Health boxes are not placed by the map any
+    // more: they appear on a timer at free spots, so a round cannot be won by
+    // memorising where the medkits are.
     for (var k = 0; k < map.pickups.length; k++) {
       var pd = map.pickups[k];
+      if (pd.kind === 'health') continue;
       s.pickups.push({ x: pd.x, y: pd.y, kind: pd.kind, taken: false, at: 0, bob: Math.random() * 6.28 });
     }
     spreadPickups(s, map);
@@ -2431,7 +2479,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var a = Math.random() * Math.PI * 2, v = rnd(spd * 0.25, spd);
       addParticle(s, {
         x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - spd * 0.15,
-        life: rnd(life * 0.5, life), max: life, color: color, size: rnd(size * 0.6, size),
+        life: rnd(life * 0.5, life), max: life, color: color, size: rnd(size * 0.45, size),
         grav: 900, kind: 'spark'
       });
     }
@@ -2449,7 +2497,18 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   function damage(s, p, amount, from, kind) {
     if (!p.alive || p.invuln > 0) return;
-    if (p.mods && p.mods.takenMul) amount *= p.mods.takenMul;
+    // armour absorbs a share of the hit and breaks when it runs out
+    if (p.armor > 0) {
+      var soak = Math.min(p.armor, amount * 0.55);
+      p.armor -= soak;
+      amount -= soak;
+      if (p.armor <= 0.001) { p.armor = 0; p.armorBroken = s.time; }
+      if (amount <= 0.001) { p.hurt = 0.2; return; }
+    }
+    // opening: for the first 8 seconds a bot cannot hurt a human player. Bots
+    // still move, fly and track him, so the round is alive, not paused.
+    if (s.time < WARMUP_LIMIT && from && from.bot && !p.bot) return;
+    // (takenMul is folded into the armour pool size, not applied twice)
     p.hp -= amount;
     p.hurt = 0.25;
     if (from && from !== p) p.lastHitBy = from.id;
@@ -2479,7 +2538,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   }
 
   function explode(s, x, y, w) {
-    burst(s, x, y, 26, '#ffb347', 520, 0.6, 5);
+    burst(s, x, y, 26, '#ffb347', 520, 0.45, 5);
     burst(s, x, y, 14, '#fff0c4', 340, 0.35, 4);
     smoke(s, x, y, 8);
     s.shake = Math.max(s.shake, 12);
@@ -2544,6 +2603,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     p.mag--;
     // the warm-up ends the moment the player fires his first shot
     if (!p.bot) s.playerFired = true;
+    // recoil he can feel: the aim lifts a little per shot, more for heavy
+    // weapons, and settles back over the next fraction of a second
+    p.recoilAim = (p.recoilAim || 0) + (w.kick || 3) * 0.0032;
     // a minigun spins up: the first rounds are slow, then it pours
     if (w.spin) p.spin = Math.min(1, (p.spin || 0) + 0.10);
     var iv = w.spin ? w.interval * (1.9 - 1.35 * (p.spin || 0)) : w.interval;
@@ -2649,7 +2711,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         until: s.time + (t.cloud || t.fire), dps: t.dps,
         owner: pr.owner, team: pr.team
       });
-      burst(s, pr.x, pr.y, 10, pr.tt === 'gas' ? '#9be37a' : '#ff7a3d', 200, 0.6, 5);
+      burst(s, pr.x, pr.y, 10, pr.tt === 'gas' ? '#9be37a' : '#ff7a3d', 200, 0.45, 5);
       s.events.push({ t: s.time, type: 'hazard', kind: pr.tt });
       return;
     }
@@ -2668,7 +2730,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       return;
     }
     // frag and charge
-    burst(s, pr.x, pr.y, 30, '#ffb347', 560, 0.6, 5);
+    burst(s, pr.x, pr.y, 30, '#ffb347', 560, 0.45, 5);
     burst(s, pr.x, pr.y, 16, '#fff0c4', 360, 0.35, 4);
     smoke(s, pr.x, pr.y, 10);
     s.shake = Math.max(s.shake, pr.tt === 'charge' ? 18 : 13);
@@ -2826,6 +2888,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       return;
     }
 
+    // recoil settles: the aim drifts back toward where it was before the shots
+    if (p.recoilAim) {
+      p.aim -= p.recoilAim * Math.min(1, dt * 14);
+      p.recoilAim *= Math.max(0, 1 - dt * 9);
+      if (Math.abs(p.recoilAim) < 0.0015) p.recoilAim = 0;
+    }
+
     // aim. The fighter faces his aim while he is aiming, and faces the way he
     // runs when the aim stick is idle: before this he only ever faced his last
     // aim, so running left kept him looking right.
@@ -2846,9 +2915,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (inp.swap) { swapWeapon(p); inp.swap = false; }
     if (inp.grenade) { throwGrenade(s, p); inp.grenade = false; }
     if (inp.fire) {
-      if (WEAPONS[p.weapon].auto) fire(s, p);
-      else if (!p.triggerHeld) { fire(s, p); }
-      p.triggerHeld = true;
+      // holding the button keeps firing, at the rate this weapon actually has:
+      // the SMG pours, the rifle is steady, the sniper and shotgun are slow.
+      // A tap is still one round, because the same interval gates it.
+      fire(s, p);
       if (p.mag <= 0 && !p.reloading) startReload(s, p);
     } else p.triggerHeld = false;
 
@@ -2920,6 +2990,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
           }
           if (pr.slow) hitP.slowUntil = s.time + 1.0;
           burst(s, ix, iy, 5, '#ffb26b', 200, 0.28, 2.6);
+          s.hitMarks = s.hitMarks || [];
+          s.hitMarks.push({ x: ix, y: iy, t: s.time, amount: Math.round(pr.dmg), by: pr.owner });
+          if (s.hitMarks.length > 24) s.hitMarks.shift();
         }
         s.projectiles.splice(i, 1);
         continue;
@@ -2959,7 +3032,35 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     }
   }
 
+  // Health boxes are not furniture: one appears every HEALTH_EVERY seconds at a
+  // free spot on the map, at most HEALTH_MAX at a time, so a round has to be
+  // played around them instead of memorised.
+  var HEALTH_EVERY = 14, HEALTH_MAX = 2;
+
+  function spawnHealthBox(s) {
+    var live = 0;
+    for (var i = 0; i < s.pickups.length; i++) {
+      if (s.pickups[i].kind === 'health' && !s.pickups[i].taken) live++;
+    }
+    if (live >= HEALTH_MAX) return;
+    var spots = s.pickups.filter(function (q) { return q.kind !== 'health'; });
+    if (!spots.length) return;
+    // prefer a spot that is not already occupied by a weapon
+    var free = spots.filter(function (q) { return q.taken; });
+    var pool = free.length ? free : spots;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    s.pickups.push({
+      x: pick.x, y: pick.y, kind: 'health', taken: false, at: 0,
+      bob: Math.random() * 6.28, temp: true
+    });
+  }
+
   function stepPickups(s, dt) {
+    s.nextHealth = s.nextHealth === undefined ? HEALTH_EVERY * 0.5 : s.nextHealth;
+    if (s.time >= s.nextHealth) {
+      spawnHealthBox(s);
+      s.nextHealth = s.time + HEALTH_EVERY;
+    }
     for (var i = 0; i < s.pickups.length; i++) {
       var pk = s.pickups[i];
       pk.bob += dt * 2.2;
@@ -2973,7 +3074,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         if (Math.abs((p.x + p.w / 2) - pk.x) < 34 && Math.abs((p.y + p.h / 2) - pk.y) < 40) {
           if (pk.kind === 'health') {
             if (p.hp >= p.maxHp) continue;
-            p.hp = Math.min(p.maxHp, p.hp + 45);
+            var gained = Math.min(p.maxHp, p.hp + 45) - p.hp;
+            p.hp = Math.min(p.maxHp, p.hp + gained);
+            p.pickFlash = { t: s.time, amount: Math.round(gained) };
           } else if (pk.kind === 'grenade') {
             var any = false;
             for (var tk in p.throws) {
@@ -2999,7 +3102,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   // aim, and the shot is only bent 60 percent of the way to them.
   function aimAssist(s, p, aim) {
     var px = p.x + p.w / 2, py = p.y + p.h * 0.42;
-    var best = null, bestD = 0.26;
+    var best = null, bestD = 0.13;
     for (var i = 0; i < s.players.length; i++) {
       var q = s.players[i];
       if (!q.alive || q.id === p.id) continue;
@@ -3012,7 +3115,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       if (diff < bestD) { bestD = diff; best = a; }
     }
     if (best === null) return aim;
-    return aim + norm(best - aim) * 0.6;
+    // a gentle pull, never a snap: 45% of the way to a target inside the cone
+    return aim + norm(best - aim) * 0.45;
   }
 
   /* ---------------- bot brain ---------------- */
@@ -3092,11 +3196,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         p.burstOn = !p.burstOn;
         p.burstT = p.burstOn ? rnd(0.30, 0.55) : rnd(0.55, 1.05);
       }
-      // warm-up: the bots hold their fire until the player has taken his first
-      // shot (or 20 seconds have gone, whichever comes first), so the opening
-      // is a place to learn the controls rather than a place to die
-      var botsMayFire = s.playerFired || s.time >= WARMUP_LIMIT;
-      if (aimOk && p.burstOn && botsMayFire) inp.fire = true;
+      // opening: from 5 s the bots visibly track and close in, and from 8 s
+      // they open fire. Before that they fly and reposition only.
+      if (aimOk && p.burstOn && s.time >= WARMUP_LIMIT) inp.fire = true;
       if (p.mag <= 0) inp.reload = true;
       if (p.mag <= 0 && (p.reserve[p.weapon] || 0) <= 0) inp.swap = true;
     } else if (p.mag < WEAPONS[p.weapon].mag * 0.3) {
@@ -4059,9 +4161,20 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     ctx.beginPath(); ctx.arc(pk.x, y, 17 + Math.sin(t * 3) * 1.2, 0, 6.3); ctx.stroke();
     // icon
     if (pk.kind === 'health') {
-      ctx.fillStyle = '#5be37a';
-      ctx.fillRect(pk.x - 3, y - 9, 6, 18);
-      ctx.fillRect(pk.x - 9, y - 3, 18, 6);
+      // a medkit box: white body, dark outline, red cross, green rim. Reads as
+      // an object at phone size instead of a floating symbol.
+      ctx.save();
+      ctx.translate(pk.x, y);
+      ctx.fillStyle = '#f4f8fb';
+      ctx.strokeStyle = 'rgba(10,14,20,0.9)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.rect(-11, -9, 22, 18); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e23b3b';
+      ctx.fillRect(-2.5, -6.5, 5, 13);
+      ctx.fillRect(-6.5, -2.5, 13, 5);
+      ctx.fillStyle = '#9fb0bf';
+      ctx.fillRect(-4, -9, 8, 3);
+      ctx.restore();
     } else if (pk.kind === 'grenade') {
       ctx.fillStyle = '#ffcf5b';
       ctx.beginPath(); ctx.arc(pk.x, y + 2, 7, 0, 6.3); ctx.fill();
@@ -7106,7 +7219,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   var PAL = {
     olive: { base: '#4e6135', dark: '#2f3d1e', light: '#748f4a', pants: '#39402b', boot: '#241f18', pack: '#3b4a26' },
     blue: { base: '#33628f', dark: '#1c3c5b', light: '#5791bf', pants: '#233247', boot: '#161b24', pack: '#284a6d' },
-    red: { base: '#a03a2b', dark: '#692216', light: '#cd6043', pants: '#3a2a25', boot: '#1e1613', pack: '#7c2d20' }
+    red: { base: '#a03a2b', dark: '#692216', light: '#cd6043', pants: '#3a2a25', boot: '#1e1613', pack: '#7c2d20' },
+    gold: { base: '#b98a25', dark: '#7d5a12', light: '#e6b64a', pants: '#3b3323', boot: '#241f14', pack: '#8f6a1c' }
   };
 
   // bright accent from the character's own kit colour, so each fighter keeps an
@@ -7161,46 +7275,116 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
   }
 
-  /* ---------- weapons: readable silhouettes at gameplay zoom ---------- */
+  /* ---------- weapons ----------
+     Each category is drawn as its real side profile in clean 2D: barrel length
+     against the receiver, a stock or pistol grip where the weapon has one, the
+     magazine in the place that weapon keeps it, front and rear sights, and a
+     muzzle that is visibly the end of the barrel. Everything is in fractions of
+     the fighter's height H, and the barrel tip lands where the simulation
+     spawns the round (hand + 0.20H), so the flash, the tracer and the drawing
+     all end at the same point. */
   function gun(ctx, id, H, out, recoil) {
-    var s = H * 0.010;            // 1 world unit at H = 60
     var back = (recoil || 0) * H * 0.05;
-    var metal = '#4a515a', metalD = '#2a2f36', wood = '#6b4a2a', woodD = '#3f2a16';
-    function box(x, y, w, h, col, r) {
-      part(ctx, function () { rr(ctx, x - back, y, w, h, r === undefined ? 1.4 * s : r); }, col, out * 0.8);
+    var steel = '#3f454d', steelL = '#6b737d', steelD = '#22262c';
+    var poly = '#2b2f35', wood = '#7a4f28', woodD = '#4a2e14';
+    var accent = '#c8d0d8';
+
+    function shape(build, fill, line) {
+      part(ctx, function () { ctx.save(); ctx.translate(-back, 0); build(); ctx.restore(); },
+        fill, (line === undefined ? out * 0.75 : line));
     }
+    function rect(x, y, w, h, r) {
+      return function () { rr(ctx, x * H, y * H, w * H, h * H, (r === undefined ? 0.008 : r) * H); };
+    }
+
     switch (id) {
-      case 'smg':
-        box(-0.18 * H, -0.055 * H, 0.42 * H, 0.10 * H, metal);
-        box(0.02 * H, 0.03 * H, 0.09 * H, 0.17 * H, metalD);      // magazine
-        box(-0.20 * H, -0.035 * H, 0.10 * H, 0.13 * H, metalD);   // stock
-        box(0.10 * H, -0.085 * H, 0.13 * H, 0.05 * H, metalD);    // sight rail
+      case 'rifle': {
+        // long receiver, long barrel, curved magazine, fixed stock, two sights
+        shape(rect(-0.26, -0.055, 0.30, 0.085, 0.01), poly);        // stock + receiver
+        shape(rect(-0.30, -0.045, 0.06, 0.10, 0.012), steelD);      // butt pad
+        shape(rect(-0.02, -0.045, 0.26, 0.055, 0.008), steel);      // upper receiver
+        shape(rect(0.20, -0.030, 0.24, 0.032, 0.006), steelD);      // barrel
+        shape(rect(0.40, -0.038, 0.06, 0.045, 0.006), steel);       // muzzle brake
+        shape(rect(0.06, 0.010, 0.07, 0.13, 0.008), poly);          // magazine
+        shape(rect(-0.10, 0.012, 0.06, 0.10, 0.008), woodD);        // pistol grip
+        shape(rect(-0.16, -0.045, 0.10, 0.045, 0.008), wood);       // handguard
+        shape(rect(0.02, -0.075, 0.03, 0.022, 0.004), steelD);      // rear sight
+        shape(rect(0.34, -0.062, 0.02, 0.030, 0.004), steelD);      // front sight
         break;
-      case 'rifle':
-        box(-0.20 * H, -0.05 * H, 0.62 * H, 0.09 * H, metal);
-        box(-0.26 * H, -0.04 * H, 0.14 * H, 0.11 * H, wood);
-        box(0.06 * H, 0.02 * H, 0.09 * H, 0.16 * H, metalD);
-        box(0.16 * H, -0.08 * H, 0.16 * H, 0.045 * H, metalD);
+      }
+      case 'smg': {
+        // short receiver, stubby barrel, magazine in the grip, folding stock
+        shape(rect(-0.20, -0.050, 0.34, 0.075, 0.008), poly);
+        shape(rect(-0.24, -0.040, 0.05, 0.075, 0.01), steelD);      // folded stock
+        shape(rect(0.12, -0.028, 0.16, 0.030, 0.006), steelD);      // short barrel
+        shape(rect(0.26, -0.036, 0.05, 0.042, 0.006), steel);       // muzzle
+        shape(rect(-0.02, 0.020, 0.06, 0.15, 0.008), poly);         // magazine in grip
+        shape(rect(0.10, -0.070, 0.03, 0.020, 0.004), steelD);      // rear sight
+        shape(rect(0.22, -0.058, 0.02, 0.028, 0.004), steelD);      // front sight
         break;
-      case 'shotgun':
-        box(-0.22 * H, -0.055 * H, 0.66 * H, 0.11 * H, wood);
-        box(0.16 * H, -0.06 * H, 0.24 * H, 0.075 * H, metalD);
-        box(-0.10 * H, 0.03 * H, 0.10 * H, 0.08 * H, woodD);
+      }
+      case 'shotgun': {
+        // thick barrel over a tube magazine, pump, straight stock
+        shape(rect(-0.28, -0.040, 0.24, 0.075, 0.008), wood);       // stock
+        shape(rect(-0.30, -0.032, 0.05, 0.090, 0.01), woodD);
+        shape(rect(-0.06, -0.045, 0.22, 0.060, 0.006), poly);       // receiver
+        shape(rect(0.14, -0.048, 0.28, 0.036, 0.005), steel);       // thick barrel
+        shape(rect(0.14, -0.008, 0.20, 0.026, 0.005), steelD);      // tube magazine
+        shape(rect(0.10, 0.006, 0.10, 0.045, 0.006), woodD);        // pump
+        shape(rect(0.40, -0.052, 0.045, 0.045, 0.006), steelD);     // muzzle
         break;
-      case 'sniper':
-        box(-0.24 * H, -0.045 * H, 0.80 * H, 0.075 * H, '#2b332e');
-        box(0.02 * H, -0.115 * H, 0.22 * H, 0.06 * H, '#1c231f');
-        box(-0.26 * H, -0.05 * H, 0.12 * H, 0.10 * H, woodD);
+      }
+      case 'sniper': {
+        // very long barrel, scope, bipod-free slim stock, bolt handle
+        shape(rect(-0.30, -0.038, 0.26, 0.070, 0.008), woodD);      // stock
+        shape(rect(-0.34, -0.028, 0.05, 0.080, 0.01), woodD);
+        shape(rect(-0.06, -0.035, 0.22, 0.055, 0.006), poly);       // receiver
+        shape(rect(0.16, -0.026, 0.34, 0.026, 0.005), steelD);      // long barrel
+        shape(rect(0.48, -0.032, 0.04, 0.036, 0.005), steel);       // muzzle
+        shape(rect(0.00, -0.095, 0.20, 0.036, 0.008), '#1b2026');   // scope tube
+        shape(rect(0.17, -0.100, 0.045, 0.048, 0.008), '#12161b');  // objective lens
+        shape(rect(0.02, 0.014, 0.055, 0.09, 0.008), poly);         // magazine
+        shape(rect(-0.10, 0.012, 0.05, 0.085, 0.008), woodD);       // grip
+        shape(rect(0.06, -0.010, 0.03, 0.030, 0.004), accent);      // bolt handle
         break;
-      case 'rocket':
-        box(-0.24 * H, -0.075 * H, 0.70 * H, 0.14 * H, '#4a3a2a');
-        box(0.34 * H, -0.095 * H, 0.16 * H, 0.19 * H, '#8a3b2a');
-        box(-0.28 * H, -0.06 * H, 0.10 * H, 0.12 * H, metalD);
+      }
+      case 'rocket': {
+        // fat tube, flared rear, cone warhead, top sight
+        shape(rect(-0.30, -0.070, 0.66, 0.115, 0.02), '#4d463c');   // tube
+        shape(rect(-0.34, -0.080, 0.06, 0.135, 0.02), '#3a352c');   // rear flare
+        shape(rect(0.34, -0.060, 0.10, 0.095, 0.01), '#8a3b2a');    // warhead body
+        shape(rect(0.42, -0.030, 0.05, 0.040, 0.006), '#8a3b2a');   // nose
+        shape(rect(-0.04, -0.100, 0.05, 0.035, 0.006), steelD);     // sight
+        shape(rect(-0.02, 0.040, 0.06, 0.075, 0.008), '#3a352c');   // grip
         break;
-      default: // pistol
-        box(-0.12 * H, -0.05 * H, 0.30 * H, 0.085 * H, metal);
-        box(-0.08 * H, 0.02 * H, 0.09 * H, 0.13 * H, metalD);
+      }
+      case 'minigun': {
+        shape(rect(-0.22, -0.070, 0.30, 0.120, 0.02), poly);        // housing
+        shape(rect(0.08, -0.055, 0.34, 0.090, 0.012), steelD);      // barrel cluster
+        shape(rect(0.06, -0.062, 0.03, 0.100, 0.008), steel);       // clamp
+        shape(rect(-0.16, 0.040, 0.07, 0.075, 0.008), poly);        // grip
         break;
+      }
+      case 'flame': {
+        shape(rect(-0.20, -0.050, 0.28, 0.090, 0.012), '#5a4030');  // tank body
+        shape(rect(0.06, -0.030, 0.14, 0.045, 0.008), steelD);      // nozzle
+        shape(rect(-0.24, -0.070, 0.10, 0.130, 0.02), '#7a3a20');   // fuel tank
+        break;
+      }
+      case 'melee': {
+        shape(rect(-0.06, -0.030, 0.30, 0.045, 0.008), steelL);     // blade
+        shape(rect(-0.10, -0.012, 0.06, 0.045, 0.008), woodD);      // handle
+        break;
+      }
+      default: { // pistol: short slide, exposed barrel end, grip with magazine
+        shape(rect(-0.10, -0.048, 0.24, 0.058, 0.008), poly);       // slide
+        shape(rect(0.12, -0.036, 0.08, 0.032, 0.006), steelD);      // barrel
+        shape(rect(0.18, -0.040, 0.03, 0.038, 0.005), steel);       // muzzle
+        shape(rect(-0.08, 0.008, 0.075, 0.115, 0.008), poly);       // grip
+        shape(rect(-0.02, -0.062, 0.02, 0.016, 0.003), steelD);     // rear sight
+        shape(rect(0.12, -0.058, 0.015, 0.014, 0.003), steelD);     // front sight
+        break;
+      }
     }
   }
 
@@ -7291,7 +7475,19 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   function draw(ctx, p, look, t, opts) {
     opts = opts || {};
     var H = p.h, W = p.w;
-    var pal = PAL[look.palette] || PAL.olive;
+    // TEAM decides the body palette (blue player, red enemy, gold third team) so
+    // a fighter is identifiable as friend or enemy at a glance; the character's
+    // own kit colour stays as his accent and his hair/gear keeps him individual.
+    var TEAM_PAL = ['blue', 'red', 'gold'];
+    var teamIdx;
+    if (opts.teamIdx !== undefined) teamIdx = opts.teamIdx;
+    else {
+      var isMe = p.isLocal || (globalThis.__localId !== undefined && p.id === globalThis.__localId);
+      // me and my human allies read blue, bots read red; a third team is gold
+      teamIdx = isMe ? 0 : (p.bot ? 1 : (p.team === 2 ? 2 : (p.team === 1 ? 1 : 0)));
+    }
+    var pal = PAL[TEAM_PAL[teamIdx]] || PAL[look.palette] || PAL.olive;
+    var teamCol = TEAM_PAL[teamIdx] === 'red' ? '#ff5a4a' : TEAM_PAL[teamIdx] === 'gold' ? '#ffcf5b' : '#5ea8ff';
     var accent = look.accent ? boost(look.accent) : '#ffb347';
     var skin = look.skin || '#c98d5c';
     var skinD = shade(skin, -46);
@@ -7382,6 +7578,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     ctx.strokeStyle = shade(pal.dark, -14); ctx.lineWidth = H * 0.045;
     ctx.beginPath(); ctx.moveTo(tx + tw * 0.22, ty + th * 0.1); ctx.lineTo(tx + tw * 0.62, ty + th * 0.9); ctx.stroke();
     ctx.restore();
+
+    // team shoulder patch: a solid team-coloured block on the near shoulder, so
+    // friend or enemy survives even with names, bars and HUD switched off
+    part(ctx, function () {
+      rr(ctx, -H * 0.20, -H * 0.60, H * 0.17, H * 0.10, H * 0.03);
+    }, teamCol, out * 0.8);
 
     // ---- arms + weapon ----
     var shx = H * 0.06, shy = -H * 0.66;
@@ -8460,7 +8662,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var look = CAST.get(pl.castId || 'kamal').look;
       var band = s.mode === 'team' ? (pl.team === 0 ? '#e2483d' : '#3d7fe2') : (pl.id === opts.localId ? '#6be07a' : '#ffd166');
       if (pl.invuln > 0 && Math.floor(t * 12) % 2 === 0) ctx.globalAlpha = 0.55;
-      ART.drawFighter(ctx, pl, look, t, { band: band });
+      // who is on your side: in a team mode it is the team, in free-for-all it
+      // is just you, so every other fighter reads as an enemy
+      var teamIdx = s.mode === 'team' ? (pl.team === 0 ? 0 : 1) : (pl.id === opts.localId ? 0 : 1);
+      ART.drawFighter(ctx, pl, look, t, { band: band, teamIdx: teamIdx });
       ctx.globalAlpha = 1;
       // no name labels over fighters; a thin health bar only once they are hurt
       if (!pl.alive) continue;
@@ -8566,10 +8771,32 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 (function () {
   'use strict';
 
-  function layout(w, h) {
+  // Two control schemes. 'pubg' (default, Kamal's choice): floating movement
+  // stick under the left thumb, free aim anywhere on the right half, a big fire
+  // button in the bottom-right corner and the jetpack on the right where the
+  // aiming thumb can reach it. 'classic' is the older layout, kept as an option.
+  function layout(w, h, scheme) {
     var s = Math.min(w, h);
     var r = Math.max(38, Math.min(58, s * 0.105));
     var m = r * 1.35;
+    if (scheme === 'pubg') {
+      return {
+        midX: w * 0.5,
+        scheme: 'pubg',
+        buttons: {
+          fire: { x: w - m - r * 0.20, y: h - m - r * 0.35, r: r * 1.15 },
+          jet: { x: w - m - r * 2.60, y: h - m - r * 0.35, r: r * 0.9 },
+          grenade: { x: w - m - r * 0.20, y: h - m - r * 2.55, r: r * 0.78 },
+          throwCycle: { x: w - m - r * 2.45, y: h - m - r * 2.30, r: r * 0.62 },
+          swap: { x: m + r * 0.15, y: h - m - r * 0.35, r: r * 0.72 },
+          reload: { x: m + r * 0.15, y: h - m - r * 2.10, r: r * 0.62 },
+          pause: { x: w - 30, y: 30, r: 20 },
+          score: { x: w - 78, y: 30, r: 20 }
+        },
+        stickR: r * 1.15,
+        stickL: r * 1.15
+      };
+    }
     return {
       midX: w * 0.5,
       buttons: {
@@ -8584,7 +8811,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         fire: { x: w - m - r * 0.15, y: h - m - r * 0.35, r: r },
         grenade: { x: w - m - r * 0.15, y: h - m - r * 2.30, r: r * 0.82 },
         throwCycle: { x: w - m - r * 0.15, y: h - m - r * 2.30 - r * 1.55, r: r * 0.66 },
-        pause: { x: w - 30, y: 30, r: 20 }
+        pause: { x: w - 30, y: 30, r: 20 },
+        score: { x: w - 78, y: 30, r: 20 }
       },
       stickR: r * 1.15,
       stickL: r * 1.15
@@ -8663,15 +8891,36 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  var uiLastWeapon = null, uiWeaponAt = 0;
+
   function drawHUD(ctx, s, me, w, h, t, input, opts) {
     opts = opts || {};
-    var L = layout(w, h);
+    var L = layout(w, h, opts.scheme);
     var scale = Math.min(1.25, Math.max(0.72, w / 900));
     ctx.save();
 
     // sticks
     drawStick(ctx, input.stickL, L.stickL, '#8fd3ff');
-    drawStick(ctx, input.stickR, L.stickR, '#ffd166');
+    if (L.scheme !== 'pubg') drawStick(ctx, input.stickR, L.stickR, '#ffd166');
+    else if (me) {
+      // free aim: a reticle where the shot will go, and a short line from the gun
+      var ax = me.x + me.w / 2, ay = me.y + me.h * 0.42;
+      var camx = (typeof opts.cam === 'object' && opts.cam) ? opts.cam : null;
+      if (camx) {
+        var sx = (ax - camx.x) / camx.w * w, sy = (ay - camx.y) / camx.h * h;
+        var len = 86;
+        var rx = sx + Math.cos(me.aim) * len, ry = sy + Math.sin(me.aim) * len;
+        ctx.globalAlpha = 0.75;
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.moveTo(sx + Math.cos(me.aim) * 16, sy + Math.sin(me.aim) * 16); ctx.lineTo(rx, ry); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(rx, ry, 6, 0, 6.3); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(rx - 10, ry); ctx.lineTo(rx - 3, ry); ctx.moveTo(rx + 3, ry); ctx.lineTo(rx + 10, ry); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
 
     // buttons
     drawButton(ctx, L.buttons.jet, '↑', !!input.buttons.jet, '#4aa3ff', I18N.t('fuel'));
@@ -8693,7 +8942,24 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       // 114 hp fighter's bar was pinned full from 100 upward
       var maxHp = me.maxHp || 100;
       bar(ctx, bx, by, bw, bh, me.hp / maxHp, me.hp > maxHp * 0.5 ? '#4fd97a' : me.hp > maxHp * 0.25 ? '#ffcf5b' : '#ff5a3c');
-      bar(ctx, bx, by + bh + 6 * scale, bw * 0.8, bh * 0.62, me.jet / 100, '#5ec8ff');
+      // armour sits between health and fuel: a second bar that soaks hits and
+      // goes out with a grey empty track when it breaks
+      var aMax = me.armorMax || 0;
+      if (aMax > 0) {
+        var abh = bh * 0.52;
+        var ay2 = by + bh + 3 * scale;
+        bar(ctx, bx, ay2, bw * 0.9, abh, (me.armor || 0) / aMax, me.armor > 0 ? '#9fb7c9' : '#4a545e');
+        if (me.armor <= 0) {
+          ctx.globalAlpha = 0.85;
+          ctx.font = '700 ' + Math.round(8 * scale) + 'px system-ui, sans-serif';
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          ctx.textAlign = 'left';
+          ctx.fillText(I18N.t('armorGone'), bx + bw * 0.9 + 4 * scale, ay2 + abh);
+          ctx.textAlign = 'left';
+          ctx.globalAlpha = 1;
+        }
+      }
+      bar(ctx, bx, by + bh + 14 * scale, bw * 0.8, bh * 0.5, me.jet / 100, '#5ec8ff');
       // both bars carry a number and a label, in a pill just off the track end.
       // The text is drawn left-aligned inside the pill: it used to inherit the
       // centre alignment left over from the button icons, so the digits were
@@ -8719,6 +8985,30 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       pill(Math.ceil(me.hp) + '', I18N.t('hp'), 12 * scale, 9 * scale, bx + bw + 5 * scale, by, bh);
       var jbh = bh * 0.62;
       pill(Math.round(me.jet) + '', I18N.t('fuel'), 11 * scale, 9 * scale, bx + bw * 0.8 + 5 * scale, by + bh + 6 * scale, jbh);
+    }
+
+    // weapon-name indicator: when the weapon changes, the new name flashes in
+    // the middle of the screen for a moment, then gets out of the way
+    if (me) {
+      if (uiLastWeapon !== me.weapon) { uiLastWeapon = me.weapon; uiWeaponAt = s.time; }
+      var wAge = s.time - (uiWeaponAt || 0);
+      if (wAge >= 0 && wAge < 1.6) {
+        var wa = wAge < 1.0 ? 1 : (1.6 - wAge) / 0.6;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, wa);
+        ctx.font = '800 ' + Math.round(15 * scale) + 'px system-ui, sans-serif';
+        var wname = I18N.t('w_' + me.weapon);
+        var ww3 = ctx.measureText(wname).width + 26 * scale;
+        ctx.fillStyle = 'rgba(8,11,15,0.78)';
+        roundRect(ctx, w / 2 - ww3 / 2, h * 0.30, ww3, 28 * scale, 9); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,209,102,0.5)'; ctx.lineWidth = 1;
+        roundRect(ctx, w / 2 - ww3 / 2, h * 0.30, ww3, 28 * scale, 9); ctx.stroke();
+        ctx.fillStyle = '#ffe6b8';
+        ctx.textAlign = 'center';
+        ctx.fillText(wname, w / 2, h * 0.30 + 19 * scale);
+        ctx.textAlign = 'left';
+        ctx.restore();
+      }
     }
 
     // weapon + ammo bottom center. Numbers are drawn as separate pure-digit runs:
@@ -8795,12 +9085,25 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       ctx.globalAlpha = 1;
     }
 
-    // warm-up line: the bots are not shooting yet, so this is the moment to
-    // learn the controls
-    if (!s.playerFired && t < 20 && s.state === 'playing') {
-      ctx.globalAlpha = 0.9;
+    // the moment a medkit is taken: a short +N above the fighter
+    if (me && me.pickFlash && s.time - me.pickFlash.t < 1.2) {
+      var fa = 1 - (s.time - me.pickFlash.t) / 1.2;
+      ctx.globalAlpha = Math.max(0, fa);
+      ctx.font = '800 ' + Math.round(15 * scale) + 'px system-ui, sans-serif';
+      ctx.fillStyle = '#7ef0a0';
+      ctx.textAlign = 'center';
+      ctx.fillText('+' + me.pickFlash.amount, w / 2, h * 0.42 - 18 * (1 - fa) * scale);
+      ctx.textAlign = 'left';
+      ctx.globalAlpha = 1;
+    }
+
+    // opening countdown: bots cannot hurt the player yet, and the number says
+    // how long that lasts
+    if (s.state === 'playing' && s.time < 8) {
+      var left = Math.max(1, Math.ceil(8 - s.time));
+      ctx.globalAlpha = 0.92;
       ctx.font = '700 ' + Math.round(12 * scale) + 'px system-ui, sans-serif';
-      var wt = I18N.t('warmup');
+      var wt = I18N.t('warmup') + ' ' + left;
       var ww2 = ctx.measureText(wt).width + 20 * scale;
       ctx.fillStyle = 'rgba(60,40,10,0.72)';
       roundRect(ctx, w / 2 - ww2 / 2, 80 * scale, ww2, 22 * scale, 7); ctx.fill();
@@ -8808,6 +9111,16 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       ctx.textAlign = 'center';
       ctx.fillText(wt, w / 2, 95 * scale);
       ctx.textAlign = 'left';
+      ctx.globalAlpha = 1;
+    }
+    // respawn shield: a ring while the protection lasts, so nobody has to guess
+    if (me && me.alive && me.invuln > 0 && s.time > 8) {
+      ctx.globalAlpha = 0.5 + 0.3 * Math.sin(s.time * 12);
+      ctx.strokeStyle = '#8fd3ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 26, 0, 6.3);
+      ctx.stroke();
       ctx.globalAlpha = 1;
     }
 
@@ -8829,6 +9142,56 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       // centre inside the measured box: an RTL page reorders mixed names, so edge alignment drifts
       ctx.textAlign = 'center';
       ctx.fillText(txt, bx2 + bw2 / 2, y);
+      ctx.textAlign = 'left';
+      ctx.globalAlpha = 1;
+    }
+
+    // scoreboard toggle: three bars, left of the pause icon
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 2.5;
+    for (var sb = 0; sb < 3; sb++) {
+      ctx.beginPath();
+      ctx.moveTo(L.buttons.score.x - 8, L.buttons.score.y - 6 + sb * 6);
+      ctx.lineTo(L.buttons.score.x + 8, L.buttons.score.y - 6 + sb * 6);
+      ctx.stroke();
+    }
+
+    // live scoreboard: compact, top left, only while it is switched on
+    if (opts.scores && s.players) {
+      var list = s.players.slice().sort(function (a, b) { return b.kills - a.kills || a.deaths - b.deaths; });
+      var rowH = 15 * scale, pw = 196 * scale;
+      var px0 = 14 * scale, py0 = 96 * scale;
+      ctx.globalAlpha = 0.94;
+      ctx.fillStyle = 'rgba(8,11,15,0.86)';
+      roundRect(ctx, px0, py0, pw, rowH * (list.length + 1) + 8 * scale, 8); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,209,102,0.35)'; ctx.lineWidth = 1;
+      roundRect(ctx, px0, py0, pw, rowH * (list.length + 1) + 8 * scale, 8); ctx.stroke();
+      ctx.font = '700 ' + Math.round(10 * scale) + 'px system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.textAlign = 'left';
+      ctx.fillText(I18N.t('scoreName'), px0 + 8 * scale, py0 + rowH * 0.9);
+      ctx.textAlign = 'right';
+      ctx.fillText(I18N.t('scoreKills'), px0 + pw - 34 * scale, py0 + rowH * 0.9);
+      ctx.fillText(I18N.t('scoreDeaths'), px0 + pw - 8 * scale, py0 + rowH * 0.9);
+      for (var i2 = 0; i2 < list.length; i2++) {
+        var pl = list[i2];
+        var yy = py0 + rowH * (i2 + 1) + rowH * 0.9;
+        var mine = me && pl.id === me.id;
+        if (mine) {
+          ctx.fillStyle = 'rgba(255,209,102,0.16)';
+          ctx.fillRect(px0 + 2, yy - rowH * 0.8, pw - 4, rowH);
+        }
+        ctx.font = (mine ? '800 ' : '600 ') + Math.round(11 * scale) + 'px system-ui, sans-serif';
+        ctx.fillStyle = mine ? '#ffe6b8' : 'rgba(255,255,255,0.86)';
+        ctx.textAlign = 'left';
+        var nm = String(pl.name || '');
+        if (nm.length > 11) nm = nm.slice(0, 10) + '…';
+        ctx.fillText(nm, px0 + 8 * scale, yy);
+        ctx.textAlign = 'right';
+        ctx.fillText(String(pl.kills), px0 + pw - 34 * scale, yy);
+        ctx.fillStyle = mine ? '#ffe6b8' : 'rgba(255,255,255,0.62)';
+        ctx.fillText(String(pl.deaths), px0 + pw - 8 * scale, yy);
+      }
       ctx.textAlign = 'left';
       ctx.globalAlpha = 1;
     }
@@ -8913,6 +9276,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       if (btn) {
         self.buttons[btn] = true;
         if (btn === 'pause' && self.onPause) self.onPause();
+        if (btn === 'score' && self.onScore) self.onScore();
         if (btn === 'grenade') self.buttons.grenadeEdge = true;
         if (btn === 'swap') self.buttons.swapEdge = true;
         if (btn === 'reload') self.buttons.reloadEdge = true;
@@ -11876,7 +12240,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     taunts: [],
     net: { mode: null, room: 'SHALLA', roster: [], snap: null, snapAt: 0, sendAt: 0, view: null },
     opts: {
-      lang: 'ar', brand: 'private', sound: true, autoFire: false,
+      lang: 'ar', brand: 'private', sound: true, autoFire: false, scheme: 'pubg',
       castId: 'kamal', mapId: 'corniche', mode: 'ffa', bots: 5, minutes: 5, players: 6
     }
   };
@@ -11934,7 +12298,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     S.screen = name;
     // the card totals come from progression, so rebuild them every time the
     // pick screen opens: a fighter who just played must show his new total
-    if (name === 'setup' && DECK && DECK.stats) buildDeckStats();
+    if (name === 'setup' && DECK && DECK.stats) { buildDeckStats(); updateDeckPos(); updatePickTags(); }
     document.body.classList.toggle('inmatch', name === null);
     var scr = document.querySelectorAll('.screen');
     for (var i = 0; i < scr.length; i++) scr[i].classList.remove('on');
@@ -12026,6 +12390,24 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     }, { passive: false });
   }
 
+  // the two tags under the deck: who is picked and what he starts with, in
+  // words, so the choice is not only a picture
+  // A level is just the character's saved progress in readable steps: 25 points
+  // a level, capped at 12, so a long-playing account cannot run away with it.
+  function levelOf(pts) { return Math.min(12, 1 + Math.floor((pts || 0) / 25)); }
+
+  function updatePickTags() {
+    var w = document.getElementById('wpnTag');
+    var c = document.getElementById('castTag');
+    var st = DECK.stats && DECK.stats[DECK.idx];
+    if (c && st) {
+      var pts = (typeof SHOP !== 'undefined' && SHOP && SHOP.progress) ? SHOP.progress(st.cast.id) : 0;
+      c.textContent = I18N.t('fighterIs') + ': ' + (st.cast.name[S.opts.lang] || st.cast.name.ar) +
+        ' · ' + I18N.t('level') + ' ' + levelOf(pts) + ' · ' + pts + ' ' + I18N.t('xpGain');
+    }
+    if (w) w.textContent = I18N.t('weaponIs') + ': ' + I18N.t('w_pistol');
+  }
+
   function selectDeckCard(i) {
     var st = DECK.stats[i];
     if (!st) return;
@@ -12033,6 +12415,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     S.opts.castId = st.cast.id;
     save();
     if (typeof updateDeckPos === 'function') updateDeckPos();
+    if (typeof updatePickTags === 'function') updatePickTags();
   }
 
   // The five lines of the guide. Short on purpose: a first-time player should
@@ -12456,6 +12839,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     for (var i = 0; i < lc.length; i++) lc[i].classList.toggle('on', lc[i].getAttribute('data-lang') === S.opts.lang);
     var bc = document.querySelectorAll('#brandChips .chip');
     for (var j = 0; j < bc.length; j++) bc[j].classList.toggle('on', bc[j].getAttribute('data-brand') === S.opts.brand);
+    var sc2 = document.querySelectorAll('#schemeChips .chip');
+    for (var s3 = 0; s3 < sc2.length; s3++) sc2[s3].classList.toggle('on', sc2[s3].getAttribute('data-scheme') === (S.opts.scheme || 'pubg'));
     var fc = document.querySelectorAll('#fireChips .chip');
     for (var f2 = 0; f2 < fc.length; f2++) fc[f2].classList.toggle('on', (fc[f2].getAttribute('data-fire') === '1') === !!S.opts.autoFire);
     var sc = document.querySelectorAll('#soundChips .chip');
@@ -12495,12 +12880,29 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     });
     S.match.players[0].isLocal = true;
     S.localId = 0;
+    globalThis.__localId = 0;
+    scaleBots(S.match);
     S.cam = RENDER.Camera();
     S.cam.x = 0; S.cam.y = 0;
     S.taunts = [];
     S.paused = false;
     show(null);
     document.getElementById('rotate').style.display = 'none';
+  }
+
+  // a small, capped bot boost tied to the player's level: more health and a
+  // little more armour, never more damage, so it stays a fight not a wall
+  function scaleBots(s) {
+    var pts = (typeof SHOP !== 'undefined' && SHOP && SHOP.progress) ? SHOP.progress(S.opts.castId) : 0;
+    var lv = levelOf(pts);
+    for (var i = 0; i < s.players.length; i++) {
+      var p = s.players[i];
+      if (!p.bot) continue;
+      p.maxHp += lv * 2;
+      p.hp = p.maxHp;
+      p.armorMax += lv;
+      p.armor = p.armorMax;
+    }
   }
 
   function showOver() {
@@ -12521,6 +12923,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       if (won) SHOP.addProgress(cid, 'win');
       if (s.mode === 'mission') SHOP.addProgress(cid, 'mission');
     }
+    var ptsBefore = (typeof SHOP !== 'undefined' && SHOP && SHOP.progress) ? SHOP.progress(S.opts.castId) : 0;
     var title = document.getElementById('overTitle');
     var sub = document.getElementById('overSub');
     var tbl = document.getElementById('resTable');
@@ -12544,6 +12947,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       html += '<tr class="' + (p.id === S.localId ? 'me' : '') + '"><td>' + p.name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td></tr>';
     });
     tbl.innerHTML = html;
+    // what he gained: experience, and the level if it moved
+    try {
+      var ptsAfter = (typeof SHOP !== 'undefined' && SHOP && SHOP.progress) ? SHOP.progress(S.opts.castId) : 0;
+      var gained = Math.max(0, ptsAfter - (typeof ptsBefore === 'number' ? ptsBefore : 0));
+      var lv = levelOf(ptsAfter);
+      var gainEl = document.getElementById('overSub');
+      if (gainEl) gainEl.textContent = '+' + gained + ' ' + I18N.t('xpGain') + ' · ' + I18N.t('level') + ' ' + lv;
+    } catch (e) {}
     show('over');
   }
 
@@ -13063,7 +13474,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     RENDER.drawOverlayFx(ctx, s, cam, s.players[S.localId], S.t);
     // HUD in css pixels
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    UI.drawHUD(ctx, s, s.players[S.localId], w, h, S.t, INPUT);
+    UI.drawHUD(ctx, s, s.players[S.localId], w, h, S.t, INPUT, { scores: !!S.showScores, scheme: S.opts.scheme, cam: { x: cam.x, y: cam.y, w: cam.w, h: cam.h } });
     perfAcc.sum += performance.now() - __t0;
     perfAcc.n++;
   }
@@ -13093,8 +13504,16 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   function boot() {
     load();
     resize();
-    INPUT = new Input(canvas, function (w, h) { return UI.layout(w, h); });
+    INPUT = new Input(canvas, function (w, h) { return UI.layout(w, h, S.opts.scheme); });
     INPUT.autoFire = !!S.opts.autoFire;
+    INPUT.onScore = function () { S.showScores = !S.showScores; };
+    // Multiplayer is not in tonight's build: the room and code screens are
+    // unreachable until two real phones have connected. The code stays here.
+    var NET_SHIPPED = false;
+    if (!NET_SHIPPED) {
+      var onlineBtn = document.getElementById('btn-online');
+      if (onlineBtn) onlineBtn.style.display = 'none';
+    }
     INPUT.onPause = function () {
       if (S.screen === null && !S.paused) {
         S.paused = true;
@@ -13186,6 +13605,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       S.opts.brand = b.getAttribute('data-brand');
       save(); syncChips();
       toast(S.opts.brand === 'private' ? 'PRIVATE' : 'RELEASE');
+    });
+    document.getElementById('schemeChips').addEventListener('click', function (e) {
+      var b = e.target.closest('.chip');
+      if (!b) return;
+      S.opts.scheme = b.getAttribute('data-scheme');
+      save(); syncChips();
+      toast(S.opts.scheme === 'pubg' ? I18N.t('schemePubg') : I18N.t('schemeClassic'));
     });
     document.getElementById('fireChips').addEventListener('click', function (e) {
       var b = e.target.closest('.chip');
