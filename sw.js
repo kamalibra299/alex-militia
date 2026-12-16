@@ -13,9 +13,20 @@ self.addEventListener('install', function (e) {
   }));
 });
 
+// Caches on this origin are shared with everything else published there - the
+// kart game keeps its own, on the same host. So this only ever deletes OUR old
+// shells, matched by prefix. Deleting "everything that is not my current cache
+// name" looked harmless while this was the only app on the origin; with two, it
+// meant each game wiped the other's offline copy the first time the player
+// opened it, and whichever he opened last was the only one that still worked
+// offline.
+var PREFIX = 'alexmilitia-shell-';
+
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function (k) {
+      return k !== CACHE && k.indexOf(PREFIX) === 0;
+    }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
