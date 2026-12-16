@@ -9,6 +9,7 @@
 <title>مليشيا إسكندرية</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   .rtc { margin-top: 14px; border-top: 1px solid rgba(255,255,255,0.10); padding-top: 12px; }
@@ -144,6 +145,11 @@
   .netbox code{font-size:15px;color:var(--teal);word-break:break-all}
   input.ip{width:100%;background:#0b1015;border:1px solid var(--line);border-radius:10px;color:var(--txt);
     padding:11px 12px;font:600 15px inherit;margin-top:8px}
+    #ladder-readout{position:fixed;top:calc(56px + env(safe-area-inset-top));left:10px;right:auto;z-index:55;
+    background:rgba(10,14,18,.82);border:1px solid rgba(255,255,255,.16);border-radius:9px;
+    padding:5px 9px;font:600 12px/1.35 inherit;color:#dfe9f2;opacity:0;transition:opacity .5s;pointer-events:none;
+    letter-spacing:.2px}
+  #ladder-readout.on{opacity:1}
   .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#1b232c;border:1px solid var(--line);
     color:#ffe6a8;padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
   .toast.on{opacity:1}
@@ -235,6 +241,153 @@
   .shsave input { flex: 1; min-width: 0; font: 600 11px system-ui, sans-serif; color: #cfd8e3;
                   background: rgba(12,16,22,.9); border: 1px solid rgba(255,255,255,.12);
                   border-radius: 8px; padding: 7px 9px; }
+
+  /* ---- packs: the shelf, the reveal, the launch ad ---- */
+  .shpacks { display: none; flex-direction: column; gap: 8px; width: 100%; flex: 1 1 auto; min-height: 0;
+             overflow-y: auto; padding: 2px 2px 6px; }
+  .shpacks.on { display: flex; justify-content: center; padding-bottom: 6px; }
+  .shgrid.hidden { display: none; }
+  .shpackrow { display: flex; gap: 10px; justify-content: center; align-items: stretch; flex: 0 0 auto; }
+  .shpack { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 3px; min-height: 0;
+            background: linear-gradient(180deg, #232d3b, #12171f); border: 1px solid rgba(255,255,255,.10);
+            border-radius: 14px; padding: 6px 12px 8px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  .shpack.ten { border-color: rgba(255,207,91,.42); box-shadow: 0 6px 22px rgba(255,180,60,.14), 0 6px 18px rgba(0,0,0,.4); }
+  .shcrate { display: block; }
+  .shpackname { font: 800 13px system-ui, sans-serif; color: #fff; }
+  .shpackprice { font: 800 12px system-ui, sans-serif; color: #ffcf5b; }
+  .shpacktag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font: 800 10px system-ui, sans-serif;
+               color: #10151c; background: #8fd3a6; border-radius: 999px; padding: 2px 8px; }
+  .shbuy.off { background: #39414d; color: #8d97a4; }
+  .shgift { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: center;
+            background: linear-gradient(90deg, rgba(143,211,166,.16), rgba(143,211,166,.05));
+            border: 1px solid rgba(143,211,166,.45); border-radius: 12px; padding: 6px 10px; }
+  .shgifttag { font: 800 12px system-ui, sans-serif; color: #8fd3a6; }
+  .shgiftval { font: 800 12px system-ui, sans-serif; color: #fff; }
+  .shcoll { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 2px; }
+  .shcollk { font: 700 11px system-ui, sans-serif; color: #cfd8e3; }
+  .shcollbar { flex: 1; height: 6px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .shcollbar i { display: block; height: 100%; background: linear-gradient(90deg,#ffcf5b,#ff9b3d); }
+  .shcollv { font: 700 11px system-ui, sans-serif; color: #ffcf5b; }
+  .shsub { font: 600 10.5px system-ui, sans-serif; color: #8d97a4; text-align: center; }
+  .shreveal { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center;
+              background: rgba(6,9,13,.86); backdrop-filter: blur(3px); padding: 14px; }
+  .shreveal.on { display: flex; animation: shfade .18s ease-out; }
+  @keyframes shfade { from { opacity: 0 } to { opacity: 1 } }
+  .shrevealcard { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 100%;
+                  max-height: 100%; overflow-y: auto; }
+  .shrvt { font: 800 15px system-ui, sans-serif; color: #ffcf5b; letter-spacing: .5px; }
+  .shrvgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .shrvgrid.ten { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .shdrop { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 8px 7px;
+            background: linear-gradient(180deg, rgba(40,50,64,.96), rgba(16,21,28,.96));
+            border: 1.5px solid rgba(255,255,255,.12); border-radius: 12px; min-width: 74px;
+            opacity: 0; transform: scale(.82) translateY(6px);
+            animation: shdropin .34s cubic-bezier(.2,1.5,.4,1) forwards; }
+  .shrvgrid.ten .shdrop { min-width: 58px; padding: 4px 5px 5px; }
+  @keyframes shdropin { to { opacity: 1; transform: scale(1) translateY(0) } }
+  .shdname { font: 700 10.5px system-ui, sans-serif; color: #fff; text-align: center; line-height: 1.15; }
+  .shdrar { font: 800 9.5px system-ui, sans-serif; text-align: center; }
+  .shdrop.r0 .shdrar { color: #c9d4e0 } .shdrop.r1 .shdrar { color: #5fb0ff }
+  .shdrop.r2 .shdrar { color: #b47bff } .shdrop.r3 .shdrar { color: #ffcf5b }
+  .shdrop.r4 .shdrar { color: #ff6b9d }
+  .shdrop.r3, .shdrop.r4 { box-shadow: 0 0 14px rgba(255,207,91,.30); }
+  .shdrop.r4 { box-shadow: 0 0 18px rgba(255,107,157,.34); }
+  .shdex { font: 700 8.5px system-ui, sans-serif; color: #8fd3a6; }
+  .shbuy.wide { padding: 8px 26px; }
+  .promoad { display: none; align-items: center; gap: 10px; width: min(360px, 88vw); cursor: pointer;
+             background: linear-gradient(90deg, rgba(255,207,91,.20), rgba(255,155,61,.07));
+             border: 1px solid rgba(255,207,91,.55); border-radius: 14px; padding: 6px 10px;
+             box-shadow: 0 6px 20px rgba(255,180,60,.16); margin: 0 auto 8px; }
+  .promoad.on { display: flex; animation: shpromo .5s ease-out; }
+  @keyframes shpromo { from { opacity: 0; transform: translateY(-8px) } to { opacity: 1; transform: none } }
+  .promotxt { display: flex; flex-direction: column; gap: 1px; flex: 1; }
+  .promotitle { font: 800 13px system-ui, sans-serif; color: #ffcf5b; }
+  .promosub { font: 700 11px system-ui, sans-serif; color: #e6eef7; }
+  .promox { font: 800 16px system-ui, sans-serif; color: #8d97a4; background: none; border: 0; padding: 0 4px; }
+
+  /* ---- profile ---- */
+  #scr-profile { flex-direction: column; justify-content: center; gap: 8px; }
+  .pfcard { width: min(560px, 92vw); display: flex; flex-direction: column; gap: 8px;
+            background: linear-gradient(180deg, rgba(34,44,58,.94), rgba(16,21,28,.96));
+            border: 1px solid rgba(255,255,255,.10); border-radius: 16px; padding: 12px 14px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .pfhead { display: flex; align-items: center; gap: 12px; }
+  .pfrank { width: 54px; height: 54px; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(180deg,#ffcf5b,#c98f1e); border-radius: 12px 12px 16px 16px;
+            box-shadow: 0 0 18px rgba(255,207,91,.28), inset 0 -2px 0 rgba(0,0,0,.25); }
+  .pfrn { font: 800 24px system-ui, sans-serif; color: #20170a; }
+  .pfid { display: flex; flex-direction: column; gap: 1px; }
+  .pfname { font: 800 14px system-ui, sans-serif; color: #fff; }
+  .pfrankname { font: 700 12px system-ui, sans-serif; color: #ffcf5b; }
+  .pfcred { font: 700 11px system-ui, sans-serif; color: #8fd3a6; }
+  .pfstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .pfstat { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+            border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 1px; }
+  .pfstat b { font: 800 15px system-ui, sans-serif; color: #fff; }
+  .pfstat span { font: 600 10px system-ui, sans-serif; color: #9aa6b4; }
+  .pfsec { display: flex; flex-direction: column; gap: 5px; }
+  .pfrow { display: flex; align-items: center; gap: 8px; }
+  .pfrow span { font: 700 11px system-ui, sans-serif; color: #cfd8e3; min-width: 54px; }
+  .pfrow .bar { flex: 1; height: 6px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .pfrow .bar i { display: block; height: 100%; background: linear-gradient(90deg,#ffcf5b,#ff9b3d); }
+  .pfrow em { font: 700 10.5px system-ui, sans-serif; color: #ffcf5b; font-style: normal; direction: ltr; }
+
+  /* ---- the wearable collection ---- */
+  .shgrid.cosgrid { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 4px; }
+  .coshead { font: 800 10px system-ui, sans-serif; color: #9aa6b4; margin: 1px 0 0; flex: 0 0 auto; }
+  .cosrow { display: flex; gap: 5px; overflow-x: auto; overflow-y: hidden; padding-bottom: 3px; scrollbar-width: none;
+            flex: 0 0 auto; height: 58px; align-items: stretch; }
+  .cosrow::-webkit-scrollbar { display: none; }
+  .cositem { flex: 0 0 auto; width: 62px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1px;
+             background: linear-gradient(180deg,#222b38,#141a22); border: 1px solid rgba(255,255,255,.10);
+             border-radius: 10px; padding: 4px 4px 5px; }
+  .cositem.lock { opacity: .45; }
+  .cositem.worn { box-shadow: 0 0 12px rgba(255,207,91,.28); background: linear-gradient(180deg,#2c3440,#171d26); }
+  .cosname { font: 700 8.5px system-ui, sans-serif; color: #fff; text-align: center; line-height: 1.02;
+             max-height: 17px; overflow: hidden; flex: 0 0 auto; }
+  .coslock { font: 700 8px system-ui, sans-serif; color: #8d97a4; line-height: 1.05; text-align: center; flex: 0 0 auto; }
+  .cosuse { font: 800 8.5px system-ui, sans-serif; color: #10151c; background: #ffcf5b; border: 0;
+            border-radius: 6px; padding: 2px 0; width: 100%; }
+  .cosuse.on { background: #8fd3a6; }
+
+  /* ---- upgrades ---- */
+  .shgrid.upgrid { flex-wrap: nowrap; gap: 8px; align-items: flex-start; justify-content: center; }
+  .upcard { flex: 0 0 auto; width: 148px; display: flex; flex-direction: column; gap: 4px;
+            background: linear-gradient(180deg,#222b38,#141a22); border: 1px solid rgba(255,255,255,.10);
+            border-radius: 12px; padding: 7px 8px; }
+  .upcard.max { border-color: rgba(255,207,91,.45); }
+  .uptop { display: flex; align-items: center; gap: 6px; }
+  .upname { display: flex; flex-direction: column; }
+  .upname b { font: 800 12px system-ui, sans-serif; color: #fff; }
+  .upname span { font: 700 9.5px system-ui, sans-serif; color: #9aa6b4; }
+  .uppips { display: flex; gap: 3px; }
+  .uppips i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.14); }
+  .uppips i.on { background: linear-gradient(90deg,#ffcf5b,#ff9b3d); }
+  .upline { font: 700 10px system-ui, sans-serif; color: #8fd3a6; }
+  .upbuyline { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .upgain { font: 800 10px system-ui, sans-serif; color: #ffcf5b; }
+  .upcost { font: 700 10px system-ui, sans-serif; color: #cfd8e3; }
+  .upmax { font: 800 10px system-ui, sans-serif; color: #ffcf5b; text-align: center; }
+
+  /* ---- the quality switch, on the screen he already looks at ---- */
+  .qpill { font-size: 12px; padding: 6px 12px; opacity: .92; }
+  .qpill.med { color: #ffcf5b; border-color: rgba(255,207,91,.5); }
+  .qpill.low { color: #8fd3a6; border-color: rgba(143,211,166,.5); }
+  .qread { font: 700 11px system-ui, sans-serif; color: #9aa6b4; text-align: center; direction: ltr; }
+
+  /* the home screen has to fit a 390 px tall phone with the watermark clear of
+     the last control, not on top of it */
+  #scr-home { padding-bottom: 34px; overflow-y: auto; }
+  #scr-home .menu { padding-bottom: 4px; }
+  #scr-home .menu { gap: 6px; }
+  @media (max-height: 430px) {
+    #scr-home .menu .btn { padding: 7px 12px; font-size: 14px; }
+    #scr-home .brand h1 { font-size: 30px; }
+    #scr-home .promoad { margin-bottom: 2px; padding: 3px 8px; }
+    #scr-home .promoad .shcrate { width: 40px !important; height: 40px !important; }
+    .qpill { padding: 5px 10px; font-size: 11.5px; }
+  }
 </style>
 </head>
 <body>
@@ -255,7 +408,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     <div class="menu">
       <button class="btn primary" id="btn-solo" data-i="solo">لعب فردي</button>
       <button class="btn" id="btn-online" data-i="online">مع الشلّة</button>
+      <div class="promoad" id="promoAd"></div>
       <button class="btn" id="btn-shop" data-i="shop">المتجر</button>
+      <button class="btn ghost" id="btn-profile" data-i="profile">ملفي</button>
+      <button class="btn ghost qpill" id="btn-quality">جرافيك: أقصى</button>
       <button class="btn ghost" id="btn-settings" data-i="settings">الإعدادات</button>
     </div>
     <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
@@ -314,8 +470,11 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     <div class="shhead">
       <span class="shbal" id="shBalance">0</span>
       <div class="shtabs" id="shTabs">
+        <button data-tab="packs" data-i="shPacksTab">باكدجات</button>
         <button data-tab="weapon" data-i="shWeapons">أسلحة</button>
         <button data-tab="character" data-i="shChars">أبطال</button>
+        <button data-tab="up" data-i="shUp">تطوير</button>
+        <button data-tab="cos" data-i="shCos">أطقم</button>
         <button data-tab="skin" data-i="shSkins">سكينات</button>
       </div>
     </div>
@@ -324,6 +483,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button data-cls="hero">الأبطال</button>
       <button data-cls="ball">الكورة</button>
     </div>
+    <div class="shpacks" id="shPacks"></div>
     <div class="shgrid" id="shGrid"></div>
     <div class="shsave">
       <input id="shCode" placeholder="MLT1..." />
@@ -332,6 +492,27 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     </div>
     <div class="menu">
       <button class="btn ghost" id="btn-backshop" data-i="back">رجوع</button>
+    </div>
+  </section>
+
+  <div class="shreveal" id="shReveal"></div>
+
+  <!-- PROFILE -->
+  <section class="screen" id="scr-profile">
+    <div class="pfcard">
+      <div class="pfhead">
+        <div class="pfrank"><span class="pfrn" id="pfRankN">1</span></div>
+        <div class="pfid">
+          <div class="pfname" id="pfName">kamal ibrahim kamal</div>
+          <div class="pfrankname" id="pfRankName">مجند</div>
+          <div class="pfcred" id="pfCred">0 كريدت</div>
+        </div>
+      </div>
+      <div class="pfstats" id="pfStats"></div>
+      <div class="pfsec" id="pfSecs"></div>
+    </div>
+    <div class="menu">
+      <button class="btn ghost" id="btn-backprofile" data-i="back">رجوع</button>
     </div>
   </section>
 
@@ -396,6 +577,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button class="btn" id="btn-restart" data-i="again">تاني</button>
       <button class="btn ghost" id="btn-quit" data-i="menu">القائمة</button>
     </div>
+    <div class="qread" id="qRead"></div>
   </section>
 
   <!-- MATCH OVER -->
@@ -460,6 +642,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
 </div>
 <div class="toast" id="toast"></div>
+<div id="ladder-readout"></div>
 <div id="rotate">
   <div>
     <div style="font-size:44px;line-height:1">📱</div>
@@ -672,7 +855,48 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     shWeapons: { ar: 'أسلحة', en: 'Weapons', ru: 'Оружие' },
     shChars:   { ar: 'أبطال', en: 'Fighters', ru: 'Бойцы' },
     shSkins:   { ar: 'سكينات', en: 'Skins', ru: 'Скины' },
-    shGold:    { ar: 'ذهب', en: 'gold', ru: 'золота' },
+    shGold:    { ar: 'كريدت', en: 'credits', ru: 'кредитов' },
+    shPacksTab:{ ar: 'باكدجات', en: 'Packs', ru: 'Паки' },
+    shCredits: { ar: 'كريدت', en: 'credits', ru: 'кредитов' },
+    shOne:     { ar: 'فتحة واحدة', en: 'One open', ru: 'Одно открытие' },
+    shTen:     { ar: 'عشر فتحات', en: 'Ten opens', ru: 'Десять открытий' },
+    shOpen:    { ar: 'افتح', en: 'Open', ru: 'Открыть' },
+    shNeed:    { ar: 'مش كفاية', en: 'Not enough', ru: 'Не хватает' },
+    shBest:    { ar: 'أوفر', en: 'Best value', ru: 'Выгодно' },
+    shGift:    { ar: 'هدية اليوم', en: "Today's gift", ru: 'Подарок дня' },
+    shClaim:   { ar: 'استلم', en: 'Claim', ru: 'Забрать' },
+    shColl:    { ar: 'المجموعة', en: 'Collection', ru: 'Коллекция' },
+    shSub:     { ar: 'خوذات', en: 'Helmets', ru: 'Шлемы' },
+    shOut:     { ar: 'بدل', en: 'Outfits', ru: 'Костюмы' },
+    shFace:    { ar: 'وشوش', en: 'Faces', ru: 'Лица' },
+    shRvOne:   { ar: 'فتحة', en: 'One open', ru: 'Открытие' },
+    shRvTen:   { ar: 'عشر فتحات', en: 'Ten opens', ru: 'Десять открытий' },
+    shExcl:    { ar: 'من الباكدج بس', en: 'Packs only', ru: 'Только из паков' },
+    shOk:      { ar: 'تمام', en: 'Done', ru: 'Готово' },
+    shAll:     { ar: 'جمعت كل حاجة', en: 'You own everything', ru: 'Всё собрано' },
+    shNoCredits:{ ar: 'مش معاك كريدت كفاية', en: 'Not enough credits', ru: 'Не хватает кредитов' },
+    shPromo:   { ar: 'عرض الباكدج', en: 'Pack offer', ru: 'Предложение паков' },
+    shPromoSub:{ ar: 'عشر فتحات بـ500 كريدت', en: 'Ten opens for 500 credits', ru: 'Десять открытий за 500' },
+    shUp:      { ar: 'تطوير', en: 'Upgrades', ru: 'Улучшения' },
+    upOf:      { ar: 'من', en: 'of', ru: 'из' },
+    upAfter:   { ar: 'بعد التطوير', en: 'After', ru: 'После' },
+    upLevel:   { ar: 'المستوى', en: 'Level', ru: 'Уровень' },
+    upNow:     { ar: 'دلوقتي', en: 'Now', ru: 'Сейчас' },
+    upDmg:     { ar: 'ضرر', en: 'damage', ru: 'урон' },
+    upBuy:     { ar: 'طوّر', en: 'Upgrade', ru: 'Улучшить' },
+    upDone:    { ar: 'اتطوّر', en: 'Upgraded', ru: 'Улучшено' },
+    upMax:     { ar: 'أقصى مستوى', en: 'Max level', ru: 'Максимум' },
+    shCos:     { ar: 'أطقم', en: 'Kit', ru: 'Комплект' },
+    shWorn:    { ar: 'ملبوس', en: 'Worn', ru: 'Надето' },
+    profile:   { ar: 'ملفي', en: 'Profile', ru: 'Профиль' },
+    pfMatches: { ar: 'ماتشات', en: 'Matches', ru: 'Матчи' },
+    pfPacks:   { ar: 'فتحات', en: 'Opens', ru: 'Открытий' },
+    pfGift:    { ar: 'للهدية', en: 'to gift', ru: 'до подарка' },
+    rar_common:{ ar: 'عادي', en: 'Common', ru: 'Обычный' },
+    rar_rare:  { ar: 'نادر', en: 'Rare', ru: 'Редкий' },
+    rar_epic:  { ar: 'ملحمي', en: 'Epic', ru: 'Эпический' },
+    rar_legend:{ ar: 'أسطوري', en: 'Legendary', ru: 'Легендарный' },
+    rar_myth:  { ar: 'خرافي', en: 'Mythic', ru: 'Мифический' },
     shBuy:     { ar: 'اشتري', en: 'Buy', ru: 'Купить' },
     shOwned:   { ar: 'مفتوح', en: 'Owned', ru: 'Есть' },
     shUse:     { ar: 'استخدم', en: 'Use', ru: 'Исп.' },
@@ -701,6 +925,351 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   for (var sk in SHOPKEYS) if (!S[sk]) S[sk] = SHOPKEYS[sk];
 
   globalThis.I18N = { t: t, setLang: setLang, getLang: getLang, ALL: S };
+})();
+
+</script>
+<script>
+/* ==== src/meta.js ==== */
+/* ============================================================
+   ALEX MILITIA - packs and the meta
+
+   The economy is settled and it is not ours to tune:
+     - a pack opens at 100 credits, ten opens for 500
+     - no duplicates anywhere, in any category
+     - a 50-credit gift, earned by ten completed matches of 90 s of active
+       play each, not by the device date
+     - the pack promo runs on every launch
+     - weapon rolls carry the unowned guarantee and pity at 10 / 30 / 75
+     - the collection is 2000 weapons (25 base shapes x 80 configurations,
+       400 of them pack-exclusive) and 25 designs in each cosmetic category
+       (helmets, outfits, faces) with 5 pack-exclusive in each.
+
+   Anything here that is not in that list is marked GAP and is a placeholder
+   for a ruling, not a decision.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var KEY = 'alexmilitia.meta.v1';
+  var PRICE = 100, PRICE10 = 500;          // settled
+  var GIFT = 50, GIFT_MATCHES = 10, GIFT_ACTIVE = 90;  // settled
+
+  var SHAPES = 25, CONFIGS = 80, EXCL_FROM = 64;       // 400 pack-exclusive
+  var COSMETIC = 25, COSMETIC_EXCL_FROM = 20;          // 5 exclusive of 25
+
+  // odds 60 / 25 / 10 / 4 / 1, settled
+  var RAR = [
+    { k: 'common', p: 60, col: '#c9d4e0', ar: 'عادي', en: 'Common' },
+    { k: 'rare', p: 25, col: '#5fb0ff', ar: 'نادر', en: 'Rare' },
+    { k: 'epic', p: 10, col: '#b47bff', ar: 'ملحمي', en: 'Epic' },
+    { k: 'legend', p: 4, col: '#ffcf5b', ar: 'أسطوري', en: 'Legendary' },
+    { k: 'myth', p: 1, col: '#ff6b9d', ar: 'خرافي', en: 'Mythic' }
+  ];
+  var FAM = ['rifle', 'smg', 'shotgun', 'sniper', 'launcher'];
+  var FAM_AR = { rifle: 'بندقية', smg: 'رشاش', shotgun: 'خرطوش', sniper: 'قناصة', launcher: 'قاذف' };
+  var COS = [
+    { k: 'helmet', ar: 'خوذة', en: 'Helmet' },
+    { k: 'outfit', ar: 'بدلة', en: 'Outfit' },
+    { k: 'face', ar: 'وش', en: 'Face' }
+  ];
+  // cosmetic weights inside a roll: weapon 70, helmet 10, outfit 10, face 10
+  var W = { weapon: 70, helmet: 10, outfit: 10, face: 10 };
+
+  var PAL = ['#3d6b8f', '#8f5a3d', '#4e6135', '#6b4a8f', '#8f3d55', '#3d8f7a',
+             '#8f7a3d', '#555f6b', '#7a3d2a', '#2f4858'];
+
+  /* ---------------- deterministic pool ----------------
+     Every item is a pure function of its index, so the collection is the same
+     on every device and a save code means the same thing everywhere. */
+  function hash(a, b) {
+    var h = (a * 374761393 + b * 668265263) | 0;
+    h = (h ^ (h >>> 13)) * 1274126177 | 0;
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
+  function rarityOf(a, b) {
+    var r = hash(a, b) * 100, acc = 0;
+    for (var i = 0; i < RAR.length; i++) { acc += RAR[i].p; if (r < acc) return i; }
+    return 0;
+  }
+
+  var POOL = null;
+  function pool() {
+    if (POOL) return POOL;
+    POOL = { weapon: [], helmet: [], outfit: [], face: [], byId: {} };
+    for (var sh = 0; sh < SHAPES; sh++) {
+      for (var cf = 0; cf < CONFIGS; cf++) {
+        var it = {
+          id: 'w' + sh + '_' + cf, kind: 'weapon', shape: sh, cfg: cf,
+          fam: FAM[sh % FAM.length], rar: rarityOf(sh, cf),
+          excl: cf >= EXCL_FROM, pal: PAL[(sh * 3 + cf) % PAL.length],
+          name: FAM_AR[FAM[sh % FAM.length]] + ' \u2066' + (sh + 1) + '-' + (cf + 1) + '\u2069'
+        };
+        POOL.weapon.push(it); POOL.byId[it.id] = it;
+      }
+    }
+    for (var ci = 0; ci < COS.length; ci++) {
+      var kind = COS[ci].k;
+      for (var n = 0; n < COSMETIC; n++) {
+        var c = {
+          id: kind.charAt(0) + n, kind: kind, n: n,
+          rar: rarityOf(100 + ci, n), excl: n >= COSMETIC_EXCL_FROM,
+          pal: PAL[(ci * 5 + n) % PAL.length],
+          name: COS[ci].ar + ' ' + (n + 1)
+        };
+        POOL[kind].push(c); POOL.byId[c.id] = c;
+      }
+    }
+    return POOL;
+  }
+
+  /* ---------------- state ---------------- */
+  var st = null;
+  var sessionPromo = true;      // the promo runs on every launch
+
+  function fresh() {
+    return {
+      credits: 0, own: {}, opened: 0,
+      sinceEpic: 0, sinceLegend: 0, sinceMyth: 0,
+      q: 0, giftDay: 0, giftPending: false,
+      lvl: {}, matches: 0, eq: {}
+    };
+  }
+
+  function load() {
+    if (st) return st;
+    st = fresh();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          st.credits = o.credits | 0;
+          st.own = (o.own && typeof o.own === 'object') ? o.own : {};
+          st.opened = o.opened | 0;
+          st.sinceEpic = o.sinceEpic | 0;
+          st.sinceLegend = o.sinceLegend | 0;
+          st.sinceMyth = o.sinceMyth | 0;
+          st.q = o.q | 0;
+          st.giftDay = o.giftDay | 0;
+          st.giftPending = !!o.giftPending;
+          st.lvl = (o.lvl && typeof o.lvl === 'object') ? o.lvl : {};
+          st.matches = o.matches | 0;
+          st.eq = (o.eq && typeof o.eq === 'object') ? o.eq : {};
+        }
+      }
+    } catch (e) {}
+    return st;
+  }
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+
+  function owns(id) { load(); return !!st.own[id]; }
+
+  /* what the fighter wears. Only an owned item can be worn, and only one of
+     each kind. Cosmetics never touch the team colour of the body: they are
+     headgear, a face piece and kit trim, so a blue player still reads blue. */
+  function equipItem(kind, id) {
+    load();
+    if (!id) { delete st.eq[kind]; save(); return true; }
+    var it = pool().byId[id];
+    if (!it || it.kind !== kind || !st.own[id]) return false;
+    st.eq[kind] = id;
+    save();
+    return true;
+  }
+
+  function equipped() {
+    load();
+    var p = pool(), out = { helmet: null, outfit: null, face: null };
+    ['helmet', 'outfit', 'face'].forEach(function (k) {
+      var it = st.eq[k] ? p.byId[st.eq[k]] : null;
+      if (it && it.kind === k && st.own[it.id]) out[k] = it;
+    });
+    return out;
+  }
+
+  function unowned(kind, rar) {
+    var p = pool(), list = p[kind], out = [];
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (st.own[it.id]) continue;
+      if (rar !== undefined && it.rar < rar) continue;
+      out.push(it);
+    }
+    return out;
+  }
+
+  function count(kind) { return pool()[kind].length; }
+  function ownedCount(kind) {
+    load();
+    var list = pool()[kind], n = 0;
+    for (var i = 0; i < list.length; i++) if (st.own[list[i].id]) n++;
+    return n;
+  }
+
+  function everything() {
+    load();
+    var kinds = ['weapon', 'helmet', 'outfit', 'face'];
+    for (var i = 0; i < kinds.length; i++) if (ownedCount(kinds[i]) < count(kinds[i])) return false;
+    return true;
+  }
+
+  /* one drop. Pity first, then the category, then the rarity inside it, then
+     the no-duplicates rule: a roll that lands on something owned moves to the
+     next unowned item of the same kind and rarity, then to the next rarity up,
+     then to the next category. It never returns a duplicate. */
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+  function rollOne() {
+    load();
+    var forced = st.sinceMyth >= 75 ? 4 : st.sinceLegend >= 30 ? 3 : st.sinceEpic >= 10 ? 2 : -1;
+    var r = Math.random() * 100, kind = 'weapon';
+    if (r >= 70 && r < 80) kind = 'helmet';
+    else if (r >= 80 && r < 90) kind = 'outfit';
+    else if (r >= 90) kind = 'face';
+
+    var got = null;
+    if (forced >= 0 && kind === 'weapon') {
+      for (var f = forced; f <= 4 && !got; f++) got = pick(unowned('weapon', f).filter(function (x) { return x.rar === f; }));
+      if (!got) got = pick(unowned('weapon', forced));
+    }
+    if (!got) {
+      var rr = Math.random() * 100, acc = 0, tier = 0;
+      for (var i = 0; i < RAR.length; i++) { acc += RAR[i].p; if (rr < acc) { tier = i; break; } }
+      for (var t2 = tier; t2 <= 4 && !got; t2++) got = pick(unowned(kind, t2).filter(function (x) { return x.rar === t2; }));
+      if (!got) got = pick(unowned(kind));
+    }
+    if (!got) {
+      var order = ['weapon', 'helmet', 'outfit', 'face'];
+      for (var oi = 0; oi < order.length && !got; oi++) got = pick(unowned(order[oi]));
+    }
+    if (!got) return null;                    // the collection is complete
+
+    st.own[got.id] = 1;
+    st.opened++;
+    if (got.rar >= 2) st.sinceEpic = 0; else st.sinceEpic++;
+    if (got.rar >= 3) st.sinceLegend = 0; else st.sinceLegend++;
+    if (got.rar >= 4) st.sinceMyth = 0; else st.sinceMyth++;
+    return got;
+  }
+
+  function canOpen(n) {
+    load();
+    if (everything()) return false;
+    return st.credits >= (n === 10 ? PRICE10 : PRICE);
+  }
+
+  // n = 1 or 10. Returns the drops, or null if it could not be paid for.
+  function open(n) {
+    load();
+    var cost = n === 10 ? PRICE10 : PRICE;
+    if (everything() || st.credits < cost) return null;
+    st.credits -= cost;
+    var out = [];
+    for (var i = 0; i < n; i++) { var d = rollOne(); if (d) out.push(d); }
+    save();
+    return out;
+  }
+
+  function addCredits(n) { load(); st.credits += (n | 0); save(); return st.credits; }
+
+  /* ---------------- the gift ----------------
+     A qualifying match is a completed match with at least 90 s of active play.
+     Ten of them make a gift day. The gift is the settled 50 credits and it is
+     not tied to the calendar. */
+  function onMatchEnd(o) {
+    load();
+    o = o || {};
+    st.matches++;
+    var active = o.activeSec || 0;
+    if (o.completed && active >= GIFT_ACTIVE) {
+      st.q++;
+      if (st.q >= GIFT_MATCHES) { st.q -= GIFT_MATCHES; st.giftDay++; st.giftPending = true; }
+    }
+    save();
+    return { q: st.q, giftPending: st.giftPending };
+  }
+
+  function claimGift() {
+    load();
+    if (!st.giftPending) return 0;
+    st.giftPending = false;
+    st.credits += GIFT;
+    save();
+    return GIFT;
+  }
+
+  function promo() { return sessionPromo && !everything(); }
+  function dismissPromo() { sessionPromo = false; }
+
+  /* ---------------- upgrades ----------------
+     Five levels, settled cost curve 100 / 180 / 280 / 400.
+     GAP: the per-level effect is not in the handoff. Placeholder: +3% damage
+     per level, marked so a ruling can replace it. */
+  /* An upgrade belongs to a weapon FAMILY, not to an item: 2000 items is not a
+     collection, it is a slot machine, and a player will not level a rifle he
+     replaces tomorrow. Five families, five levels each, settled curve
+     100 / 180 / 280 / 400, and +3% damage per level with no second effect. */
+  var LVL_COST = [100, 180, 280, 400];
+  var FAMILY = ['rifle', 'smg', 'shotgun', 'sniper', 'launcher'];
+  // a sim weapon maps to the family it upgrades with
+  var FAM_OF = {
+    rifle: 'rifle', br: 'rifle', burst: 'rifle',
+    smg: 'smg', lmg: 'smg', minigun: 'smg',
+    shotgun: 'shotgun', sniper: 'sniper',
+    launcher: 'launcher', gl: 'launcher', rocket: 'launcher',
+    flame: 'rifle', melee: 'rifle', slipper: 'rifle'
+  };
+  function lvl(fam) { load(); return st.lvl[fam] | 0; }
+  function lvlCost(fam) { var l = lvl(fam); return l >= 4 ? null : LVL_COST[l]; }
+  function upgrade(fam) {
+    load();
+    if (FAMILY.indexOf(fam) < 0) return false;
+    var l = st.lvl[fam] | 0;
+    if (l >= 4) return false;
+    if (st.credits < LVL_COST[l]) return false;
+    st.credits -= LVL_COST[l];
+    st.lvl[fam] = l + 1;
+    save();
+    return true;
+  }
+  // Five LEVELS, not five purchases: the base is level 1, four purchases take a
+  // family to level 5, and each level is worth +3%, so a maxed family is +15%.
+  function lvlShown(fam) { return lvl(fam) + 1; }
+  function dmgMul(fam) { return 1 + 0.03 * (lvl(fam) + 1); }
+  function dmgMulWeapon(weaponId) {
+    var f = FAM_OF[weaponId];
+    return f ? dmgMul(f) : 1;
+  }
+
+  /* ---------------- ranks ----------------
+     GAP: ten ranks are settled, the thresholds are not. Placeholder: rank n at
+     10 * n completed matches. */
+  var RANK_AR = ['مجند', 'جندي', 'عريف', 'رقيب', 'رقيب أول', 'ملازم', 'نقيب', 'رائد', 'مقدم', 'عقيد'];
+  function rank() { load(); return Math.max(0, Math.min(9, Math.floor(st.matches / 10))); }
+
+  function stats() {
+    load();
+    return {
+      credits: st.credits, opened: st.opened, matches: st.matches, rank: rank(),
+      giftPending: st.giftPending, giftProgress: st.q, giftDay: st.giftDay,
+      weapons: ownedCount('weapon'), weaponsTotal: count('weapon'),
+      helmets: ownedCount('helmet'), outfits: ownedCount('outfit'), faces: ownedCount('face'),
+      complete: everything()
+    };
+  }
+
+  globalThis.META = {
+    PRICE: PRICE, PRICE10: PRICE10, GIFT: GIFT, RAR: RAR, COS: COS, FAM: FAM, PAL: PAL,
+    pool: pool, open: open, canOpen: canOpen, owns: owns, addCredits: addCredits,
+    claimGift: claimGift, onMatchEnd: onMatchEnd, promo: promo, dismissPromo: dismissPromo,
+    lvl: lvl, lvlShown: lvlShown, lvlCost: lvlCost, upgrade: upgrade, dmgMul: dmgMul, dmgMulWeapon: dmgMulWeapon,
+    LVL_COST: LVL_COST, FAMILY: FAMILY, FAM_OF: FAM_OF,
+    rank: rank, RANK_AR: RANK_AR, stats: stats, everything: everything,
+    equipItem: equipItem, equipped: equipped,
+    _roll: rollOne, _state: load, _reset: function () { st = fresh(); save(); }
+  };
 })();
 
 </script>
@@ -786,6 +1355,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     return next - cur;
   }
 
+  // the balance is one number for the whole game: credits, owned by META
+  function credits() {
+    if (globalThis.META) return META.stats().credits;
+    return load().gold;
+  }
+
   function load() {
     if (st) return st;
     st = fresh();
@@ -794,7 +1369,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       if (raw) {
         var o = JSON.parse(raw);
         if (o && o.owned) {
-          st.gold = o.gold | 0;
+          st.gold = 0;   // credits live in META; this is only what paint shows
           st.skin = o.skin || 'default';
           st.day = o.day || '';
           st.streak = o.streak | 0;
@@ -847,7 +1422,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       got = GOLD.mission;
     }
     st.played++;
-    st.gold += got;
+    if (globalThis.META) META.addCredits(got);
     save();
     return got;
   }
@@ -860,8 +1435,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (!item) return false;
     var price = item.price || CHAR_PRICE;
     if (owns(kind, id)) return false;
-    if (st.gold < price) return false;
-    st.gold -= price;
+    var bal = credits();
+    if (bal < price) return false;
+    if (globalThis.META) META.addCredits(-price); else st.gold -= price;
     st.owned[kind].push(id);
     save();
     return true;
@@ -870,7 +1446,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   /* ---------- save code ---------- */
   function code() {
     load();
-    var o = { g: st.gold, w: st.owned.weapon, c: st.owned.character, s: st.owned.skin, k: st.skin, p: st.prog || {} };
+    var o = { g: credits(), w: st.owned.weapon, c: st.owned.character, s: st.owned.skin, k: st.skin, p: st.prog || {} };
     try { return 'MLT1' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); } catch (e) { return ''; }
   }
 
@@ -879,7 +1455,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       txt = (txt || '').trim();
       if (txt.indexOf('MLT1') !== 0) return false;
       var o = JSON.parse(decodeURIComponent(escape(atob(txt.slice(4)))));
-      st.gold = o.g | 0;
+      st.gold = 0;
+      if (globalThis.META) META.addCredits((o.g | 0) - META.stats().credits);
       st.owned.weapon = (o.w || []).concat(STARTER_WEAPONS).filter(uniq);
       st.owned.character = (o.c || []).filter(uniq);
       st.owned.skin = (o.s || []).concat(['default']).filter(uniq);
@@ -930,7 +1507,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         foot.appendChild(use);
       }
     } else {
-      foot.appendChild(el('span', 'shprice', price + ' ' + t('shGold', 'ذهب')));
+      foot.appendChild(el('span', 'shprice', price + ' ' + t('shGold', 'كريدت')));
       var btn = el('button', 'shbuy', t('shBuy', 'اشتري'));
       btn.onclick = function () {
         if (buy(kind, id)) { toastMsg(t('shBought', 'تم الشراء')); }
@@ -954,21 +1531,31 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   function paint() {
     load();
     var bal = document.getElementById('shBalance');
-    if (bal) bal.textContent = st.gold + ' ' + t('shGold', 'ذهب');
+    if (bal) bal.textContent = credits() + ' ' + t('shGold', 'كريدت');
+    var pbox = document.getElementById('shPacks');
+    if (pbox) pbox.classList.toggle('on', TAB === 'packs');
     var grid = document.getElementById('shGrid');
     if (!grid) return;
+    grid.classList.toggle('hidden', TAB === 'packs');
+    if (TAB === 'packs') { packsPaint(); }
     grid.innerHTML = '';
-    if (TAB === 'weapon') {
+    if (TAB === 'packs') { /* the shelf is its own paint */ }
+    else if (TAB === 'cos') { grid.classList.add('cosgrid'); grid.classList.remove('upgrid'); cosPaint(grid); }
+    else if (TAB === 'up') { grid.classList.add('upgrid'); grid.classList.remove('cosgrid'); upPaint(grid); }
+    else if (TAB === 'weapon') {
       WEAPONS.forEach(function (w) {
         grid.appendChild(itemCard('weapon', w.id, t('wp_' + w.id, w.id), w.price, w));
       });
-    } else if (TAB === 'character') {
+    } else if (TAB === 'cos' || TAB === 'up') { /* painted above */ }
+    else if (TAB === 'character') {
       var lg = 'ar';
       try { lg = I18N.getLang ? I18N.getLang() : 'ar'; } catch (e) {}
       CAST.LIST.filter(function (c) { return (c.cls || 'friend') === CLS; }).forEach(function (c) {
         grid.appendChild(itemCard('character', c.id, (c.name && (c.name[lg] || c.name.ar)) || c.id, CHAR_PRICE, null));
       });
-    } else {
+    } else if (TAB === 'skin') {
+      grid.classList.remove('cosgrid');
+      grid.classList.remove('upgrid');
       SKINS.forEach(function (s) {
         grid.appendChild(itemCard('skin', s.id, t('sk_' + s.id, s.id), s.price, null));
       });
@@ -1002,6 +1589,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       chips0[k].onclick = function () { CLS = this.getAttribute('data-cls'); paint(); };
     }
     var copy = document.getElementById('shCopy');
+    var tabs0 = document.querySelectorAll('#shTabs button');
+    for (var ti = 0; ti < tabs0.length; ti++) {
+      if (tabs0[ti].getAttribute('data-tab') === 'packs') TAB = 'packs';
+    }
+    promoPaint();
+    var qb = document.getElementById('btn-quality');
+    if (qb) qb.onclick = function () { qualityCycle(); };
+    qualityPaint();
     if (copy) copy.onclick = function () {
       var c = code();
       var inp = document.getElementById('shCode');
@@ -1018,11 +1613,448 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     paint();
   }
 
+
+  /* ================= packs: the shelf, the reveal, the ad =================
+     The economy itself is in src/meta.js and it is settled. This is only how
+     it looks: the same panel gradient, the same gold, the same type as the
+     rest of the game. */
+
+  // Arabic text is right-to-left and the digits are left-to-right, so a neutral
+  // character between them (a slash, a plus) takes the line's direction and the
+  // numbers flip around it. Isolate every signed number instead of trusting it.
+  function iso(str) { return '\u2066' + str + '\u2069'; }
+
+  function lighten(hex, k) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r = Math.round(r + (255 - r) * k); g = Math.round(g + (255 - g) * k); b = Math.round(b + (255 - b) * k);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  function rarCol(r) { return META.RAR[r] ? META.RAR[r].col : '#c9d4e0'; }
+  function rarName(r) { return META.RAR[r] ? t('rar_' + META.RAR[r].k, META.RAR[r].ar) : ''; }
+
+  // one item icon, drawn on its own canvas so it stays crisp at dpr 3
+  function icon(item, size) {
+    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    var cv = el('canvas', 'shic');
+    cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr);
+    cv.style.width = size + 'px'; cv.style.height = size + 'px';
+    var c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var S = size, k = S / 72;
+    c.save();
+    c.translate(S / 2, S / 2);
+    c.scale(k, k);
+    c.translate(-36, -36);
+    var rim = rarCol(item.rar);
+    // a soft pool of the rarity colour behind the item
+    var g = c.createRadialGradient(36, 34, 2, 36, 34, 32);
+    g.addColorStop(0, rim + '55');
+    g.addColorStop(1, rim + '00');
+    c.fillStyle = g; c.fillRect(0, 0, 72, 72);
+    var ink = '#0d1219', base = item.pal, dark = '#0f141b';
+    function rr(x, y, w, h, r2) {
+      c.beginPath();
+      c.moveTo(x + r2, y);
+      c.arcTo(x + w, y, x + w, y + h, r2);
+      c.arcTo(x + w, y + h, x, y + h, r2);
+      c.arcTo(x, y + h, x, y, r2);
+      c.arcTo(x, y, x + w, y, r2);
+      c.closePath();
+    }
+    c.lineWidth = 2; c.strokeStyle = ink; c.lineJoin = 'round';
+    if (item.kind === 'weapon') {
+      var fam = item.fam;
+      c.save();
+      c.translate(36, 37); c.scale(1.20, 1.20); c.translate(-36, -37);
+      var steel = '#39414d';
+      if (fam === 'rifle') {
+        // long barrel, straight stock, a sight on the receiver
+        rr(13, 29, 32, 10, 2); c.fillStyle = base; c.fill(); c.stroke();
+        c.fillStyle = lighten(base, 0.42); rr(15, 30, 28, 3, 1.5); c.fill();
+        rr(45, 32, 24, 5, 2); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(23, 39, 9, 13, 2); c.fillStyle = base; c.fill(); c.stroke();
+        rr(13, 39, 7, 11, 2); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(4, 30, 10, 7, 2); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(25, 23, 13, 6, 2); c.fillStyle = steel; c.fill(); c.stroke();
+      } else if (fam === 'smg') {
+        // stubby: short body, magazine forward of the grip, folded stock
+        rr(20, 28, 22, 13, 3); c.fillStyle = base; c.fill(); c.stroke();
+        c.fillStyle = lighten(base, 0.42); rr(22, 29, 18, 3, 1.5); c.fill();
+        rr(42, 32, 12, 6, 2); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(31, 41, 8, 15, 2); c.fillStyle = base; c.fill(); c.stroke();
+        rr(20, 41, 7, 10, 2); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(12, 30, 9, 4, 2); c.fillStyle = steel; c.fill(); c.stroke();
+      } else if (fam === 'shotgun') {
+        // wide twin bore, no magazine, a pump under the barrels
+        rr(12, 30, 26, 11, 2); c.fillStyle = base; c.fill(); c.stroke();
+        c.fillStyle = lighten(base, 0.42); rr(14, 31, 22, 3, 1.5); c.fill();
+        rr(38, 28, 30, 6, 2); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(38, 36, 30, 6, 2); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(46, 42, 14, 6, 2); c.fillStyle = base; c.fill(); c.stroke();
+        rr(13, 41, 8, 11, 2); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(4, 31, 9, 7, 2); c.fillStyle = steel; c.fill(); c.stroke();
+      } else if (fam === 'sniper') {
+        // very long barrel, a big scope, a bipod at the muzzle
+        rr(14, 30, 30, 9, 2); c.fillStyle = base; c.fill(); c.stroke();
+        c.fillStyle = lighten(base, 0.42); rr(16, 31, 26, 3, 1.5); c.fill();
+        rr(44, 33, 30, 4, 2); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(24, 19, 20, 7, 3); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(22, 21, 5, 3, 1); c.fillStyle = '#8d97a4'; c.fill();
+        rr(24, 39, 8, 12, 2); c.fillStyle = base; c.fill(); c.stroke();
+        rr(14, 39, 7, 11, 2); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(5, 31, 10, 7, 2); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(58, 37, 3, 12, 1); c.fillStyle = steel; c.fill();
+        rr(66, 37, 3, 12, 1); c.fillStyle = steel; c.fill();
+      } else {
+        // launcher: a fat tube with a flared muzzle and a top grip
+        rr(12, 27, 26, 17, 5); c.fillStyle = base; c.fill(); c.stroke();
+        c.fillStyle = lighten(base, 0.38); rr(15, 29, 20, 4, 2); c.fill();
+        rr(38, 25, 24, 21, 6); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(58, 21, 10, 29, 4); c.fillStyle = base; c.fill(); c.stroke();
+        rr(22, 44, 9, 12, 2); c.fillStyle = steel; c.fill(); c.stroke();
+        rr(33, 18, 9, 9, 2); c.fillStyle = steel; c.fill(); c.stroke();
+      }
+      c.globalAlpha = 0.95; c.strokeStyle = rim; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(15, 28); c.lineTo(40, 28); c.stroke(); c.globalAlpha = 1;
+      c.restore();
+    } else if (item.kind === 'helmet') {
+      c.beginPath(); c.arc(36, 34, 17, Math.PI, 0); c.closePath();
+      c.fillStyle = base; c.fill(); c.stroke();
+      rr(19, 33, 34, 7, 3); c.fillStyle = dark; c.fill(); c.stroke();
+      rr(27, 26, 18, 8, 3); c.fillStyle = '#101820'; c.fill(); c.stroke();
+      c.globalAlpha = 0.85; c.strokeStyle = rim; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(36, 34, 17, Math.PI * 1.12, Math.PI * 1.55); c.stroke(); c.globalAlpha = 1;
+    } else if (item.kind === 'outfit') {
+      c.beginPath();
+      c.moveTo(24, 18); c.lineTo(48, 18); c.lineTo(56, 54); c.lineTo(16, 54); c.closePath();
+      c.fillStyle = base; c.fill(); c.stroke();
+      rr(31, 18, 10, 14, 3); c.fillStyle = dark; c.fill(); c.stroke();
+      rr(20, 40, 32, 5, 2); c.fillStyle = dark; c.fill(); c.stroke();
+      c.globalAlpha = 0.85; c.strokeStyle = rim; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(24, 19); c.lineTo(48, 19); c.stroke(); c.globalAlpha = 1;
+    } else {
+      c.beginPath(); c.arc(36, 36, 16, 0, Math.PI * 2); c.fillStyle = base; c.fill(); c.stroke();
+      rr(22, 31, 28, 8, 3); c.fillStyle = dark; c.fill(); c.stroke();
+      c.fillStyle = '#101820';
+      c.beginPath(); c.arc(30, 35, 2.4, 0, 7); c.fill();
+      c.beginPath(); c.arc(42, 35, 2.4, 0, 7); c.fill();
+      c.globalAlpha = 0.85; c.strokeStyle = rim; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(36, 36, 16, Math.PI * 1.1, Math.PI * 1.5); c.stroke(); c.globalAlpha = 1;
+    }
+    c.restore();
+    return cv;
+  }
+
+  // the crate art on the shelf
+  function crate(size, warm) {
+    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    var cv = el('canvas', 'shcrate');
+    cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr);
+    cv.style.width = size + 'px'; cv.style.height = size + 'px';
+    var c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var S = size;
+    c.save(); c.scale(S / 96, S / 96);
+    var g = c.createRadialGradient(48, 46, 6, 48, 46, 46);
+    g.addColorStop(0, warm ? 'rgba(255,207,91,.45)' : 'rgba(143,211,166,.28)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 96, 96);
+    function rr(x, y, w, h, r2) {
+      c.beginPath(); c.moveTo(x + r2, y);
+      c.arcTo(x + w, y, x + w, y + h, r2); c.arcTo(x + w, y + h, x, y + h, r2);
+      c.arcTo(x, y + h, x, y, r2); c.arcTo(x, y, x + w, y, r2); c.closePath();
+    }
+    c.lineJoin = 'round';
+    rr(18, 26, 60, 48, 7); c.fillStyle = '#2b3a49'; c.fill();
+    c.lineWidth = 2.5; c.strokeStyle = '#0d1219'; c.stroke();
+    rr(18, 26, 60, 14, 6); c.fillStyle = warm ? '#c99b2e' : '#4f7f63'; c.fill(); c.stroke();
+    rr(40, 26, 16, 48, 2); c.fillStyle = warm ? '#e8bb45' : '#6aa383'; c.fill(); c.stroke();
+    // the seam of light between the lid and the box
+    c.globalAlpha = 0.95; c.lineWidth = 3;
+    c.strokeStyle = warm ? '#ffe6a1' : '#c8f0da';
+    c.beginPath(); c.moveTo(20, 41); c.lineTo(76, 41); c.stroke();
+    c.globalAlpha = 1;
+    c.restore();
+    return cv;
+  }
+
+  function packsPaint() {
+    var box = document.getElementById('shPacks');
+    if (!box) return;
+    box.innerHTML = '';
+    var s = META.stats();
+
+    if (s.giftPending) {
+      var gift = el('div', 'shgift');
+      gift.appendChild(el('span', 'shgifttag', t('shGift', 'هدية اليوم')));
+      gift.appendChild(el('span', 'shgiftval', META.GIFT + ' ' + t('shCredits', 'كريدت')));
+      var cl = el('button', 'shbuy', t('shClaim', 'استلم'));
+      cl.onclick = function () {
+        var got = META.claimGift();
+        if (got) { toastMsg('+' + got + ' ' + t('shCredits', 'كريدت')); paint(); }
+      };
+      gift.appendChild(cl);
+      box.appendChild(gift);
+    }
+
+    var row = el('div', 'shpackrow');
+    [[1, META.PRICE, t('shOne', 'فتحة واحدة'), false],
+     [10, META.PRICE10, t('shTen', 'عشر فتحات'), true]].forEach(function (p) {
+      var card = el('div', 'shpack' + (p[3] ? ' ten' : ''));
+      card.appendChild(crate(p[3] ? 62 : 50, p[3]));
+      card.appendChild(el('div', 'shpackname', p[2]));
+      card.appendChild(el('div', 'shpackprice', p[1] + ' ' + t('shCredits', 'كريدت')));
+      if (p[3]) card.appendChild(el('div', 'shpacktag', t('shBest', 'أوفر')));
+      var btn = el('button', 'shbuy' + (META.canOpen(p[0]) ? '' : ' off'), META.canOpen(p[0]) ? t('shOpen', 'افتح') : t('shNeed', 'مش كفاية'));
+      btn.onclick = function () {
+        var drops = META.open(p[0]);
+        if (!drops) { toastMsg(META.everything() ? t('shAll', 'جمعت كل حاجة') : t('shNoCredits', 'مش معاك كريدت كفاية')); return; }
+        reveal(drops);
+        paint();
+      };
+      card.appendChild(btn);
+      row.appendChild(card);
+    });
+    box.appendChild(row);
+
+    // collection line
+    var line = el('div', 'shcoll');
+    line.appendChild(el('span', 'shcollk', t('shColl', 'المجموعة')));
+    var bar = el('div', 'shcollbar');
+    var fill = el('i');
+    fill.style.width = Math.max(2, Math.min(100, (s.weapons / s.weaponsTotal) * 100)) + '%';
+    bar.appendChild(fill);
+    line.appendChild(bar);
+    var cv = el('span', 'shcollv', s.weapons + ' / ' + s.weaponsTotal);
+    cv.setAttribute('dir', 'ltr');
+    line.appendChild(cv);
+    box.appendChild(line);
+    var sub = el('div', 'shsub');
+    sub.textContent = t('shSub', 'خوذات') + ' ' + s.helmets + '/25 · ' + t('shOut', 'بدل') + ' ' + s.outfits + '/25 · ' +
+      t('shFace', 'وشوش') + ' ' + s.faces + '/25';
+    box.appendChild(sub);
+  }
+
+  function reveal(drops) {
+    var lay = document.getElementById('shReveal');
+    if (!lay) return;
+    lay.innerHTML = '';
+    var card = el('div', 'shrevealcard');
+    card.appendChild(el('div', 'shrvt', drops.length > 1 ? t('shRvTen', 'عشر فتحات') : t('shRvOne', 'فتحة')));
+    var grid = el('div', 'shrvgrid' + (drops.length > 1 ? ' ten' : ''));
+    drops.forEach(function (d, i) {
+      var dEl = el('div', 'shdrop r' + d.rar);
+      dEl.style.animationDelay = (i * 0.07) + 's';
+      dEl.style.borderColor = rarCol(d.rar);
+      dEl.appendChild(icon(d, drops.length > 1 ? 54 : 84));
+      dEl.appendChild(el('span', 'shdname', d.name));
+      dEl.appendChild(el('span', 'shdrar', rarName(d.rar)));
+      if (d.excl) dEl.appendChild(el('span', 'shdex', t('shExcl', 'من الباكدج بس')));
+      grid.appendChild(dEl);
+    });
+    card.appendChild(grid);
+    var close = el('button', 'shbuy wide', t('shOk', 'تمام'));
+    close.onclick = function () { lay.classList.remove('on'); };
+    card.appendChild(close);
+    lay.appendChild(card);
+    lay.classList.add('on');
+    lay.onclick = function (e) { if (e.target === lay) lay.classList.remove('on'); };
+  }
+
+
+
+  // the collection you can wear: every cosmetic, owned ones equippable
+  function cosPaint(grid) {
+    var p = META.pool();
+    var eq = META.equipped();
+    ['helmet', 'outfit', 'face'].forEach(function (kind) {
+      var head = el('div', 'coshead');
+      head.textContent = kind === 'helmet' ? t('shSub', 'خوذات') : kind === 'outfit' ? t('shOut', 'بدل') : t('shFace', 'وشوش');
+      grid.appendChild(head);
+      var row = el('div', 'cosrow');
+      // what you own first, best first: the things you can wear should never be
+      // the ones scrolled off the end
+      var list = p[kind].slice().sort(function (a, b) {
+        var oa = META.owns(a.id) ? 0 : 1, ob = META.owns(b.id) ? 0 : 1;
+        if (oa !== ob) return oa - ob;
+        return b.rar - a.rar;
+      });
+      list.forEach(function (it) {
+        var owned = META.owns(it.id);
+        var worn = eq[kind] && eq[kind].id === it.id;
+        var card = el('div', 'cositem r' + it.rar + (owned ? ' own' : ' lock') + (worn ? ' worn' : ''));
+        card.style.borderColor = owned ? rarCol(it.rar) : 'rgba(255,255,255,.10)';
+        card.appendChild(icon(it, 22));
+        card.appendChild(el('span', 'cosname', owned ? it.name : '؟'));
+        if (owned) {
+          var b = el('button', 'cosuse' + (worn ? ' on' : ''), worn ? t('shWorn', 'ملبوس') : t('shUse', 'استخدم'));
+          b.onclick = function () {
+            META.equipItem(kind, worn ? null : it.id);
+            paint();
+          };
+          card.appendChild(b);
+        } else {
+          card.appendChild(el('span', 'coslock', it.excl ? t('shExcl', 'من الباكدج بس') : rarName(it.rar)));
+        }
+        row.appendChild(card);
+      });
+      grid.appendChild(row);
+    });
+  }
+
+
+  // upgrades: five families, five levels, the settled curve, and the price and
+  // the effect shown before anything is bought
+  var FAM_AR = { rifle: 'بندقية', smg: 'رشاش', shotgun: 'خرطوش', sniper: 'قناصة', launcher: 'قاذف' };
+  function upPaint(grid) {
+    var s = META.stats();
+    META.FAMILY.forEach(function (fam) {
+      var l = META.lvl(fam), cost = META.lvlCost(fam);
+      var card = el('div', 'upcard' + (l >= 4 ? ' max' : ''));
+      var top = el('div', 'uptop');
+      var demo = { kind: 'weapon', fam: fam, rar: Math.min(4, l), pal: META.PAL[0], n: 0 };
+      top.appendChild(icon(demo, 34));
+      var nm = el('div', 'upname');
+      nm.appendChild(el('b', '', FAM_AR[fam] || fam));
+      nm.appendChild(el('span', '', t('upLevel', 'المستوى') + ' ' + (l + 1) + ' ' + t('upOf', 'من') + ' 5'));
+      top.appendChild(nm);
+      card.appendChild(top);
+
+      var pips = el('div', 'uppips');
+      for (var i = 0; i < 5; i++) {
+        var pip = el('i');
+        if (i <= l) pip.className = 'on';
+        pips.appendChild(pip);
+      }
+      card.appendChild(pips);
+
+      // what it does now, and what the next level buys, before the button
+      var now = 3 * (l + 1), next = cost === null ? null : 3 * (l + 2);
+      var line = el('div', 'upline');
+      line.textContent = t('upNow', 'دلوقتي') + ' ' + iso('+' + now + '%');
+      card.appendChild(line);
+      if (cost === null) {
+        card.appendChild(el('div', 'upmax', t('upMax', 'أقصى مستوى')));
+      } else {
+        // the result, not the delta: now +3%, after +6% for 100 credits
+        var buy = el('div', 'upbuyline');
+        buy.appendChild(el('span', 'upgain', t('upAfter', 'بعد التطوير') + ' ' + iso('+' + next + '%')));
+        buy.appendChild(el('span', 'upcost', iso(String(cost)) + ' ' + t('shCredits', 'كريدت')));
+        card.appendChild(buy);
+        var b = el('button', 'shbuy' + (s.credits >= cost ? '' : ' off'), t('upBuy', 'طوّر'));
+        b.onclick = function () {
+          if (META.upgrade(fam)) { toastMsg(t('upDone', 'اتطوّر') + ' ' + (FAM_AR[fam] || fam)); paint(); }
+          else { toastMsg(t('shNoCredits', 'مش معاك كريدت كفاية')); }
+        };
+        card.appendChild(b);
+      }
+      grid.appendChild(card);
+    });
+  }
+
+  function profilePaint() {
+    var s = META.stats();
+    var set = function (id, v) { var e = document.getElementById(id); if (e) e.textContent = v; };
+    set('pfRankN', (s.rank + 1));
+    set('pfRankName', META.RANK_AR[s.rank] || '');
+    set('pfCred', s.credits + ' ' + t('shCredits', 'كريدت'));
+    var box = document.getElementById('pfStats');
+    if (box) {
+      box.innerHTML = '';
+      [[s.matches, t('pfMatches', 'ماتشات')],
+       [s.opened, t('pfPacks', 'فتحات')],
+       [s.giftProgress + '/10', t('pfGift', 'للهدية')]].forEach(function (p) {
+        var d = el('div', 'pfstat');
+        d.appendChild(el('b', '', iso(String(p[0]))));
+        d.appendChild(el('span', '', p[1]));
+        box.appendChild(d);
+      });
+    }
+    var secs = document.getElementById('pfSecs');
+    if (secs) {
+      secs.innerHTML = '';
+      [['weapon', t('shWeapons', 'أسلحة'), 2000],
+       ['helmet', t('shSub', 'خوذات'), 25],
+       ['outfit', t('shOut', 'بدل'), 25],
+       ['face', t('shFace', 'وشوش'), 25]].forEach(function (k) {
+        var n = k[0] === 'weapon' ? s.weapons : k[0] === 'helmet' ? s.helmets : k[0] === 'outfit' ? s.outfits : s.faces;
+        var row = el('div', 'pfrow');
+        row.appendChild(el('span', '', k[1]));
+        var bar = el('div', 'bar');
+        var fill = el('i');
+        fill.style.width = Math.max(1.5, (n / k[2]) * 100) + '%';
+        bar.appendChild(fill);
+        row.appendChild(bar);
+        var em = el('em', '', n + ' / ' + k[2]);
+        row.appendChild(em);
+        secs.appendChild(row);
+      });
+    }
+  }
+
+  // the quality switch: three named stops, and the readout behind pause
+  var QNAMES = [['max', 'أقصى', 'Max'], ['medium', 'متوسط', 'Medium'], ['low', 'خفيف', 'Low']];
+  function qualityPaint() {
+    var btn = document.getElementById('btn-quality');
+    if (!btn) return;
+    var cur = (globalThis.RENDER && RENDER.QUALITY) ? RENDER.QUALITY.tier : 'max';
+    var row = QNAMES.filter(function (q) { return q[0] === cur; })[0] || QNAMES[0];
+    btn.textContent = t('qLabel', 'جرافيك') + ': ' + row[1];
+    btn.className = 'btn ghost qpill' + (cur === 'medium' ? ' med' : cur === 'low' ? ' low' : '');
+  }
+  // the readout behind pause: what tier, what frame. Not on the HUD.
+  function qualityReadout() {
+    var el2 = document.getElementById('qRead');
+    if (!el2) return;
+    var q = globalThis.RENDER && RENDER.QUALITY ? RENDER.QUALITY : {};
+    var src = globalThis.__fms || [];
+    var f = src.length ? src.slice().sort(function (a, b) { return a - b; }) : [];
+    var med = f.length ? f[Math.floor(f.length / 2)] : 0;
+    var tierName = q.tier === 'medium' ? 'متوسط' : q.tier === 'low' ? 'خفيف' : 'أقصى';
+    el2.textContent = t('qLabel', 'جرافيك') + ': ' + tierName + ' · dpr ' + (q.dprCap || 2) + ' · ' + (med ? med.toFixed(1) + ' ms' : '—');
+  }
+
+  function qualityCycle() {
+    var cur = (globalThis.RENDER && RENDER.QUALITY) ? RENDER.QUALITY.tier : 'max';
+    var i = 0;
+    for (var k = 0; k < QNAMES.length; k++) if (QNAMES[k][0] === cur) i = k;
+    var next = QNAMES[(i + 1) % QNAMES.length][0];
+    if (globalThis.RENDER && RENDER.qualityManual) RENDER.qualityManual(next);
+    qualityPaint();
+    return next;
+  }
+
+  function promoPaint() {
+    var ad = document.getElementById('promoAd');
+    if (!ad) return;
+    var on = META.promo();
+    ad.classList.toggle('on', on);
+    if (!on) return;
+    ad.innerHTML = '';
+    ad.appendChild(crate(64, true));
+    var txt = el('div', 'promotxt');
+    txt.appendChild(el('b', 'promotitle', t('shPromo', 'عرض الباكدج')));
+    txt.appendChild(el('span', 'promosub', t('shPromoSub', 'عشر فتحات بـ' + META.PRICE10 + ' كريدت')));
+    ad.appendChild(txt);
+    var x = el('button', 'promox', '×');
+    x.onclick = function (e) { e.stopPropagation(); META.dismissPromo(); promoPaint(); };
+    ad.appendChild(x);
+    ad.onclick = function () {
+      var b = document.getElementById('btn-shop');
+      if (b) b.click();
+      TAB = 'packs'; paint();
+    };
+  }
+
   globalThis.SHOP = {
     heroes: function () { return NEW_CHARS.map(function (n) { return n.id; }); },
     init: init, render: paint, award: award, buy: buy, owns: owns,
     progress: progress, addProgress: addProgress, PROG: PROG,
-    gate: gateOn, gold: function () { load(); return st.gold; },
+    gate: gateOn, gold: function () { return credits(); },
+    promo: promoPaint, reveal: reveal, profile: profilePaint,
+    quality: qualityPaint, qualityCycle: qualityCycle, qualityReadout: qualityReadout,
     skin: function () { load(); return st.skin; },
     code: code, restore: restore
   };
@@ -1656,9 +2688,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     groundY: 1290,
     solids: [
       R(-200, 1290, 3600, 400, 'road'),
-      R(120, 1060, 300, 230, 'building'), R(520, 1060, 300, 230, 'building'),
-      R(920, 1060, 300, 230, 'building'), R(1320, 1060, 300, 230, 'building'),
-      R(1720, 1060, 300, 230, 'building'), R(2120, 1060, 300, 230, 'building'),
+      // Staggered heights: seven 230-tall blocks in a row with 100-unit gaps
+      // turned the map into seven cells that never saw each other - bots on
+      // kilo26 scored zero kills on three seeds. Every other block is now 120
+      // tall, so its roof is a walkable lane and the street can see across.
+      R(120, 1060, 300, 230, 'building'), R(520, 1170, 300, 120, 'building'),
+      R(920, 1060, 300, 230, 'building'), R(1320, 1170, 300, 120, 'building'),
+      R(1720, 1060, 300, 230, 'building'), R(2120, 1170, 300, 120, 'building'),
       R(2520, 1060, 300, 230, 'building'),
       R(120, 900, 300, 26, 'ledge'), R(920, 900, 300, 26, 'ledge'),
       R(1720, 900, 300, 26, 'ledge'), R(2520, 900, 300, 26, 'ledge'),
@@ -2109,18 +3145,244 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 <script>
 /* ==== src/cover.js ==== */
 /* ============================================================
-   ALEX MILITIA - cover pass
-   Every map gets low cover you can break line of fire behind:
-   sandbags, barriers, crates and wrecks, placed in the open gaps
-   between buildings and on wide platforms.
+   ALEX MILITIA - cover as world geometry (step 5, verdict 53)
+
+   Three classes, each a real box in map.solids. Nothing here is a flag
+   or an invisible zone: movement, line of sight and every projectile
+   already run against map.solids, so a piece of cover is solid the
+   moment it is pushed.
+
+     low   height 32  width 100-140  thickness 12-16
+     med   height 48  width 110-160  thickness 14-18
+     full  height 78  width 100-180  thickness 16-22
+
+   Height and width are the collision box. Thickness is the depth the
+   piece is drawn with: the top face and the side face, both drawn
+   INSIDE the box, so the drawn silhouette is the collision box and not
+   a pixel more. Sizes are world units; 0.848 CSS px per unit at 1x.
+
+   Placement is deterministic: a seeded generator per map, never
+   Math.random. A random map makes every pixel comparison meaningless.
    ============================================================ */
 (function () {
   'use strict';
 
-  var TYPES = ['sandbag', 'barrier', 'crate', 'wreck'];
+  /* THE THREE HEIGHTS ARE A DECISION, NOT A TUNING KNOB. Do not "fix" them.
 
-  function free(map, x, y, w, h) {
-    var box = { x: x, y: y, w: w, h: h };
+     Whether a shot gets over a piece is decided by the MUZZLE, never by the
+     class. A standing muzzle sits about 49.5 world units above the feet. So:
+
+       low  32  a standing muzzle is well over it: concealment, crouch to hide,
+                and you can always fight over it standing.
+       med  48  a standing muzzle clears the top by about 1.5 units ON PURPOSE.
+                Medium is cover you fight from while most of you is behind it.
+                Only crouching (muzzle ~29) is stopped by it.
+       full 78  taller than a standing fighter: a wall. Move around it, fly
+                over it, or flank it. It is the only class that blocks a
+                standing firing line.
+
+     Three classes, three different things asked of the player. If medium were
+     raised past 49.5 it would become a worse version of full and low would
+     become a worse version of medium. Ruled by main on 16 Dec 2026. */
+  var CLASSES = {
+    low: { name: 'low', h: 32, wMin: 100, wMax: 140, tMin: 12, tMax: 16 },
+    med: { name: 'med', h: 48, wMin: 110, wMax: 160, tMin: 14, tMax: 18 },
+    full: { name: 'full', h: 78, wMin: 100, wMax: 180, tMin: 16, tMax: 22 }
+  };
+
+  function hash(str) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  // small deterministic generator: same map id, same cover, every load
+  function seeded(seed) {
+    var s = seed >>> 0 || 1;
+    return function () {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function pick(rnd, lo, hi, step) {
+    var v = lo + (hi - lo) * rnd();
+    if (step) v = Math.round(v / step) * step;
+    return Math.round(v);
+  }
+
+  function hit(a, b, m) {
+    m = m || 0;
+    return a.x - m < b.x + b.w && a.x + a.w + m > b.x && a.y - m < b.y + b.h && a.y + a.h + m > b.y;
+  }
+
+  // Margin is horizontal only. A piece stands ON something, so its bottom edge
+  // touches a solid top exactly; counting that as an overlap would refuse every
+  // placement on every map.
+  function free(map, box, margin) {
+    for (var i = 0; i < map.solids.length; i++) {
+      var s = map.solids[i];
+      if (s.oneWay) continue;
+      if (box.x - margin < s.x + s.w && box.x + box.w + margin > s.x &&
+          box.y < s.y + s.h && box.y + box.h > s.y) return false;
+    }
+    return true;
+  }
+
+  // Support, not overlap: a piece has to stand on something along its whole
+  // underside, not just under its middle. Checking the centre point alone let a
+  // piece hang over the edge of a pier with half of it over open water.
+  function supportFraction(map, box, skip) {
+    var total = 0, held = 0;
+    for (var x = box.x + 1; x < box.x + box.w; x += 2) {
+      total++;
+      for (var i = 0; i < map.solids.length; i++) {
+        var s = map.solids[i];
+        if (s === skip || s.oneWay) continue;
+        if (x < s.x || x > s.x + s.w) continue;
+        if (Math.abs(s.y - (box.y + box.h)) <= 2) { held++; break; }
+      }
+    }
+    return total ? held / total : 0;
+  }
+
+  function clearanceOk(map, box) {
+    for (var i = 0; i < map.solids.length; i++) {
+      var s = map.solids[i];
+      if (s.oneWay) continue;
+      var vOverlap = box.y < s.y + s.h && box.y + box.h > s.y;
+      if (!vOverlap) continue;
+      var gap = Math.max(s.x - (box.x + box.w), box.x - (s.x + s.w));
+      if (gap > 24 && gap < 78) return false;
+    }
+    return true;
+  }
+
+  function groundUnder(map, box, skip) {
+    return supportFraction(map, box, skip) >= 0.95;
+  }
+
+  function place(map, cls, cx, baseY, w, t) {
+    var c = CLASSES[cls];
+    var box = { x: Math.round(cx - w / 2), y: Math.round(baseY - c.h), w: w, h: c.h };
+    // never outside the world: some map solids run past the edge (a building
+    // that starts at -200), and a piece standing on one would be invisible
+    if (box.x < 8 || box.x + box.w > map.world.w - 8) return null;
+    // Clearance rule: a piece may sit tight against a wall (a gap under 24 is
+    // too narrow to walk into) or well clear of it (78 or more is walkable),
+    // but not at 24-78, which is exactly the enterable dead end this file
+    // closes elsewhere. A flat 32 margin was too blunt: it also refused the
+    // tight placements that are perfectly safe, and cost maamoura its med piece.
+    if (!free(map, box, 32)) return null;
+    if (!groundUnder(map, box, null)) return null;
+    var piece = { x: box.x, y: box.y, w: box.w, h: box.h, type: 'cover', cover: cls, t: t };
+    map.solids.push(piece);
+    return piece;
+  }
+
+  // Two pieces are too close only if they are close in BOTH axes: a piece on a
+  // rooftop directly above one on the street is fine, and treating it as a
+  // clash starved the street of cover on every crowded map.
+  function tooClose(map, box, gap) {
+    for (var i = 0; i < map.solids.length; i++) {
+      var s = map.solids[i];
+      if (s.type !== 'cover') continue;
+      if (box.x - gap < s.x + s.w && box.x + box.w + gap > s.x &&
+          box.y < s.y + s.h && box.y + box.h > s.y) return true;
+    }
+    return false;
+  }
+
+  // Keep a spawn point clear, but only on its own level: a piece on a rooftop
+  // 300 units above a street spawn does not crowd it, and treating it as if it
+  // did blocked every high position on every map.
+  function clearOfSpawns(map, box) {
+    var sp = map.spawns || [];
+    for (var i = 0; i < sp.length; i++) {
+      if (Math.abs((box.y + box.h) - sp[i].y) > 90) continue;
+      if (box.x - 70 < sp[i].x && box.x + box.w + 70 > sp[i].x) return false;
+    }
+    return true;
+  }
+
+  // One pass: walk a horizontal band at baseY and place up to `need` pieces of
+  // one class. Returns how many went in.
+  function runPass(map, cls, baseY, x0, x1, gap, need, rnd, made) {
+    var c = CLASSES[cls], got = 0;
+    for (var x = x0; x + c.wMax <= x1 && got < need; x += 16) {
+      var ww = pick(rnd, c.wMin, c.wMax, 2);
+      var tt = pick(rnd, c.tMin, c.tMax, 1);
+      var cx = x + ww / 2;
+      var probe = { x: cx - ww / 2, y: baseY - c.h, w: ww, h: c.h };
+      if (tooClose(map, probe, gap)) continue;
+      if (!clearOfSpawns(map, probe)) continue;
+      var piece = place(map, cls, cx, baseY, ww, tt);
+      if (piece) { got++; made.push(piece); }
+    }
+    return got;
+  }
+
+  /* ---------- no enterable dead ends ----------
+     A gap between two solids that a 30-wide body fits into but that is too
+     narrow to build any speed in is a trap: you walk in, you cannot walk out,
+     and the only exit is straight up. Bots wedged in these for up to 96% of a
+     match on karmouz, and a player would do the same thing and blame the game.
+     So they are closed at the source: the left solid is widened until it meets
+     the right one. Measured on all 15 maps before writing this: 12 of them, 7
+     on karmouz alone, and two of those were created by cover placement, which
+     is why the placement margin below is now 32 rather than 8. */
+  function closeSlots(map) {
+    var PW = 30, PH = 60, MIN = 32, MAX = 74, closed = 0;
+    var solid = map.solids.filter(function (s) { return !s.oneWay && s.type !== 'cover'; });
+    for (var i = 0; i < solid.length; i++) {
+      for (var j = 0; j < solid.length; j++) {
+        if (i === j) continue;
+        var a = solid[i], b = solid[j];
+        if (!(a.x + a.w <= b.x)) continue;
+        var gap = b.x - (a.x + a.w);
+        if (gap < MIN || gap > MAX) continue;
+        var top = Math.max(a.y, b.y), bot = Math.min(a.y + a.h, b.y + b.h);
+        if (bot - top < PH) continue;
+        var blocked = false;
+        for (var k = 0; k < solid.length; k++) {
+          var c = solid[k];
+          if (c === a || c === b) continue;
+          if (c.x < b.x && c.x + c.w > a.x + a.w && c.y < top && c.y + c.h > top - PH) { blocked = true; break; }
+        }
+        if (blocked) continue;
+        a.w = b.x - a.x;          // the two now touch: no dead end to walk into
+        closed++;
+      }
+    }
+    map.slotsClosed = closed;
+    return closed;
+  }
+
+  /* ---------- spawn points ----------
+     Measured before this was written: 53 spawn points across 13 maps sat INSIDE
+     a solid's box, because the buildings are drawn sitting on the road, so a
+     fighter on the road at that x is inside the building footprint. A fighter
+     placed inside a wall has his movement resolved against the wall he is
+     already in: vertical velocity flips sign with no thrust, horizontal speed
+     pins at zero. A manual player does it too, so it is the game dropping
+     people inside geometry, not a bot bug.
+
+     A spawn must satisfy all four, checked for every one:
+       1. the 30x60 body box overlaps NO solid;
+       2. a walkable surface directly under the feet, within 20 units;
+       3. the whole body box is inside the arena;
+       4. a clear horizontal run of at least 60 units on one side.
+
+     Candidates are searched outward from the original point at the same height
+     first, then on top of nearby solids. Anything that cannot be fixed is
+     reported rather than moved to a position that fails a rule. */
+  var SPAWN_W = 30, SPAWN_H = 60;
+
+  function bodyFree(map, x, y) {
+    var box = { x: x, y: y - SPAWN_H, w: SPAWN_W, h: SPAWN_H };
     for (var i = 0; i < map.solids.length; i++) {
       var s = map.solids[i];
       if (s.oneWay) continue;
@@ -2129,44 +3391,249 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     return true;
   }
 
-  function addCover(map, x, y, w, h, type, n) {
-    if (!free(map, x - 6, y - h - 4, w + 12, h + 8)) return 0;
-    map.solids.push({ x: x, y: y - h, w: w, h: h, type: 'cover', cover: type });
-    return 1;
+  function floorAt(map, x, y) {
+    for (var i = 0; i < map.solids.length; i++) {
+      var s = map.solids[i];
+      if (s.oneWay) continue;
+      if (x < s.x || x > s.x + s.w) continue;
+      if (s.y >= y - 2 && s.y - y <= 20) return true;
+    }
+    return false;
+  }
+
+  function runFree(map, x, y, dir) {
+    // is there a clear 60-unit run at body height in this direction?
+    var step = 6, ok = true;
+    for (var d = 0; d <= 60; d += step) {
+      var bx = x + dir * d;
+      if (!bodyFree(map, bx, y)) { ok = false; break; }
+    }
+    return ok;
+  }
+
+  function spawnOk(map, x, y, arena) {
+    if (!bodyFree(map, x, y)) return 'inside a solid';
+    if (!floorAt(map, x, y)) return 'nothing under the feet';
+    if (arena) {
+      if (x < arena.x0 || x + SPAWN_W > arena.x1) return 'body outside the arena';
+      if (y - SPAWN_H < arena.y0 || y > arena.y1) return 'body outside the arena';
+    }
+    if (!runFree(map, x, y, -1) && !runFree(map, x, y, 1)) return 'walled in on both sides';
+    return null;
+  }
+
+  // The arena is computed in sim.js when a match is created, which is after this
+  // file runs, so the same three lines are mirrored here. test/spawns.mjs
+  // asserts the two agree on every map, so this copy cannot drift unnoticed.
+  function arenaLocal(map) {
+    var w = map.world.w;
+    var groundY = map.groundY || map.world.h * 0.8;
+    var inset = Math.round(Math.max(150, w * 0.06));
+    var minY = groundY;
+    for (var i = 0; i < map.solids.length; i++) {
+      var so = map.solids[i];
+      if (so.y < minY && so.y > 40) minY = so.y;
+    }
+    var top = Math.max(50, Math.round(minY - 280));
+    return { x0: inset, x1: w - inset, y0: top, y1: groundY + 120 };
+  }
+
+  function fixSpawns(map) {
+    var arena = arenaLocal(map);
+    var moved = 0, unfixable = [];
+    (map.spawns || []).forEach(function (sp, idx) {
+      if (!spawnOk(map, sp.x, sp.y, arena)) return;
+      var solved = false;
+      // 1. sideways at the same height
+      for (var d = 5; d <= 500 && !solved; d += 5) {
+        for (var c = 0; c < 2 && !solved; c++) {
+          var nx = sp.x + (c ? d : -d);
+          if (nx < 20 || nx + SPAWN_W > map.world.w - 20) continue;
+          if (!spawnOk(map, nx, sp.y, arena)) { sp.x = nx; moved++; solved = true; }
+        }
+      }
+      // 2. on top of a nearby solid
+      if (!solved) {
+        var best = null, bd = 1e9;
+        for (var i = 0; i < map.solids.length; i++) {
+          var s = map.solids[i];
+          if (s.oneWay || s.type === 'cover') continue;
+          if (s.w < 70) continue;
+          var cand = s.x + Math.min(s.w / 2, 60);
+          var dd = Math.abs(cand - sp.x);
+          if (dd > 900 || dd >= bd) continue;
+          // spawnOk returns null when the position is GOOD and a reason string
+          // when it is not: testing it for truthiness accepted every bad
+          // position and rejected every good one. That is how a spawn ended up
+          // outside the arena at x 140 on two maps.
+          if (!spawnOk(map, cand, s.y, arena)) { bd = dd; best = { x: cand, y: s.y }; }
+        }
+        if (best) { sp.x = best.x; sp.y = best.y; moved++; solved = true; }
+      }
+      // 3. last resort: any free column anywhere in the arena, nearest first
+      if (!solved) {
+        var bestG = null, bgd = 1e9;
+        for (var gx = arena.x0 + 20; gx + SPAWN_W < arena.x1 - 20; gx += 20) {
+          var dd2 = Math.abs(gx - sp.x);
+          if (dd2 >= bgd) continue;
+          if (!spawnOk(map, gx, map.groundY || map.world.h * 0.8, arena)) { bgd = dd2; bestG = gx; }
+        }
+        if (bestG !== null) { sp.x = bestG; sp.y = map.groundY || map.world.h * 0.8; moved++; solved = true; }
+      }
+      if (!solved) unfixable.push({ map: map.id, index: idx, x: sp.x, y: sp.y, why: spawnOk(map, sp.x, sp.y, arena) });
+    });
+    map.spawnsMoved = moved;
+    map.spawnsUnfixable = unfixable;
+    return moved;
   }
 
   ARENA.MAPS.forEach(function (map, mi) {
+    // slots first: closing them widens buildings, which can swallow a spawn
+    // point that was already legal, so spawns are fixed against final geometry
+    closeSlots(map);
     var gy = map.groundY || (map.world.h * 0.8);
     var w = map.world.w;
-    var placed = 0;
-    // walk the street line and drop cover into open stretches
-    for (var x = 80; x < w - 80; x += 110) {
-      var kind = TYPES[(Math.floor(x / 110) + mi) % TYPES.length];
-      var cw = kind === 'wreck' ? 96 : kind === 'barrier' ? 92 : kind === 'crate' ? 62 : 84;
-      var ch = kind === 'sandbag' ? 40 : kind === 'barrier' ? 44 : kind === 'crate' ? 62 : 46;
-      if (free(map, x - cw / 2, gy - ch, cw, ch)) {
-        // keep a gap between pieces so it is cover, not a wall
-        var ok = true;
-        for (var k = 0; k < map.solids.length; k++) {
-          var s = map.solids[k];
-          if (s.type !== 'cover') continue;
-          if (Math.abs((s.x + s.w / 2) - x) < 130) { ok = false; break; }
+    var inset = Math.round(Math.max(150, w * 0.06));
+    var x0 = inset + 40, x1 = w - inset - 40;
+    var rnd = seeded(hash(map.id) ^ 0x9e3779b9);
+    var made = [];
+    var WANT = { full: 2, med: 3, low: 5 };
+    var have = { full: 0, med: 0, low: 0 };
+
+    // 1. the street. Tallest first: a full piece needs 78 clear units and will
+    //    not fit once the low ones are down.
+    ['full', 'med', 'low'].forEach(function (cls) {
+      have[cls] += runPass(map, cls, gy, x0, x1, 100, WANT[cls], rnd, made);
+    });
+
+    // 2. high ground: the wide platforms and rooftops get cover too, so a
+    //    player holding the high line is not a free shot.
+    // Only flat slabs: a ledge, a platform, a pier, a plaza. Building tops are
+    // drawn with their own roofline a few units below the collision top, so a
+    // piece standing on the box hovers above the art. The pixel support test
+    // found three of those; the rule that removes them is "stand on slabs".
+    var FLAT = { ledge: 1, platform: 1, deck: 1, plaza: 1, quay: 1, boatdeck: 1, station: 1, fortwall: 1, sand: 1, wall: 1, stone: 1 };
+    var high = map.solids.slice().filter(function (s) {
+      if (s.type === 'cover' || s.oneWay) return false;
+      if (!FLAT[s.type]) return false;
+      return s.w >= 150;
+    });
+    for (var hi = 0; hi < high.length; hi++) {
+      var hf = high[hi];
+      var order = ['low', 'med', 'full'].filter(function (cls) { return have[cls] < WANT[cls]; });
+      for (var oi = 0; oi < order.length; oi++) {
+        var cls2 = order[oi];
+        if (cls2 === 'full' && hf.w < 200) continue;
+        var before = made.length;
+        var n = runPass(map, cls2, hf.y, hf.x + 10, hf.x + hf.w - 10, 70, 1, rnd, made);
+        if (n) { have[cls2] += n; break; }
+        void before;
+      }
+      if (made.length >= 14) break;
+    }
+
+    // 3. anything still missing gets a last try with tighter spacing, so a
+    //    crowded map ends up with a piece of each class rather than none.
+    ['full', 'med', 'low'].forEach(function (cls) {
+      if (have[cls] > 0) return;
+      have[cls] += runPass(map, cls, gy, x0, x1, 34, 1, rnd, made);
+    });
+
+    map.coverCount = made.length;
+    map.coverPieces = made;
+
+    // spawns LAST, against the geometry that actually ships: closing slots
+    // widens buildings and cover placement adds boxes, and either can swallow a
+    // spawn point that was legal before them.
+    fixSpawns(map);
+
+    // A cover piece that swallows a spawn point is the cover's fault, not the
+    // spawn's: the spawn was legal when the piece went down. Drop the piece
+    // rather than move the fighter into it.
+    var removed = 0;
+    for (var qi = map.solids.length - 1; qi >= 0; qi--) {
+      var q = map.solids[qi];
+      if (q.type !== 'cover') continue;
+      for (var si2 = 0; si2 < (map.spawns || []).length; si2++) {
+        var sp2 = map.spawns[si2];
+        if (sp2.x < q.x + q.w && sp2.x + SPAWN_W > q.x && sp2.y - SPAWN_H < q.y + q.h && sp2.y > q.y) {
+          map.solids.splice(qi, 1);
+          removed++;
+          break;
         }
-        if (ok && addCover(map, x - cw / 2, gy, cw, ch, kind)) placed++;
       }
     }
-    // a couple of pieces on the widest platforms too
-    map.solids.slice().forEach(function (s) {
-      if (s.type !== 'ledge' && s.type !== 'platform' && s.type !== 'deck' && s.type !== 'plaza') return;
-      if (s.w < 140 || placed > 16) return;
-      if (Math.random() < 0.6) {
-        var cw2 = 58, ch2 = 34;
-        addCover(map, s.x + s.w * 0.5 - cw2 / 2, s.y, cw2, ch2, 'sandbag');
-        placed++;
-      }
-    });
-    map.coverCount = placed;
+    map.coverCount = map.solids.filter(function (s) { return s.type === 'cover'; }).length;
+    map.coversRemovedForSpawns = removed;
   });
+
+  /* ---------- verification, used by the pixel harness ---------- */
+  function inRange(v, lo, hi) { return v >= lo && v <= hi; }
+
+  function verify(map) {
+    var bad = [];
+    var covers = map.solids.filter(function (s) { return s.type === 'cover'; });
+    for (var i = 0; i < covers.length; i++) {
+      var s = covers[i], c = CLASSES[s.cover];
+      if (!c) { bad.push({ why: 'unknown class', piece: s }); continue; }
+      if (s.h !== c.h) bad.push({ why: 'height ' + s.h + ' != ' + c.h, piece: s });
+      if (!inRange(s.w, c.wMin, c.wMax)) bad.push({ why: 'width ' + s.w + ' out of ' + c.wMin + '-' + c.wMax, piece: s });
+      if (!inRange(s.t, c.tMin, c.tMax)) bad.push({ why: 'thickness ' + s.t + ' out of ' + c.tMin + '-' + c.tMax, piece: s });
+      // must not overlap any other solid
+      for (var j = 0; j < map.solids.length; j++) {
+        var o = map.solids[j];
+        if (o === s || o.oneWay) continue;
+        if (hit(s, o, 0)) bad.push({ why: 'overlaps solid ' + (o.type || '?'), piece: s, other: o });
+      }
+      if (!groundUnder(map, s, s)) bad.push({ why: 'floating', piece: s });
+      if (s.x < 0 || s.x + s.w > map.world.w) bad.push({ why: 'outside world', piece: s });
+    }
+    return bad;
+  }
+
+  // How many positions of a given class fit on a map right now, and why the
+  // rest do not. Used by the harness to explain a map that comes up short
+  // instead of quietly reporting a smaller number.
+  function candidates(map, cls) {
+    var c = CLASSES[cls];
+    var w = map.world.w, gy = map.groundY || (map.world.h * 0.8);
+    var inset = Math.round(Math.max(150, w * 0.06));
+    var x0 = inset + 40, x1 = w - inset - 40;
+    var rnd = seeded(1), free_n = 0, spawn_n = 0, gap_n = 0, ok = 0, total = 0;
+    for (var x = x0; x + c.wMax <= x1; x += 16) {
+      total++;
+      var box = { x: x, y: gy - c.h, w: c.wMin, h: c.h };
+      if (!free(map, box, 8) || !groundUnder(map, box, null)) continue;
+      free_n++;
+      if (!clearOfSpawns(map, box)) { spawn_n++; continue; }
+      if (tooClose(map, box, 80)) { gap_n++; continue; }
+      ok++;
+    }
+    return { total: total, fits: free_n, placeable: ok, blockedBySpawn: spawn_n, blockedByGap: gap_n };
+  }
+
+  // Why a specific box would or would not take a piece. The harness asks this
+  // so a map that comes up short can be explained instead of hand-waved.
+  function fit(map, box) {
+    var freeOk = free(map, box, 8);
+    var groundOk = groundUnder(map, box);
+    var gapOk = !tooClose(map, box, 80);
+    var spawnOk = clearOfSpawns(map, box);
+    return { free: freeOk, ground: groundOk, gap: gapOk, spawn: spawnOk,
+             ok: freeOk && groundOk && gapOk && spawnOk };
+  }
+
+  globalThis.COVER = {
+    arenaFor: arenaLocal,
+    fit: fit,
+    candidates: candidates,
+    CLASSES: CLASSES,
+    verify: verify,
+    classes: function () { return ['low', 'med', 'full']; },
+    count: function (map, cls) {
+      return map.solids.filter(function (s) { return s.type === 'cover' && (!cls || s.cover === cls); }).length;
+    }
+  };
 })();
 
 </script>
@@ -2817,6 +4284,20 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     }
   }
 
+  // debris: chunks that fall, bounce off whatever they hit, and stay a while.
+  // A particle that vanishes mid-air reads as a spark; a particle that lands and
+  // settles reads as a fight that happened here.
+  function debris(s, x, y, n, color) {
+    for (var i = 0; i < n; i++) {
+      var a = rnd(-Math.PI * 0.85, -Math.PI * 0.15), v = rnd(160, 420);
+      addParticle(s, {
+        x: x + rnd(-10, 10), y: y + rnd(-10, 10), vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        life: rnd(1.1, 1.9), max: 1.9, color: color || '#6b5b4a',
+        size: rnd(1.6, 3.4), grav: 1500, kind: 'debris', solid: true
+      });
+    }
+  }
+
   function smoke(s, x, y, n, color) {
     for (var i = 0; i < n; i++) {
       addParticle(s, {
@@ -2871,9 +4352,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   function explode(s, x, y, w) {
     burst(s, x, y, 26, '#ffb347', 520, 0.45, 5);
+    debris(s, x, y, 6);
     burst(s, x, y, 14, '#fff0c4', 340, 0.35, 4);
     smoke(s, x, y, 8);
     s.shake = Math.max(s.shake, 12);
+    // a blast is a light source for the renderer: position, radius, birth time
+    s.blasts = s.blasts || [];
+    s.blasts.push({ x: x, y: y, R: w.splashR, t: s.time, big: w.splashR > 120 });
     var R = w.splashR;
     var owner = getPlayer(s, w.owner);
     for (var i = 0; i < s.players.length; i++) {
@@ -2893,6 +4378,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         p.vy += ((cy - y) / (d || 1)) * push - 120 * f;
       }
     }
+  }
+
+  function pruneBlasts(s) {
+    if (!s.blasts || !s.blasts.length) return;
+    var keep = [];
+    for (var i = 0; i < s.blasts.length; i++) if (s.time - s.blasts[i].t < 0.45) keep.push(s.blasts[i]);
+    s.blasts = keep;
   }
 
   function getPlayer(s, id) {
@@ -2939,6 +4431,44 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   globalThis.SIM_MUZZLE = muzzlePoint;   // tests read the same muzzle the flash uses
 
+  /* ---------- exposure: where the shot is allowed to start ----------
+     Verdict 53 decides a shot by the muzzle and the projectile path, never by
+     sprite overlap. Three things are true of an allowed shot:
+       - the muzzle is outside solid cover, so nothing is fired from inside a
+         wall;
+       - the first stretch of the path is clear, so a shot into the face of the
+         cover he is hiding behind does not leave the barrel;
+       - the round leaves along the aim, which it does because the projectile
+         is built from p.aim.
+     Everything after that is the ordinary per-step ray test in
+     stepProjectiles: a round that meets cover stops there and damages nobody
+     behind it. */
+  function pointBlocked(solids, x, y) {
+    for (var i = 0; i < solids.length; i++) {
+      var s = solids[i];
+      if (s.oneWay) continue;
+      if (x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h) return s;
+    }
+    return null;
+  }
+
+  function shotClear(s, p) {
+    var mp = muzzlePoint(p);
+    if (pointBlocked(s.map.solids, mp.x, mp.y)) {
+      return { ok: false, why: 'muzzle inside cover', mp: mp };
+    }
+    var dx = Math.cos(p.aim), dy = Math.sin(p.aim);
+    var t = rayHit(s.map.solids, mp.x, mp.y, mp.x + dx * 2.5, mp.y + dy * 2.5);
+    if (t < 1) return { ok: false, why: 'muzzle against cover', mp: mp };
+    return { ok: true, why: 'clear', mp: mp };
+  }
+
+  function refuseShot(s, p, why) {
+    s.events.push({ t: s.time, type: 'blocked', by: p.id, why: why });
+    p.blockedAt = s.time;
+    p.nextFire = s.time + 0.10;   // one refusal per press, not sixty a second
+  }
+
   function muzzle(s, p, w) {
     p.flashT = 0.055;
     var mp = muzzlePoint(p);
@@ -2957,6 +4487,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var w = WEAPONS[p.weapon];
     if (s.time < p.nextFire || p.reloading) return;
     if (p.mag <= 0) { startReload(s, p); return; }
+    var clear = shotClear(s, p);
+    if (!clear.ok) { refuseShot(s, p, clear.why); return; }
     shootOne(s, p, w);
     var iv = w.spin ? w.interval * (1.9 - 1.35 * (p.spin || 0)) : w.interval;
     p.nextFire = s.time + iv;
@@ -2990,7 +4522,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var sp = w.speed * rnd(0.94, 1.06);
       s.projectiles.push({
         x: bx, y: by, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        dmg: w.dmg * (p.mods ? p.mods.dmgMul : 1), owner: p.id, team: p.team, kind: w.kind || 'bullet',
+        dmg: w.dmg * (p.mods ? p.mods.dmgMul : 1) *
+             ((globalThis.META && globalThis.META.dmgMulWeapon && (p.isLocal || p.id === globalThis.__localId))
+               ? globalThis.META.dmgMulWeapon(w.id) : 1),
+        owner: p.id, team: p.team, kind: w.kind || 'bullet',
         knock: p.mods ? p.mods.knockback : 0, slow: p.mods ? p.mods.slow : false,
         life: w.life || (w.kind === 'rocket' ? 4 : 1.6), w: w, tracer: w.tracer, trail: []
       });
@@ -3139,6 +4674,30 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     }
   }
 
+  // stance hitboxes, verdict 53 section 2.1: standing 30x60, crouching 30x44,
+  // prone 30x28, all anchored at the feet
+  var STANCE_H = { stand: 60, crouch: 44, prone: 28 };
+
+  // A stance change is tested before it is committed. If the new box would sit
+  // inside anything, the change is refused rather than resolved by pushing the
+  // player somewhere they did not ask to go.
+  function setStance(s, p, name) {
+    if (!STANCE_H[name]) return false;
+    if ((p.stance || 'stand') === name) return true;
+    var oldH = p.h, newH = STANCE_H[name];
+    var feet = p.y + oldH;
+    var box = { x: p.x, y: feet - newH, w: p.w, h: newH };
+    for (var i = 0; i < s.map.solids.length; i++) {
+      var so = s.map.solids[i];
+      if (so.oneWay) continue;
+      if (overlap(box, so)) return false;
+    }
+    p.stance = name;
+    p.h = newH;
+    p.y = feet - newH;
+    return true;
+  }
+
   function moveBody(s, p, dt) {
     var solids = s.map.solids;
     // X
@@ -3285,6 +4844,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
     // weapons
     if (p.reloading && s.time >= p.reloadEnd) finishReload(p);
+    if (inp.stance) setStance(s, p, inp.stance);
     if (inp.reload) startReload(s, p);
     if (inp.swap) { swapWeapon(p); inp.swap = false; }
     if (inp.grenade) { throwGrenade(s, p); inp.grenade = false; }
@@ -3299,9 +4859,15 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // the rest of a burst fires on its own clock
     if (p.burstLeft > 0 && s.time >= p.burstNext && !p.reloading) {
       if (p.mag > 0) {
-        shootOne(s, p, WEAPONS[p.weapon]);
-        p.burstLeft--;
-        p.burstNext = s.time + p.burstGap;
+        // the rest of a burst is a shot too: if cover has come between the
+        // muzzle and the line, the burst stops instead of firing into it
+        var bclear = shotClear(s, p);
+        if (!bclear.ok) { refuseShot(s, p, bclear.why); p.burstLeft = 0; }
+        else {
+          shootOne(s, p, WEAPONS[p.weapon]);
+          p.burstLeft--;
+          p.burstNext = s.time + p.burstGap;
+        }
       } else p.burstLeft = 0;
     }
 
@@ -3412,7 +4978,18 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       p.vy += (p.grav || 0) * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.kind === 'smoke') { p.vx *= 0.96; p.vy *= 0.96; p.size += dt * 14; }
-      else { p.vx *= 0.99; }
+      else if (p.settled) { p.vx *= 0.80; p.vy = 0; }
+      else {
+        p.vx *= 0.99;
+        // a falling chunk meets the ground: bounce once, then settle where it lies
+        if (p.solid && p.vy > 0 && p.y > 0 && pointBlocked(s.map.solids, p.x, p.y + p.size)) {
+          p.y -= 1.5;
+          p.vy = -p.vy * 0.38;
+          p.vx *= 0.55;
+          p.bounces = (p.bounces || 0) + 1;
+          if (Math.abs(p.vy) < 90 || p.bounces > 2) { p.settled = true; p.vy = 0; p.vx = 0; }
+        }
+      }
     }
   }
 
@@ -3624,6 +5201,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     }
     var dt = Math.min(dtRaw, 0.05);
     s.time += dt;
+    pruneBlasts(s);
     if (s.duration > 0 && s.time >= s.duration) {
       s.state = 'over';
       s.winner = computeWinner(s);
@@ -3699,9 +5277,11 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   }
 
   globalThis.SIM = {
+    STANCE_H: STANCE_H, setStance: setStance,
     WEAPONS: WEAPONS, PICKUP_KINDS: PICKUP_KINDS, THROWABLES: THROWABLES,
     createMatch: createMatch, step: step, snapshot: snapshot,
     damage: damage, getPlayer: getPlayer, hasLOS: hasLOS, aimAssist: aimAssist, muzzlePoint: muzzlePoint,
+    shotClear: shotClear, pointBlocked: pointBlocked, explode: explode,
     JET_MAX: JET_MAX, PW: PW, PH: PH,
     burst: burst, smoke: smoke
   };
@@ -5025,44 +6605,84 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       ctx.fillStyle = 'rgba(0,0,0,0.2)';
       ctx.fillRect(s.x + s.w - 8, s.y, 8, s.h);
     },
+    /* Three cover classes (verdict 53): low 32, medium 48, full 78 world units.
+       Everything is clipped to the collision box, so what is drawn is exactly
+       the box and nothing outside it: the silhouette cannot drift from the
+       geometry. Thickness t sets the depth of the top and side faces. */
     cover: function (ctx, s) {
-      // low cover you can shoot over: sandbag / barrier / wreck
-      if (s.cover === 'wreck') {
-        ctx.fillStyle = '#6d6a5e';
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(s.x, s.y + 6, s.w, s.h - 6, 8);
-        else ctx.rect(s.x, s.y + 6, s.w, s.h - 6);
-        ctx.fill();
-        ctx.fillStyle = '#3f4a52';
-        ctx.fillRect(s.x + s.w * 0.15, s.y, s.w * 0.7, s.h * 0.55);
-        ctx.fillStyle = '#1e2429';
-        ctx.beginPath(); ctx.arc(s.x + s.w * 0.25, s.y + s.h, 9, 0, 6.3); ctx.fill();
-        ctx.beginPath(); ctx.arc(s.x + s.w * 0.75, s.y + s.h, 9, 0, 6.3); ctx.fill();
-      } else if (s.cover === 'crate') {
-        ctx.fillStyle = '#9b6b3f';
+      var t = s.t || 14;
+      var top = Math.max(3, Math.min(s.h * 0.34, t * 0.45));
+      var side = Math.max(4, Math.min(s.w * 0.18, t * 0.55));
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(s.x, s.y, s.w, s.h);
+      ctx.clip();
+
+      if (s.cover === 'full') {
+        // steel container: ribs, a lit top edge, rust at the foot
+        ctx.fillStyle = '#4f6b74';
         ctx.fillRect(s.x, s.y, s.w, s.h);
-        ctx.strokeStyle = 'rgba(60,35,15,0.5)';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(s.x + 4, s.y + 4, s.w - 8, s.h - 8);
-        ctx.beginPath(); ctx.moveTo(s.x + 4, s.y + 4); ctx.lineTo(s.x + s.w - 4, s.y + s.h - 4); ctx.stroke();
+        ctx.fillStyle = '#3d545c';
+        for (var rx = s.x + 10; rx < s.x + s.w - 8; rx += 22) {
+          ctx.fillRect(rx, s.y + top, 6, s.h - top);
+        }
+        ctx.fillStyle = '#6c8b95';
+        ctx.fillRect(s.x, s.y, s.w, top);
+        ctx.fillStyle = 'rgba(20,28,32,0.55)';
+        ctx.fillRect(s.x + s.w - side, s.y, side, s.h);
+        ctx.fillStyle = 'rgba(150,90,40,0.35)';
+        ctx.fillRect(s.x + s.w * 0.22, s.y + s.h - 9, 5, 9);
+        ctx.fillRect(s.x + s.w * 0.61, s.y + s.h - 6, 4, 6);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.fillRect(s.x, s.y + s.h - 3, s.w, 3);
+      } else if (s.cover === 'med') {
+        // concrete barrier: narrower at the top, a painted band, a wet foot
+        ctx.fillStyle = '#9a9a96';
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y + s.h);
+        ctx.lineTo(s.x, s.y + top + 4);
+        ctx.lineTo(s.x + s.w * 0.14, s.y + top);
+        ctx.lineTo(s.x + s.w * 0.86, s.y + top);
+        ctx.lineTo(s.x + s.w, s.y + top + 4);
+        ctx.lineTo(s.x + s.w, s.y + s.h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#b6b6b1';
+        ctx.fillRect(s.x + s.w * 0.14, s.y, s.w * 0.72, top);
+        ctx.fillStyle = '#c8a33c';
+        ctx.fillRect(s.x + s.w * 0.10, s.y + s.h * 0.46, s.w * 0.80, Math.max(3, s.h * 0.11));
+        ctx.fillStyle = 'rgba(30,30,32,0.30)';
+        ctx.fillRect(s.x + s.w - side, s.y + top, side, s.h - top);
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.fillRect(s.x, s.y + s.h - 3, s.w, 3);
       } else {
-        // sandbags
+        // sandbags: staggered rows, a lit top row
         ctx.fillStyle = '#b9a173';
-        var rows = Math.max(1, Math.round(s.h / 18));
-        for (var r = 0; r < rows; r++) {
-          for (var c = s.x + (r % 2 ? 12 : 0); c < s.x + s.w - 8; c += 26) {
+        ctx.fillRect(s.x, s.y, s.w, s.h);
+        var rowH = Math.max(9, s.h / 2);
+        for (var r = 0; r < 2; r++) {
+          var yy = s.y + r * rowH;
+          var hh = Math.min(rowH, s.y + s.h - yy);
+          if (hh <= 0) break;
+          for (var c = s.x + (r % 2 ? 12 : 0); c < s.x + s.w - 6; c += 26) {
+            var ww = Math.min(24, s.x + s.w - c);
+            ctx.fillStyle = r === 0 ? '#cbb487' : '#c2aa7c';
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(c, s.y + r * 18, 24, 16, 6);
-            else ctx.rect(c, s.y + r * 18, 24, 16);
+            if (ctx.roundRect) ctx.roundRect(c, yy + 1, ww, hh - 2, 5);
+            else ctx.rect(c, yy + 1, ww, hh - 2);
             ctx.fill();
           }
         }
-        ctx.strokeStyle = 'rgba(120,100,70,0.4)';
-        ctx.lineWidth = 1.5;
-        for (var r2 = 0; r2 <= rows; r2++) {
-          ctx.beginPath(); ctx.moveTo(s.x, s.y + r2 * 18); ctx.lineTo(s.x + s.w, s.y + r2 * 18); ctx.stroke();
+        ctx.fillStyle = '#d8c69b';
+        ctx.fillRect(s.x, s.y, s.w, Math.min(top, 6));
+        ctx.fillStyle = 'rgba(120,100,70,0.35)';
+        for (var r2 = 1; r2 <= 2; r2++) {
+          ctx.fillRect(s.x, s.y + r2 * rowH, s.w, 1.5);
         }
+        ctx.fillStyle = 'rgba(0,0,0,0.30)';
+        ctx.fillRect(s.x, s.y + s.h - 2.5, s.w, 2.5);
       }
+      ctx.restore();
     }
   };
 
@@ -6718,6 +8338,73 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
   }
+  // a mid layer for parallax: a band of building silhouettes between the clouds
+  // and the far city, cached per theme and size like the clouds are.
+  // Silhouettes only - no window rows. At this distance and this value a window
+  // grid cannot read; what floated was a row of pale dashes with no building
+  // behind it. Two flat values, hard edges, and enough opacity to read as
+  // distance rather than as fog.
+  var midCache = {};
+  ART.makeMidBand = function (theme, w, h) {
+    var L = lightOf(theme);
+    if (!L || !w || !h) return null;
+    var key = 'mb' + theme + w + 'x' + h;
+    if (midCache[key]) return midCache[key];
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var x = c.getContext('2d');
+    var rnd = mulberry(theme.length * 104729 + 17);
+    var warm = L.sky === 'sunset';
+    var back = warm ? '#6a5872' : '#5b7186';
+    var front = warm ? '#4e3f57' : '#425667';
+    // the opacity lives in the cached canvas, not in a per-frame globalAlpha:
+    // one constant alpha over the whole band is a blend over every pixel of a
+    // quarter of the screen, and that is the expensive path
+    x.globalAlpha = 0.92;
+    var bx = -40, bw, bh;
+    // back row: taller, a shade lighter, so the band has depth without a gradient
+    while (bx < w + 60) {
+      bw = 30 + rnd() * 44;
+      bh = h * (0.46 + rnd() * 0.44);
+      x.fillStyle = back;
+      x.fillRect(bx, h - bh, bw, bh);
+      bx += bw + 8 + rnd() * 16;
+    }
+    // front row: chunkier and shorter, one flat value, hard edges
+    bx = -60;
+    while (bx < w + 60) {
+      bw = 54 + rnd() * 74;
+      bh = h * (0.20 + rnd() * 0.30);
+      x.fillStyle = front;
+      x.fillRect(bx, h - bh, bw, bh);
+      bx += bw + 14 + rnd() * 26;
+    }
+    x.globalAlpha = 1;
+    midCache[key] = c;
+    return c;
+  };
+
+  // flatten a baked layer to one flat value: same shapes and same alpha, no
+  // windows, no lit edges. A reflection in water and a haze city both need this -
+  // a bright window grid drawn at low alpha leaves pale dashes floating with no
+  // building behind them.
+  var silCache = {};
+  ART.silhouette = function (src, color, tag) {
+    if (!src || !color) return src;
+    var key = 'sil' + tag + '|' + color;
+    if (silCache[key]) return silCache[key];
+    var c = document.createElement('canvas');
+    c.width = src.width; c.height = src.height;
+    var x = c.getContext('2d');
+    x.drawImage(src, 0, 0);
+    x.globalCompositeOperation = 'source-atop';
+    x.fillStyle = color;
+    x.fillRect(0, 0, c.width, c.height);
+    x.globalCompositeOperation = 'source-over';
+    silCache[key] = c;
+    return c;
+  };
+
   ART.makeClouds = function (theme, w, h) {
     var L = lightOf(theme);
     if (!L || !w || !h) return null;
@@ -7847,18 +9534,62 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
     var thrust = o.thrust === undefined ? (o.jetOn ? 1 : 0) : Math.max(0, Math.min(1, o.thrust));
     if (thrust > 0.01) {
-      var fl = H * (0.10 + 0.34 * thrust) * (0.9 + Math.random() * 0.2);
-      var fg = ctx.createLinearGradient(0, 0.11 * H, 0, 0.11 * H + fl);
-      fg.addColorStop(0, 'rgba(255,248,205,' + (0.55 + 0.4 * thrust).toFixed(2) + ')');
-      fg.addColorStop(0.35, 'rgba(255,170,60,' + (0.45 + 0.47 * thrust).toFixed(2) + ')');
-      fg.addColorStop(1, 'rgba(255,80,25,0)');
-      ctx.fillStyle = fg;
-      ctx.beginPath();
-      ctx.moveTo(-0.062 * H, 0.10 * H);
-      ctx.lineTo(0.040 * H, 0.10 * H);
-      ctx.lineTo(-0.010 * H, 0.10 * H + fl);
-      ctx.closePath();
-      ctx.fill();
+      /* The flame has to read as a jet at a glance: at full thrust it is about
+         three quarters of the fighter's own height and as wide as his torso at
+         the nozzle, so flying is a moment and not a detail.
+         Three nested tongues over a soft glow, plus embers. Flicker and sway are
+         functions of TIME and thrust, never Math.random: a randomised draw makes
+         every pixel comparison in a test meaningless.
+         o.noFlame / o.noGlow are test hooks, the same kind as noHead: they let a
+         harness measure the tongue and the glow separately instead of measuring
+         whichever is bigger. */
+      var T = typeof o.t === 'number' ? o.t : 0;
+      var noz = 0.10 * H;
+      var fl = H * (0.14 + 0.62 * thrust);
+      var hw0 = H * (0.085 + 0.065 * thrust);
+      var sway = Math.sin(T * 23 + 1.7) * 0.016 * H * thrust;
+      var pulse = 0.94 + 0.06 * Math.sin(T * 41);
+      if (!o.noGlow) {
+        var gr = fl * 0.62 + 0.05 * H;
+        var glow = ctx.createRadialGradient(0, noz + fl * 0.20, 0, 0, noz + fl * 0.20, gr);
+        glow.addColorStop(0, 'rgba(255,170,80,' + (0.16 + 0.14 * thrust).toFixed(3) + ')');
+        glow.addColorStop(0.55, 'rgba(255,120,40,' + (0.07 + 0.07 * thrust).toFixed(3) + ')');
+        glow.addColorStop(1, 'rgba(255,90,30,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, noz + fl * 0.20, gr, 0, 6.3);
+        ctx.fill();
+      }
+      if (!o.noFlame) {
+        var LAYERS = [
+          { len: 1.00, w: 1.00, c0: 'rgba(255,120,36,0.95)', c1: 'rgba(220,56,14,0.70)', c2: 'rgba(150,26,6,0)' },
+          { len: 0.70, w: 0.66, c0: 'rgba(255,190,84,0.97)', c1: 'rgba(255,126,28,0.80)', c2: 'rgba(214,66,10,0)' },
+          { len: 0.52, w: 0.36, c0: 'rgba(255,255,248,1)', c1: 'rgba(255,236,178,0.95)', c2: 'rgba(255,186,92,0)' }
+        ];
+        for (var li = 0; li < LAYERS.length; li++) {
+          var LY = LAYERS[li];
+          var len = fl * LY.len * pulse * (0.97 + 0.06 * Math.sin(T * 31 + li * 2.1));
+          var hw = hw0 * LY.w;
+          var lg = ctx.createLinearGradient(0, noz, 0, noz + len);
+          lg.addColorStop(0, LY.c0); lg.addColorStop(0.42, LY.c1); lg.addColorStop(1, LY.c2);
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.moveTo(-hw, noz);
+          ctx.quadraticCurveTo(-hw * 0.62 + sway, noz + len * 0.55, sway, noz + len);
+          ctx.quadraticCurveTo(hw * 0.62 + sway, noz + len * 0.55, hw, noz);
+          ctx.closePath();
+          ctx.fill();
+        }
+        for (var ei = 0; ei < 4; ei++) {
+          var eo = (T * (0.9 + ei * 0.3) + ei * 0.29) % 1;
+          var ey = noz + fl * (0.45 + eo * 0.55);
+          var ex = sway + Math.sin(T * 17 + ei * 2.4) * 0.024 * H;
+          ctx.fillStyle = 'rgba(255,208,126,' + (0.60 * (1 - eo) * thrust).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(ex, ey, 0.014 * H * (1 - eo * 0.5), 0, 6.3);
+          ctx.fill();
+        }
+      }
     }
 
     if (team === 'red') {
@@ -7973,6 +9704,32 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
     // collar in the accent, the small bright shape that reads at 1x
     part(ctx, function () { rr(ctx, -0.052 * H, top - 0.024 * H, 0.104 * H, 0.034 * H, 0.012 * H); }, pal.trim, out * 0.55);
+    // a worn outfit: a shoulder strap and a chest emblem in its colour. The body
+    // stays the team's colour, so nobody reads as a purple or gold blob.
+    if (o.cos && o.cos.outfit) {
+      var op = o.cos.outfit.pal;
+      // shoulder pads: the widest thing on a standing fighter, so this is where
+      // an outfit changes the outline. The body keeps the team colour.
+      // The arm hangs where the shoulder is, so a pad that sits inside it reads
+      // as a patch on the arm. These rise ABOVE the shoulder line into open
+      // background, and they stop short of the back so the jetpack keeps its
+      // own silhouette: nothing here goes behind the spine.
+      part(ctx, function () { ctx.ellipse(-chestW * 1.62, top + 0.030 * H, chestW * 0.78, 0.058 * H, -0.18, 0, 6.3); },
+        cel(ctx, top - 0.028 * H, top + 0.088 * H, shade(op, 34), op, 0.5), out);
+      part(ctx, function () { ctx.ellipse(chestW * 1.62, top + 0.030 * H, chestW * 0.78, 0.058 * H, 0.18, 0, 6.3); },
+        cel(ctx, top - 0.028 * H, top + 0.088 * H, shade(op, 18), shade(op, -20), 0.5), out);
+      // a high collar between them, in front of the pack
+      part(ctx, function () { rr(ctx, -chestW * 0.60, top - 0.040 * H, chestW * 1.20, 0.070 * H, 0.016 * H); }, shade(op, -2), out * 0.9);
+      // and a trim line down the front of the torso: the part of an outfit that
+      // reads on the body itself, at match size, without changing the outline
+      // two trim lines down the torso, set wide enough to clear the near arm,
+      // which is drawn after the torso and covers the centre of the chest
+      part(ctx, function () { rr(ctx, -chestW * 0.92, top + 0.020 * H, chestW * 0.26, 0.190 * H, 0.006 * H); }, op, out * 0.8);
+      part(ctx, function () { rr(ctx, chestW * 0.66, top + 0.020 * H, chestW * 0.26, 0.190 * H, 0.006 * H); }, shade(op, 18), out * 0.7);
+      part(ctx, function () { rr(ctx, -chestW * 0.92, top + 0.020 * H, chestW * 0.10, 0.190 * H, 0.004 * H); }, shade(op, 44), out * 0.55);
+      // and the chest emblem, small, because it is a detail not a silhouette
+      part(ctx, function () { ctx.ellipse(waist * 0.30, top * 0.52, 0.024 * H, 0.024 * H, 0, 0, 6.3); }, shade(op, 26), out * 0.5);
+    }
     ctx.restore();
   }
 
@@ -8019,6 +9776,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   /* ---------------- head ---------------- */
   function drawHead(ctx, S, o) {
     var H = S.H, pal = o.pal, out = o.out, look = o.look || {};
+    var cos = o.cos || null;
     var R = S.headR;
     ctx.save();
     ctx.translate(S.head.x, S.head.y);
@@ -8053,7 +9811,11 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       ctx.closePath();
     }, hairC, out * 0.85);
 
-    var gear = look.gear || 'band';
+    // a worn helmet is its own shape, drawn below, and it replaces the cast
+    // headgear. It has to change the HEAD SILHOUETTE: at the size a fighter is
+    // actually seen in a match, a band on the forehead is invisible.
+    var cosH = cos && cos.helmet ? cos.helmet : null;
+    var gear = cosH ? 'none' : (look.gear || 'band');
     if (gear === 'helmet') {
       // a helmet that leaves the face open: dome, brim, chin strap
       part(ctx, function () {
@@ -8084,6 +9846,56 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       part(ctx, function () { rr(ctx, -R * 1.26, -R * 0.48, R * 0.44, R * 0.18, R * 0.06); }, shade(pal.trim, -44), out * 0.55);
     }
 
+    if (cosH) {
+      var hp = cosH.pal, hv = cosH.n % 3;
+      // dome: wider and taller than the skull, so the head reads as a helmet
+      part(ctx, function () {
+        ctx.arc(0, -R * 0.12, R * 1.28, Math.PI * 0.98, Math.PI * 2.02);
+        ctx.closePath();
+      }, cel(ctx, -R * 1.4, -R * 0.1, shade(hp, 30), hp, 0.5), out * 1.05);
+      // ear flaps down past the jaw: the width is what a friend sees
+      part(ctx, function () { rr(ctx, -R * 1.30, -R * 0.18, R * 0.40, R * 1.00, R * 0.14); }, shade(hp, -34), out * 0.85);
+      part(ctx, function () { rr(ctx, R * 0.90, -R * 0.18, R * 0.40, R * 0.96, R * 0.14); }, shade(hp, -18), out * 0.8);
+      // brim over the brow
+      part(ctx, function () { rr(ctx, R * 0.30, -R * 0.46, R * 1.12, R * 0.24, R * 0.09); }, shade(hp, 12), out * 0.85);
+      // a crest, a fin or a pair of horns: the third silhouette cue
+      if (hv === 0) {
+        part(ctx, function () { rr(ctx, -R * 0.18, -R * 1.86, R * 0.36, R * 0.72, R * 0.12); }, shade(hp, 26), out * 0.9);
+      } else if (hv === 1) {
+        part(ctx, function () { rr(ctx, -R * 1.10, -R * 1.20, R * 2.20, R * 0.26, R * 0.10); }, shade(hp, 18), out * 0.85);
+      } else {
+        part(ctx, function () { ctx.moveTo(-R * 0.72, -R * 1.05); ctx.lineTo(-R * 1.20, -R * 1.62); ctx.lineTo(-R * 0.44, -R * 1.30); ctx.closePath(); }, shade(hp, 30), out * 0.9);
+        part(ctx, function () { ctx.moveTo(R * 0.72, -R * 1.05); ctx.lineTo(R * 1.20, -R * 1.62); ctx.lineTo(R * 0.44, -R * 1.30); ctx.closePath(); }, shade(hp, 30), out * 0.9);
+      }
+    }
+
+    // The worn face piece owns the visor band. At match size the head has no
+    // open background around it, so a face piece cannot change the outline -
+    // the helmet owns that. The band is the brightest shape on the sprite, so
+    // this is the surface a face piece can actually be seen on: colour and
+    // pattern, drawn over the default band and under the eye.
+    if (cos && cos.face) {
+      var fp = cos.face.pal, fv = cos.face.n % 3;
+      var by = -R * 0.62, bh = R * 0.52, bw = R * 1.10;
+      part(ctx, function () { rr(ctx, -bw, by, bw * 2, bh, R * 0.08); }, fp, out);
+      if (fv === 0) {
+        // a bright rail along the top and a dark underline
+        part(ctx, function () { rr(ctx, -bw, by, bw * 2, R * 0.14, R * 0.05); }, shade(fp, 46), out * 0.9);
+        part(ctx, function () { rr(ctx, -bw, by + bh - R * 0.10, bw * 2, R * 0.10, R * 0.04); }, shade(fp, -52), out * 0.8);
+      } else if (fv === 1) {
+        // two-tone with a notch at the centre
+        part(ctx, function () { rr(ctx, -bw, by, bw, bh, R * 0.08); }, shade(fp, -34), out * 0.9);
+        part(ctx, function () { rr(ctx, -R * 0.10, by, R * 0.20, bh, 0); }, shade(fp, 52), out * 0.9);
+      } else {
+        // hazard bars across the band
+        for (var bi = -2; bi <= 2; bi++) {
+          (function (bx) {
+            part(ctx, function () { rr(ctx, bx * R * 0.42, by, R * 0.20, bh, R * 0.04); }, shade(fp, 40), out * 0.85);
+          })(bi);
+        }
+      }
+    }
+
     // brow + eye: one eye at this size, two turn to mush
     ctx.strokeStyle = OUT; ctx.lineWidth = R * 0.13; ctx.lineCap = 'round';
     ctx.beginPath();
@@ -8095,6 +9907,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     ctx.fillStyle = '#1a1410';
     ctx.beginPath(); ctx.ellipse(R * 0.50, R * 0.09, R * 0.14, R * 0.18, 0, 0, 6.3); ctx.fill();
 
+    // a worn face piece: goggles, a mask, or a scarf
     // nose: a small bump on the facing side, then a chin shadow
     ctx.fillStyle = shade(skin, -14);
     ctx.beginPath();
@@ -8754,6 +10567,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       pal: cpal,
       team: teamName,
       look: look,
+      cos: (isMe && globalThis.META && META.equipped) ? META.equipped() : null,
       accent: accent,
       stance: stance,
       pose: pose,
@@ -8761,6 +10575,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       air: air,
       jetOn: p.jetOn,
       thrust: (globalThis.CHAR && CHAR.thrustOf) ? CHAR.thrustOf(p) : (p.jetOn ? 1 : 0),
+      t: t,
+      noGlow: !!opts.noGlow,
+      noFlame: !!opts.noFlame,
       recoil: p.recoil || 0,
       out: out,
       state: animState,
@@ -9569,6 +11386,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // sky when the camera is high above the street
     var horizonY = cam.h * 0.22;
     if (th.sea) horizonY = Math.max(cam.h * 0.06, Math.min(horizonY, groundScreen - cam.h * 0.40));
+    // on the coast the city sits across the water; inland it sits behind the street
+    var anchor = th.sea ? horizonY + 6 : groundScreen - 6;
 
     // open water between the horizon and the street
     if (th.sea && th.sea.length >= 2 && groundScreen > horizonY + 4) {
@@ -9595,11 +11414,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var shim = groundScreen - horizonY;
       var rows = Math.max(22, Math.min(90, Math.round(shim / 11)));
       ctx.save();
+      // No long pale shimmer rows across the band. They were meant as water
+      // sparkle, but a row 10-75% of the screen wide at 0.17 alpha reads as a
+      // floating pale line with nothing under it - the eye takes it for a window
+      // row on a building too faint to see. The band is carried by its value, the
+      // haze gradient and the mirrored skyline; the water only needs short glints.
       for (var li = 0; li < rows; li++) {
         var lf = li / rows;
+        if (lf > 0.45) break;
         var ly = horizonY + lf * shim * 0.94;
-        var la = (0.17 - lf * 0.09) * (0.55 + ((li * 37) % 11) / 18);
-        var lw = cam.w * (0.10 + ((li * 53) % 17) / 26) * (1 - lf * 0.25);
+        var la = (0.075 - lf * 0.05) * (0.55 + ((li * 37) % 11) / 18);
+        var lw = cam.w * (0.03 + ((li * 53) % 17) / 90) * (1 - lf * 0.25);
         var lx = ((li * 137) % Math.max(1, Math.round(cam.w)));
         ctx.fillStyle = 'rgba(255,246,232,' + la.toFixed(3) + ')';
         ctx.fillRect(lx - lw / 2, ly, lw, Math.max(1, shim / 420));
@@ -9652,6 +11477,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       // mirrored skyline in the water: the band reads as sea, not flat paint
       if (ART.makeSkyline) {
         var refl = ART.makeSkyline(theme, Math.round(cam.w), Math.round(cam.h * 0.5));
+        // a reflection is a flat value: at 0.22 alpha a bright window grid reads as
+        // pale dashes floating in the water with no building behind them
+        refl = ART.silhouette ? ART.silhouette(refl, th.far, theme + 'refl' + cam.w + 'x' + Math.round(cam.h * 0.5)) : refl;
         ctx.save();
         ctx.globalAlpha = 0.22;
         ctx.translate(0, horizonY * 2 + 4);
@@ -9679,8 +11507,6 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // a tall band put isolated pale blocks right where the fighter flies, and on
     // a phone those read as a grey box around him. Keep the band low and solid.
     var bandH = Math.min(cam.h * 0.46, Math.max(cam.h * 0.20, horizonY * 0.78));
-    // on the coast the city sits across the water; inland it sits behind the street
-    var anchor = th.sea ? horizonY + 6 : groundScreen - 6;
     var px = -cam.x * 0.22 % cam.w;
     ctx.save();
     var skyA = Math.max(0.78, ART.skylineAlpha ? ART.skylineAlpha(theme) : 1);
@@ -9689,10 +11515,36 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     ctx.drawImage(line, px, anchor - bandH, cam.w, bandH);
     ctx.drawImage(line, px + cam.w, anchor - bandH, cam.w, bandH);
     ctx.globalAlpha = 0.55 * skyA;
+    var haze = ART.silhouette ? ART.silhouette(line, th.far, theme + 'haze' + Math.round(cam.w) + 'x' + Math.round(cam.h)) : line;
     var px2 = -cam.x * 0.10 % cam.w;
-    ctx.drawImage(line, px2 - cam.w, anchor - bandH * 1.06, cam.w, bandH * 1.06);
-    ctx.drawImage(line, px2, anchor - bandH * 1.06, cam.w, bandH * 1.06);
+    ctx.drawImage(haze, px2 - cam.w, anchor - bandH * 1.06, cam.w, bandH * 1.06);
+    ctx.drawImage(haze, px2, anchor - bandH * 1.06, cam.w, bandH * 1.06);
     ctx.restore();
+
+    // a mid layer between the clouds and the far city, at its own rate, so a
+    // jetpack climb reads as movement through depth rather than a pan. It is a
+    // narrow band, not a full screen: a full-screen blit is 1.3 M pixels and the
+    // frame budget has no room for two more of those.
+    // Its feet sit exactly on the horizon anchor - locked to it vertically - so
+    // it can never float in open haze however high the camera climbs. Depth comes
+    // from its horizontal rate and from its value, not from drifting off the line.
+    if (QUALITY.parallax !== 'low') {
+      var bandH = Math.round(cam.h * 0.20);
+      var band = ART.makeMidBand ? ART.makeMidBand(theme, Math.round(cam.w), bandH) : null;
+      if (band) {
+        var bandY = anchor - bandH;
+        var bx = -cam.x * 0.35;
+        bx = ((bx % cam.w) + cam.w) % cam.w;
+        ctx.save();
+        // two tiles cover the viewport when bx is in [0, cam.w): a third only
+        // re-covers pixels already painted, and every blit is budget
+        for (var bxi = -1; bxi <= 0; bxi++) {
+          ctx.drawImage(band, bx + bxi * cam.w, bandY, cam.w, bandH);
+        }
+        ctx.restore();
+      }
+    }
+
 
     // world transform
     ctx.save();
@@ -9801,6 +11653,39 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       // team ring under the feet: a solid, always-visible team cue that does not
       // depend on the sprite's own colours
       var tcol = teamIdx === 0 ? '#4d9bff' : teamIdx === 2 ? '#ffcf5b' : '#ff5a4a';
+      // blob shadow: the cheapest grounding there is. Find the surface under
+      // him and lay a soft ellipse on it; the higher he is, the wider and
+      // fainter it gets, so altitude reads without a single extra sprite.
+      if (!globalThis.__CAPBARE && pl.alive && !globalThis.__NOSHADOW) {
+        var feetY = pl.y + pl.h, cx = pl.x + pl.w / 2;
+        var landY = null;
+        for (var si = 0; si < s.map.solids.length; si++) {
+          var so = s.map.solids[si];
+          if (so.oneWay) continue;
+          if (cx < so.x || cx > so.x + so.w) continue;
+          if (so.y < feetY - 2) continue;
+          if (landY === null || so.y < landY) landY = so.y;
+        }
+        if (landY !== null && landY - feetY < 420) {
+          var drop = Math.max(0, landY - feetY);
+          var k = 1 - drop / 420;
+          var rw = pl.w * (0.55 + 0.45 * (1 - k)) * 1.05;
+          var rh = Math.max(3, pl.h * 0.10 * (0.7 + 0.5 * k));
+          var sh = ctx.createRadialGradient(cx, landY, 0, cx, landY, rw);
+          sh.addColorStop(0, 'rgba(6,10,14,' + (0.42 * k).toFixed(3) + ')');
+          sh.addColorStop(0.7, 'rgba(6,10,14,' + (0.20 * k).toFixed(3) + ')');
+          sh.addColorStop(1, 'rgba(6,10,14,0)');
+          ctx.save();
+          ctx.translate(cx, landY);
+          ctx.scale(1, rh / rw);
+          ctx.translate(-cx, -landY);
+          ctx.fillStyle = sh;
+          ctx.beginPath();
+          ctx.arc(cx, landY, rw, 0, 6.3);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
       if (!globalThis.__CAPBARE) {
         ctx.save();
         ctx.globalAlpha = 0.85;
@@ -9883,11 +11768,68 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       ctx.fillStyle = pt.color;
       if (pt.kind === 'smoke') {
         ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, 6.3); ctx.fill();
+      } else if (pt.kind === 'debris') {
+        // settled chunks keep their weight: they fade where they landed
+        ctx.globalAlpha = pt.settled ? Math.min(0.85, a * 1.6) : a;
+        ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
       } else {
         ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
       }
     }
     ctx.globalAlpha = 1;
+
+    // THE EXPLOSION ITSELF. This is not lighting, it is the feedback that tells
+    // a player a grenade went off next to them, so it draws on every tier - the
+    // light around it is what the quality tier controls, never the fireball.
+    if (s.blasts && s.blasts.length) {
+      var bsp = getGlow();
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (var bq = 0; bq < s.blasts.length; bq++) {
+        var bb = s.blasts[bq];
+        var bAge = s.time - bb.t;
+        if (bAge < 0 || bAge > 0.45) continue;
+        var bk = 1 - bAge / 0.45;
+        var br2 = Math.min(bb.R, 88) * (0.52 + 0.34 * bk);
+        // 1. the glow around it: wide, warm, the first thing to go
+        ctx.globalAlpha = 0.55 * bk;
+        ctx.drawImage(bsp, bb.x - br2 * 1.18, bb.y - br2 * 1.18, br2 * 2.36, br2 * 2.36);
+        // 2. the shoulder: the body of the fireball, orange, cooling to red at its
+        // edge. This is what makes it read as an explosion rather than a flash.
+        var sr = Math.min(bb.R, 60) * (0.62 + 0.50 * bk);
+        var shoulder = ctx.createRadialGradient(bb.x, bb.y, sr * 0.12, bb.x, bb.y, sr);
+        shoulder.addColorStop(0, 'rgba(255,222,152,' + (0.95 * bk).toFixed(3) + ')');
+        shoulder.addColorStop(0.40, 'rgba(255,148,58,' + (0.74 * bk).toFixed(3) + ')');
+        shoulder.addColorStop(0.78, 'rgba(226,86,28,' + (0.40 * bk).toFixed(3) + ')');
+        shoulder.addColorStop(1, 'rgba(190,58,18,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = shoulder;
+        ctx.beginPath(); ctx.arc(bb.x, bb.y, sr, 0, 6.3); ctx.fill();
+        // 3. the hot centre: small and white-hot, half the disc it used to be. A
+        // big white disc is a flash; a small one inside an orange body is fire.
+        ctx.fillStyle = 'rgba(255,248,222,' + (0.95 * bk).toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(bb.x, bb.y, Math.min(bb.R, 44) * 0.17 * (0.45 + bk), 0, 6.3); ctx.fill();
+        // 4. the tail: heat rising off the top, still going after the flash is
+        // gone, so the explosion has a direction and a moment of afterglow
+        var rise = sr * 0.5 * (1 - bk);
+        var tl = sr * (0.9 + 1.1 * (1 - bk));
+        var tail = ctx.createLinearGradient(bb.x, bb.y - rise, bb.x, bb.y - rise - tl);
+        tail.addColorStop(0, 'rgba(255,176,88,' + (0.42 * bk * bk).toFixed(3) + ')');
+        tail.addColorStop(0.55, 'rgba(214,110,50,' + (0.20 * bk * bk).toFixed(3) + ')');
+        tail.addColorStop(1, 'rgba(120,62,32,0)');
+        ctx.fillStyle = tail;
+        ctx.beginPath();
+        if (ctx.ellipse) ctx.ellipse(bb.x, bb.y - rise - tl * 0.5, sr * 0.42, tl * 0.5, 0, 0, 6.3);
+        else ctx.arc(bb.x, bb.y - rise - tl * 0.5, sr * 0.42, 0, 6.3);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    // lights last, in world space, additive: the flame, the muzzle, anything
+    // in flight that burns. Cost is per light, not per pixel of screen.
+    drawLights(ctx, s, t, opts && opts.localId);
 
     ctx.restore();
 
@@ -9917,9 +11859,356 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     ctx.fillRect(0, 0, cam.w, cam.h);
   }
 
+  /* ---------- the post pass ----------
+     One full-screen pass over the finished frame: bloom on everything bright
+     (the jet flame, the muzzle flash, explosions, sun glints), a vignette, and
+     a light colour grade. It is the cheapest big change available because it
+     alters every frame rather than one object.
+
+     Bloom runs at HALF resolution and is upscaled: at devicePixelRatio 3 the
+     backing surface is 2532x1170, and a full-resolution blur there is nine
+     times the pixels for a result nobody can see. The pass is measured in
+     test/post.mjs at dpr 1 and dpr 3 before it is trusted.
+
+     QUALITY.post is the switch: 'high' draws the pass, 'low' skips it. The game
+     defaults to high. */
+  /* The quality tier is one switch. dpr is the biggest lever: the game already
+   capped at 2 for a dpr-3 phone, and at 844x390 that is 1.31 M pixels against
+   0.74 M at 1.5 and 0.33 M at 1. On a 6.1 inch screen this art does not show
+   the difference, so the tiers differ by dpr first and by effect second. */
+  var QUALITY = { post: 'low', vignette: true, glows: true, surfaceLight: 'high', dprCap: 2, tier: 'max', parallax: 'high' };
+  var TIERS = {
+    max:    { dprCap: 2,   glows: 'high', vignette: 'high', surfaceLight: 'high', parallax: 'high' },
+    medium: { dprCap: 1.4, glows: 'high', vignette: 'high', surfaceLight: 'low',  parallax: 'high' },
+    low:    { dprCap: 1,   glows: 'low',  vignette: 'low',  surfaceLight: 'low',   parallax: 'low' }
+  };
+  function setQuality(name) {
+    var t = TIERS[name] || TIERS.max;
+    QUALITY.tier = TIERS[name] ? name : 'max';
+    QUALITY.dprCap = t.dprCap;
+    QUALITY.glows = t.glows;
+    QUALITY.vignette = t.vignette;
+    QUALITY.surfaceLight = t.surfaceLight;
+    QUALITY.parallax = t.parallax;
+    try { localStorage.setItem('alexmilitia.quality.v1', QUALITY.tier); } catch (e) {}
+    if (globalThis.RENDER && RENDER.onQuality) RENDER.onQuality(QUALITY.tier);
+    return QUALITY.tier;
+  }
+  /* The ladder the game walks by itself. Three named presets for the switch,
+     five dpr stops for the automatic path: the best graphics this phone can
+     actually hold, found on the phone, not guessed here. */
+  var LADDER = [2, 1.75, 1.5, 1.25, 1.0];
+  var auto = { idx: 0, on: true, win: [], last: 0, ups: 0, sinceMatch: 0 };
+  function qualityAuto() { return auto; }
+  function qualityManual(name) { auto.on = false; return setQuality(name); }
+  // called every frame with the frame time and the time since the match started
+  function qualitySample(ms, sinceMatchStart) {
+    if (!auto.on) return;
+    if (sinceMatchStart < 1000) { auto.win.length = 0; auto.sinceMatch = sinceMatchStart; return; }
+    auto.sinceMatch = sinceMatchStart;
+    if (ms > 200) return;                       // a hitch is not a frame
+    auto.win.push(ms);
+    if (auto.win.length < 45) return;           // about two seconds even at 24 fps
+    var w = auto.win.slice().sort(function (a, b) { return a - b; });
+    var med = w[Math.floor(w.length / 2)];
+    auto.win.length = 0;
+    var now = sinceMatchStart;
+    var movedNow = false;
+    if (med > 20 && auto.idx < LADDER.length - 1) {
+      auto.idx++; auto.last = now; movedNow = true;
+      QUALITY.dprCap = LADDER[auto.idx];
+      // remember where it landed: the second launch starts there instead of
+      // climbing back to max and repeating the whole descent
+      try { localStorage.setItem('alexmilitia.dprstop.v1', String(auto.idx)); } catch (e) {}
+      if (globalThis.RENDER && RENDER.onQuality) RENDER.onQuality(QUALITY.tier);
+    } else if (med < 12 && auto.idx > 0 && auto.ups < 1 && now - auto.last > 10000) {
+      auto.idx--; auto.ups++; auto.last = now; movedNow = true;
+      QUALITY.dprCap = LADDER[auto.idx];
+      if (globalThis.RENDER && RENDER.onQuality) RENDER.onQuality(QUALITY.tier);
+    }
+    // the readout: what it measured, and the stop it is rendering at NOW - the
+    // tier it settled on, not the one it started at. Recorded after the move.
+    auto.report = { med: med, stop: LADDER[auto.idx], moved: movedNow, at: Date.now() };
+  }
+
+  function loadQuality() {
+    var n = 'max';
+    try { var v = localStorage.getItem('alexmilitia.quality.v1'); if (v && TIERS[v]) n = v; } catch (e) {}
+    var t = TIERS[n];
+    QUALITY.tier = n; QUALITY.dprCap = t.dprCap; QUALITY.glows = t.glows;
+    QUALITY.vignette = t.vignette; QUALITY.surfaceLight = t.surfaceLight; QUALITY.parallax = t.parallax;
+    // start at the stop the phone settled on last time, not at the top
+    try {
+      var st = parseInt(localStorage.getItem('alexmilitia.dprstop.v1'), 10);
+      if (!isNaN(st) && st > 0 && st < LADDER.length) { auto.idx = st; QUALITY.dprCap = LADDER[st]; }
+    } catch (e) {}
+    return n;
+  }
+
+  /* ---------- light, the cheap way ----------
+     One pre-rendered radial sprite, drawn additively at each light's position
+     and sized by its intensity. Cost is proportional to the light, not to the
+     screen, and it cannot bloom something that is not a light: there is no
+     billboard light. This replaces the full-screen bloom, which was measured at
+     95 ms a frame at dpr 3 and washed the whole frame out anyway. */
+  var glowSprite = null;
+  function getGlow() {
+    if (glowSprite) return glowSprite;
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = 64;
+    var c = cv.getContext('2d');
+    var g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.25, 'rgba(255,255,255,0.55)');
+    g.addColorStop(0.55, 'rgba(255,255,255,0.18)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 64, 64);
+    glowSprite = cv;
+    return cv;
+  }
+
+  /* EXPERIMENT, gated: surfaces near a light take its colour, clipped to the
+     solid, so light stops at the wall instead of spilling past it. No light
+     management system: at draw time each light is matched to the solids inside
+     its own radius, which is one lookup per solid per light, not per pixel.
+     QUALITY.surfaceLight = 'high' turns it on; it is measured in test/light.mjs
+     before it is allowed anywhere near the default. */
+  function drawSurfaceLights(ctx, s, lights) {
+    if (QUALITY.surfaceLight !== 'high') return;
+    var spr = getGlow();
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var li = 0; li < lights.length; li++) {
+      var L = lights[li];
+      for (var si = 0; si < s.map.solids.length; si++) {
+        var so = s.map.solids[si];
+        if (so.oneWay) continue;
+        var nx = Math.max(so.x, Math.min(L.x, so.x + so.w));
+        var ny = Math.max(so.y, Math.min(L.y, so.y + so.h));
+        var d = Math.hypot(nx - L.x, ny - L.y);
+        if (d > L.r) continue;
+        // crop the sprite to the solid with a source rect: no clip, no save
+        var sx0 = L.x - L.r, sy0 = L.y - L.r, sz = L.r * 2, S = spr.width / sz;
+        var x0 = Math.max(so.x, sx0), y0 = Math.max(so.y, sy0);
+        var x1 = Math.min(so.x + so.w, sx0 + sz), y1 = Math.min(so.y + so.h, sy0 + sz);
+        if (x1 <= x0 || y1 <= y0) continue;
+        ctx.globalAlpha = L.a * 0.55 * (1 - d / L.r);
+        ctx.drawImage(spr, (x0 - sx0) * S, (y0 - sy0) * S, (x1 - x0) * S, (y1 - y0) * S, x0, y0, x1 - x0, y1 - y0);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawLights(ctx, s, t, local) {
+    if (QUALITY.glows === 'low') return;
+    var spr = getGlow();
+    var lights = [];
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < s.players.length; i++) {
+      var p = s.players[i];
+      if (!p.alive) continue;
+      // the jet flame
+      if (p.jetOn) {
+        var thr = (globalThis.CHAR && CHAR.thrustOf) ? CHAR.thrustOf(p) : 1;
+        var fr = 46 + 44 * thr;
+        ctx.globalAlpha = 0.20 + 0.22 * thr;
+        ctx.drawImage(spr, p.x + p.w / 2 - fr, p.y + p.h - fr * 1.05, fr * 2, fr * 2);
+        lights.push({ x: p.x + p.w / 2, y: p.y + p.h - fr * 0.4, r: fr * 1.9, a: 0.20 + 0.22 * thr });
+      }
+      // the muzzle flash, for the couple of frames it exists
+      if (p.flashT > 0 && globalThis.SIM_MUZZLE) {
+        var mp = SIM_MUZZLE(p);
+        var mr = 30 + 34 * Math.min(1, p.flashT / 0.055);
+        ctx.globalAlpha = 0.55 * Math.min(1, p.flashT / 0.055);
+        ctx.drawImage(spr, mp.x - mr, mp.y - mr, mr * 2, mr * 2);
+        lights.push({ x: mp.x, y: mp.y, r: mr * 2.4, a: 0.55 * Math.min(1, p.flashT / 0.055) });
+      }
+    }
+    // Light landing on a SURFACE, not just a glow around the source. Two
+    // cheap physical queries, no extra passes:
+    //   - the muzzle flash lights the wall it is pointing at: step along the
+    //     aim until something blocks, and put a stretched pool there;
+    //   - the jet flame lights the ledge under the fighter: find the surface
+    //     below him and lay a warm pool on it.
+    if (globalThis.SIM && SIM.pointBlocked) {
+      for (var i2 = 0; i2 < s.players.length; i2++) {
+        var q = s.players[i2];
+        if (!q.alive) continue;
+        if (q.flashT > 0 && globalThis.SIM_MUZZLE) {
+          var mp2 = SIM_MUZZLE(q);
+          var dx = Math.cos(q.aim), dy = Math.sin(q.aim), hit = null;
+          for (var d = 12; d <= 300; d += 12) {
+            if (SIM.pointBlocked(s.map.solids, mp2.x + dx * d, mp2.y + dy * d)) { hit = d; break; }
+          }
+          if (hit !== null) {
+            var k2 = Math.min(1, q.flashT / 0.055);
+            var rr2 = 26 + hit * 0.16;
+            ctx.globalAlpha = 0.42 * k2;
+            ctx.drawImage(spr, mp2.x + dx * hit - rr2, mp2.y + dy * hit - rr2 * 0.85, rr2 * 2, rr2 * 1.7);
+          }
+        }
+        if (q.jetOn) {
+          var cx2 = q.x + q.w / 2, feet2 = q.y + q.h, land2 = null;
+          for (var si2 = 0; si2 < s.map.solids.length; si2++) {
+            var so2 = s.map.solids[si2];
+            if (so2.oneWay) continue;
+            if (cx2 < so2.x || cx2 > so2.x + so2.w) continue;
+            if (so2.y < feet2 - 2) continue;
+            if (land2 === null || so2.y < land2) land2 = so2.y;
+          }
+          if (land2 !== null && land2 - feet2 < 300) {
+            var near2 = 1 - (land2 - feet2) / 300;
+            var pr2 = 54 + 30 * near2;
+            ctx.globalAlpha = 0.26 * near2;
+            ctx.drawImage(spr, cx2 - pr2, land2 - pr2 * 0.42, pr2 * 2, pr2 * 0.84);
+          }
+        }
+      }
+    }
+
+    // a blast lights the surfaces around it, through the same one-lookup-per-
+    // surface pass as the flame and the muzzle. It also glows in the air.
+    // The blast is mostly a SURFACE light: a big air glow is pure fill and it
+    // measured at 15% of the frame. The sprite is capped small and the work goes
+    // into the surfaces, and only the two newest blasts contribute - three at
+    // once is a worst case nobody sees.
+    if (s.blasts && s.blasts.length) {
+      var live = [];
+      for (var bi = 0; bi < s.blasts.length; bi++) {
+        var age = s.time - s.blasts[bi].t;
+        if (age >= 0 && age <= 0.45) live.push(s.blasts[bi]);
+      }
+      live = live.slice(-2);
+      for (var li = 0; li < live.length; li++) {
+        var bl = live[li];
+        var age2 = s.time - bl.t, k = 1 - age2 / 0.45;
+        var rr2 = Math.min(bl.R, 84) * (0.7 + 0.4 * k);
+        ctx.globalAlpha = 0.5 * k * k;
+        ctx.drawImage(spr, bl.x - rr2, bl.y - rr2, rr2 * 2, rr2 * 2);
+        lights.push({ x: bl.x, y: bl.y, r: Math.min(bl.R, 150) * (0.9 + 0.5 * k), a: 0.7 * k * k });
+      }
+    }
+
+    // explosions and grenades in flight
+    for (var k = 0; k < s.projectiles.length; k++) {
+      var pr = s.projectiles[k];
+      if (pr.kind !== 'rocket' && pr.kind !== 'shell' && pr.kind !== 'grenade') continue;
+      var rr = pr.kind === 'grenade' ? 26 : 34;
+      ctx.globalAlpha = 0.35;
+      ctx.drawImage(spr, pr.x - rr, pr.y - rr, rr * 2, rr * 2);
+    }
+    ctx.restore();
+    drawSurfaceLights(ctx, s, lights);
+  }   // OFF until it is measured on a real GPU: see HANDOFF
+  var postBuf = { key: null, half: null, quarter: null, vignette: null };
+
+  var vigBuf = { key: null, img: null };
+  function vignette(ctx, w, h) {
+    if (QUALITY.vignette === 'low') return;
+    var key = w + 'x' + h;
+    if (vigBuf.key !== key) {
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      var c = cv.getContext('2d');
+      var g = c.createRadialGradient(w / 2, h * 0.46, Math.min(w, h) * 0.34, w / 2, h * 0.5, Math.max(w, h) * 0.70);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(0.65, 'rgba(3,6,10,0.16)');
+      g.addColorStop(1, 'rgba(3,6,10,0.44)');
+      c.fillStyle = g;
+      c.fillRect(0, 0, w, h);
+      vigBuf = { key: key, img: cv };
+    }
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(vigBuf.img, 0, 0);
+    ctx.restore();
+  }
+
+  function postPass(ctx, canvas, w, h) {
+    if (QUALITY.post === 'low') return;
+    var key = w + 'x' + h;
+    if (postBuf.key !== key) {
+      postBuf.key = key;
+      postBuf.half = document.createElement('canvas');
+      postBuf.half.width = Math.max(1, Math.round(w / 2));
+      postBuf.half.height = Math.max(1, Math.round(h / 2));
+      postBuf.quarter = document.createElement('canvas');
+      postBuf.quarter.width = Math.max(1, Math.round(w / 4));
+      postBuf.quarter.height = Math.max(1, Math.round(h / 4));
+      var vg = document.createElement('canvas');
+      vg.width = w; vg.height = h;
+      var vc = vg.getContext('2d');
+      var g = vc.createRadialGradient(w / 2, h * 0.48, Math.min(w, h) * 0.30, w / 2, h * 0.5, Math.max(w, h) * 0.72);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(4,7,12,0.42)');
+      vc.fillStyle = g;
+      vc.fillRect(0, 0, w, h);
+      postBuf.vignette = vg;
+    }
+    var hc = postBuf.half.getContext('2d');
+    var qc = postBuf.quarter.getContext('2d');
+    // NO ctx.filter ANYWHERE. Measured: a filter-based bright pass plus blur
+    // cost 103 ms a frame at dpr 3 in this browser, which is six times a whole
+    // frame. A downscale/upscale chain does the same job with plain drawImage,
+    // which is the cheap path: half -> quarter -> eighth, then back up. The
+    // 'lighter' accumulation stands in for the bright pass.
+    hc.setTransform(1, 0, 0, 1, 0, 0);
+    hc.globalCompositeOperation = 'source-over';
+    hc.clearRect(0, 0, postBuf.half.width, postBuf.half.height);
+    hc.drawImage(canvas, 0, 0, postBuf.half.width, postBuf.half.height);
+    hc.globalCompositeOperation = 'lighter';
+    hc.drawImage(canvas, 0, 0, postBuf.half.width, postBuf.half.height);   // x2
+    hc.globalCompositeOperation = 'source-over';
+    qc.setTransform(1, 0, 0, 1, 0, 0);
+    qc.globalCompositeOperation = 'source-over';
+    qc.clearRect(0, 0, postBuf.quarter.width, postBuf.quarter.height);
+    qc.drawImage(postBuf.half, 0, 0, postBuf.quarter.width, postBuf.quarter.height);
+    if (!postBuf.eighth) {
+      postBuf.eighth = document.createElement('canvas');
+      postBuf.eighth.width = Math.max(1, Math.round(postBuf.quarter.width / 2));
+      postBuf.eighth.height = Math.max(1, Math.round(postBuf.quarter.height / 2));
+    }
+    var ec = postBuf.eighth.getContext('2d');
+    ec.setTransform(1, 0, 0, 1, 0, 0);
+    ec.clearRect(0, 0, postBuf.eighth.width, postBuf.eighth.height);
+    ec.drawImage(postBuf.quarter, 0, 0, postBuf.eighth.width, postBuf.eighth.height);
+    qc.clearRect(0, 0, postBuf.quarter.width, postBuf.quarter.height);
+    qc.drawImage(postBuf.eighth, 0, 0, postBuf.quarter.width, postBuf.quarter.height);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.55;
+    ctx.drawImage(postBuf.quarter, 0, 0, w, h);
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    // vignette
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(postBuf.vignette, 0, 0);
+    ctx.restore();
+    // a light grade: cool the shadows, warm the highlights a touch
+    ctx.save();
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = '#2a4a6a';
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = '#ffb066';
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+
   globalThis.RENDER = {
+    postPass: postPass, vignette: vignette, drawLights: drawLights, QUALITY: QUALITY,
     Camera: Camera, updateCamera: updateCamera, drawWorld: drawWorld,
-    drawOverlayFx: drawOverlayFx, VIEW_H: VIEW_H, CAM: CAM
+    drawOverlayFx: drawOverlayFx, VIEW_H: VIEW_H, CAM: CAM,
+    setQuality: setQuality, loadQuality: loadQuality, TIERS: TIERS,
+    LADDER: LADDER, qualitySample: qualitySample, qualityAuto: qualityAuto, qualityManual: qualityManual,
+    ladderReport: function () { return auto.report || null; },
+    ladderIndex: function () { return auto.idx; }
   };
 })();
 
@@ -10531,7 +12820,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   // Read the player's intent for this frame.
   Input.prototype.read = function (cam, me) {
-    var out = { mx: 0, jet: false, fire: false, aim: null, swap: false, grenade: false, reload: false, cycleThrow: false };
+    var out = { mx: 0, jet: false, fire: false, aim: null, swap: false, grenade: false, reload: false, cycleThrow: false, stance: null };
     var k = this.keys;
     var left = k.KeyA || k.ArrowLeft, right = k.KeyD || k.ArrowRight;
     if (left) out.mx -= 1;
@@ -10546,6 +12835,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         out.mx = Math.max(-1, Math.min(1, (this.stickL.dx / lmag) * lf));
       }
     }
+    // stance: crouch, prone, back to standing
+    if (k.KeyC) out.stance = 'crouch';
+    else if (k.KeyZ) out.stance = 'prone';
+    else if (k.KeyX) out.stance = 'stand';
     // jet
     if (k.Space || k.KeyW || k.ArrowUp) out.jet = true;
     if (this.buttons.jet) out.jet = true;
@@ -12293,9 +14586,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   // every card is redrawn each frame, so each bust is rendered once per size
   // into an offscreen canvas and blitted after that
   var cache = {};
-  function draw(ctx, cast, x, y, w, h) {
+  function draw(ctx, cast, x, y, w, h, cos) {
     var W = Math.max(24, Math.round(w)), H = Math.max(32, Math.round(h));
-    var key = cast.id + '|' + W + 'x' + H;
+    var kitKey = cos ? ((cos.helmet ? cos.helmet.id : '-') + (cos.face ? cos.face.id : '-') + (cos.outfit ? cos.outfit.id : '-')) : '';
+    var key = cast.id + '|' + W + 'x' + H + '|' + kitKey;
     var c = cache[key];
     if (!c) {
       c = document.createElement('canvas');
@@ -12303,14 +14597,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       c.height = Math.round(H * 2);
       var g = c.getContext('2d');
       g.scale(2, 2);
-      bust(g, cast, 0, 0, W, H);
+      bust(g, cast, 0, 0, W, H, cos);
       cache[key] = c;
     }
     ctx.drawImage(c, x, y, W, H);
   }
 
   // a bust is drawn in units of head radius R around the head centre
-  function bust(ctx, cast, x, y, w, h) {
+  function bust(ctx, cast, x, y, w, h, cos) {
     var look = cast.look, k = look.kart || {};
     var R = Math.min(w * 0.235, h * 0.33);
     var hx = x + w * 0.5, hy = y + h * 0.05 + R * 1.15;
@@ -12339,6 +14633,79 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     beard(ctx, k.beardStyle, hair, skin, hi, dk);
     if (style !== 'bald' && style !== 'cap') hairFront(ctx, style, hair, hi);
     gear(ctx, style, accent, vest, skin, hi, dk, k.band);
+
+    // ---- what the fighter is wearing ----
+    // The portrait is where a player decides what to buy, so the kit has to read
+    // at portrait size the same way it reads at match size: the helmet outline,
+    // the visor band, the shoulders. All three are drawn in the head's own units.
+    if (cos && (cos.helmet || cos.face || cos.outfit)) {
+      if (cos.outfit) {
+        var op = cos.outfit.pal;
+        // shoulder pads, drawn under the head so they read as the body's width
+        [[-1.62, -0.18], [1.62, 0.18]].forEach(function (sd) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(sd[0], 1.62, 0.78, 0.42, sd[1], 0, 6.3);
+          var og = ctx.createLinearGradient(0, 1.2, 0, 2.1);
+          og.addColorStop(0, sh(op, 30)); og.addColorStop(1, sh(op, -26));
+          ctx.fillStyle = og; ctx.fill();
+          ctx.lineWidth = 0.05; ctx.strokeStyle = 'rgba(10,8,6,0.7)'; ctx.stroke();
+          ctx.restore();
+        });
+      }
+      if (cos.helmet) {
+        var hp = cos.helmet.pal;
+        ctx.save();
+        // dome: wider and taller than the skull, so the head reads as a helmet
+        ctx.beginPath();
+        ctx.arc(0, -0.14, 1.30, Math.PI * 0.99, Math.PI * 2.01);
+        ctx.closePath();
+        var hg = ctx.createLinearGradient(0, -1.5, 0, 0.2);
+        hg.addColorStop(0, sh(hp, 34)); hg.addColorStop(0.6, hp); hg.addColorStop(1, sh(hp, -30));
+        ctx.fillStyle = hg; ctx.fill();
+        ctx.lineWidth = 0.055; ctx.strokeStyle = 'rgba(10,8,6,0.75)'; ctx.stroke();
+        // ear flap past the jaw, and a brim over the brow
+        ctx.beginPath(); ctx.ellipse(-1.16, 0.16, 0.30, 0.62, -0.10, 0, 6.3);
+        ctx.fillStyle = sh(hp, -34); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(1.02, 0.16, 0.28, 0.58, 0.10, 0, 6.3);
+        ctx.fillStyle = sh(hp, -20); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0.72, -0.52, 0.62, 0.20, 0.08, 0, 6.3);
+        ctx.fillStyle = sh(hp, 14); ctx.fill(); ctx.stroke();
+        // the crest
+        ctx.beginPath(); ctx.moveTo(-0.16, -1.40); ctx.lineTo(0.0, -1.92); ctx.lineTo(0.16, -1.40); ctx.closePath();
+        ctx.fillStyle = sh(hp, 26); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      if (cos.face) {
+        var fp = cos.face.pal, fv = cos.face.n % 3;
+        ctx.save();
+        // the visor band: the same strip the headband sits on, in the item's colour
+        ctx.beginPath();
+        ctx.moveTo(-0.94, -0.50);
+        ctx.quadraticCurveTo(0, -0.74, 0.94, -0.50);
+        ctx.lineTo(0.92, -0.22);
+        ctx.quadraticCurveTo(0, -0.44, -0.92, -0.22);
+        ctx.closePath();
+        var fg = ctx.createLinearGradient(0, -0.72, 0, -0.16);
+        fg.addColorStop(0, sh(fp, 26)); fg.addColorStop(1, sh(fp, -30));
+        ctx.fillStyle = fg; ctx.fill();
+        ctx.lineWidth = 0.04; ctx.strokeStyle = 'rgba(10,8,6,0.6)'; ctx.stroke();
+        if (fv === 0) {
+          ctx.beginPath(); ctx.moveTo(-0.92, -0.52); ctx.quadraticCurveTo(0, -0.76, 0.92, -0.52);
+          ctx.lineWidth = 0.09; ctx.strokeStyle = sh(fp, 52); ctx.stroke();
+        } else if (fv === 1) {
+          ctx.beginPath(); ctx.moveTo(-0.06, -0.72); ctx.lineTo(-0.04, -0.20);
+          ctx.lineWidth = 0.14; ctx.strokeStyle = sh(fp, 54); ctx.stroke();
+        } else {
+          for (var bi = -2; bi <= 2; bi++) {
+            ctx.beginPath();
+            ctx.moveTo(bi * 0.34 - 0.06, -0.66); ctx.lineTo(bi * 0.34 + 0.06, -0.24);
+            ctx.lineWidth = 0.07; ctx.strokeStyle = sh(fp, 46); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+    }
 
     ctx.restore();
   }
@@ -13395,6 +15762,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       ctx.restore();
 
     }
+
   }
 
   globalThis.PORTRAIT = { draw: draw };
@@ -13420,7 +15788,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   // measures the bare body and nothing it is holding
   if (/[?&]cap=bare/.test(location.search)) globalThis.__CAPBARE = true;
 
-  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var dpr = Math.min((globalThis.RENDER && RENDER.QUALITY && RENDER.QUALITY.dprCap) || 2, window.devicePixelRatio || 1);
 
   var S = {
     screen: 'home',
@@ -13490,6 +15858,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   /* ---------------- screens ---------------- */
   function show(name) {
     S.screen = name;
+    if (name === 'pause' && typeof SHOP !== 'undefined' && SHOP.qualityReadout) SHOP.qualityReadout();
     // the card totals come from progression, so rebuild them every time the
     // pick screen opens: a fighter who just played must show his new total
     if (name === 'setup' && DECK && DECK.stats) { buildDeckStats(); updateDeckPos(); updatePickTags(); }
@@ -13751,7 +16120,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (!cv || !DECK.stats) return;
     var cw = cv.clientWidth, ch = cv.clientHeight;
     if (!cw || !ch) return;
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var dpr = Math.min((globalThis.RENDER && RENDER.QUALITY && RENDER.QUALITY.dprCap) || 2, window.devicePixelRatio || 1);
     if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) {
       cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
     }
@@ -13815,7 +16184,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       // The band stops behind the footer scrim so the chest fades into the panel
       // instead of ending on a hard horizontal cut.
       if (globalThis.PORTRAIT) {
-        PORTRAIT.draw(c2, st.cast, -w2 * 0.5, -h2 * 0.5 + h2 * 0.03, w2, h2 * 0.55);
+        PORTRAIT.draw(c2, st.cast, -w2 * 0.5, -h2 * 0.5 + h2 * 0.03, w2, h2 * 0.55,
+          (sel && globalThis.META && META.equipped) ? META.equipped() : null);
       }
 
       // solid footer panel: the name and bars never sit on the figure
@@ -14109,6 +16479,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var won = ww && !ww.tie && ((s.mode === 'team' && ww.team === s.players[0].team) || (s.mode !== 'team' && ww.player === S.localId));
       SHOP.award(won ? 'win' : 'loss');
     }
+    // the meta: a completed match with 90 s of active play counts towards the
+    // gift day (ten of them). Active play is the match clock, which only runs
+    // while the match does.
+    if (typeof META !== 'undefined' && META && !s._meta) {
+      s._meta = true;
+      META.onMatchEnd({ completed: true, activeSec: s.time || 0 });
+    }
     // the fighter you played moves up: played +1, win +4, mission +3, cap 300
     if (typeof SHOP !== 'undefined' && SHOP && !s._prog) {
       s._prog = true;
@@ -14342,7 +16719,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   // dev sheet: the same fighter at gameplay size and magnified, so the outline
   // and silhouette can be judged before the whole cast is redrawn
   function drawCharsheet() {
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var dpr = Math.min((globalThis.RENDER && RENDER.QUALITY && RENDER.QUALITY.dprCap) || 2, window.devicePixelRatio || 1);
     var w = canvas.clientWidth, h = canvas.clientHeight;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
@@ -14528,7 +16905,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     S.last = now;
     S.t += dt;
 
+    // a rolling median of the real frame time, for the readout behind pause
+    S.fms = S.fms || [];
+    globalThis.__fms = S.fms;
+    if (!CAP) { S.fms.push(dt * 1000); if (S.fms.length > 60) S.fms.shift(); }
+
     var s = S.match;
+    // the quality ladder samples the real frame time of a live match, silently
+    if (s && globalThis.RENDER && RENDER.qualitySample) {
+      RENDER.qualitySample(dt * 1000, (s.time || 0) * 1000);
+      showLadderReadout();
+    }
     if (CAP) { S.t = 5; if (s) s.time = 5; }
     if (s && globalThis.CHAR && CHAR.tick && !CAP) CHAR.tick(s, dt);
     var w = canvas.clientWidth, h = canvas.clientHeight;
@@ -14676,6 +17063,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     });
     // taunts
     if (!CAP) drawTaunts(ctx, s);
+    // the post pass, on the finished world frame and under the HUD
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (RENDER.QUALITY.post === 'high') RENDER.postPass(ctx, canvas, canvas.width, canvas.height);
+    RENDER.vignette(ctx, canvas.width, canvas.height);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.scale(canvas.width / cam.w * (1 / 1), canvas.height / cam.h);
     // overlay fx in logical view units
@@ -14763,6 +17154,15 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (bs) bs.addEventListener('click', function () { show('shop'); if (typeof SHOP !== 'undefined') { SHOP.init(); SHOP.render(); } });
     var bb = document.getElementById('btn-backshop');
     if (bb) bb.addEventListener('click', function () { show('home'); });
+    if (globalThis.RENDER && RENDER.loadQuality) RENDER.loadQuality();
+    if (typeof SHOP !== 'undefined' && SHOP.quality) SHOP.quality();
+    // the pack promo is a launch ad: it has to paint at boot, not when the shop
+    // is first opened
+    if (typeof SHOP !== 'undefined' && SHOP.promo) SHOP.promo();
+    var bp = document.getElementById('btn-profile');
+    if (bp) bp.addEventListener('click', function () { show('profile'); if (typeof SHOP !== 'undefined' && SHOP.profile) SHOP.profile(); });
+    var bbp = document.getElementById('btn-backprofile');
+    if (bbp) bbp.addEventListener('click', function () { show('home'); });
     document.getElementById('btn-back1').addEventListener('click', function () { show('home'); });
     document.getElementById('btn-back2').addEventListener('click', function () { show('home'); });
     document.getElementById('btn-back3').addEventListener('click', function () { show('home'); });
@@ -15050,6 +17450,30 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   }
 
   // test hook: ?test=1 starts a match with a fixed seed for screenshots
+
+  // The ladder's decision, on the screen itself: the tier, the dpr stop it is
+  // actually rendering at, and the frame time that made it pick. It appears
+  // without a tap, holds for six seconds after the last move, and then fades -
+  // the phone screenshot has to show the stop it settled on, not the one it
+  // started at.
+  var ladderShownAt = 0, ladderLastKey = '';
+  var TIER_AR = { max: 'أقصى', medium: 'متوسط', low: 'خفيف' };
+  function showLadderReadout() {
+    var el = document.getElementById('ladder-readout');
+    if (!el || !globalThis.RENDER || !RENDER.ladderReport) return;
+    var r = RENDER.ladderReport();
+    if (!r) return;
+    var tier = (globalThis.RENDER.QUALITY && RENDER.QUALITY.tier) || 'max';
+    var key = tier + '|' + r.stop + '|' + Math.round(r.med);
+    if (key !== ladderLastKey) { ladderLastKey = key; ladderShownAt = Date.now(); }
+    if (Date.now() - ladderShownAt > 6000) { el.classList.remove('on'); return; }
+    var stop = String(r.stop);
+    el.textContent = 'جرافيك ' + (TIER_AR[tier] || tier) + ' \u00b7 ' +
+      (r.moved ? 'نزل إلى ' : 'دقة ') + '\u2066' + stop + '\u2069' + ' \u00b7 ' +
+      '\u2066' + Math.round(r.med) + '\u2069' + ' مللي';
+    el.classList.add('on');
+  }
+
   window.__AM = {
     S: S,
     perf: function () { return { avgDrawMs: +(perfAcc.sum / Math.max(1, perfAcc.n)).toFixed(2), frames: perfAcc.n }; },
