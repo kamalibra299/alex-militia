@@ -4271,6 +4271,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (spots[2]) s.pickups[spots[2].i].kind = 'sniper';
   }
 
+  var SETTLE_DWELL = 3.2;   // seconds a landed chunk stays on the ground
   function addParticle(s, p) { if (s.particles.length < 700) s.particles.push(p); }
 
   function burst(s, x, y, n, color, spd, life, size) {
@@ -4296,6 +4297,34 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         size: rnd(1.6, 3.4), grav: 1500, kind: 'debris', solid: true
       });
     }
+  }
+
+  // Dust: the ground answering the blast. Unlike a spark it does not fly, it
+  // rolls out low, slows against the road and hangs there, so the place the
+  // grenade went off stays marked for a couple of seconds after the fire is
+  // gone. Kept separate from smoke() on purpose: smoke() is also the bullet
+  // trail, and a long-lived bullet trail would flood the particle array under
+  // sustained fire.
+  function dust(s, x, y, n) {
+    var floor = floorUnder(s, x, y);
+    for (var i = 0; i < n; i++) {
+      addParticle(s, {
+        x: x + rnd(-26, 26), y: Math.min(floor - rnd(0, 10), y), vx: rnd(-150, 150), vy: rnd(-70, -6),
+        life: rnd(1.6, 2.6), max: 2.6, color: 'rgba(196,180,158,0.42)',
+        size: rnd(9, 18), grav: 90, kind: 'dust', floor: floor
+      });
+    }
+  }
+
+  // the first surface under a point, so dust knows where the ground is
+  function floorUnder(s, x, y) {
+    var best = s.map.groundY;
+    for (var i = 0; i < s.map.solids.length; i++) {
+      var so = s.map.solids[i];
+      if (so.oneWay) continue;
+      if (x > so.x && x < so.x + so.w && so.y >= y && so.y < best) best = so.y;
+    }
+    return best;
   }
 
   function smoke(s, x, y, n, color) {
@@ -4355,6 +4384,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     debris(s, x, y, 6);
     burst(s, x, y, 14, '#fff0c4', 340, 0.35, 4);
     smoke(s, x, y, 8);
+    dust(s, x, y, 10);
     s.shake = Math.max(s.shake, 12);
     // a blast is a light source for the renderer: position, radius, birth time
     s.blasts = s.blasts || [];
@@ -4383,7 +4413,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   function pruneBlasts(s) {
     if (!s.blasts || !s.blasts.length) return;
     var keep = [];
-    for (var i = 0; i < s.blasts.length; i++) if (s.time - s.blasts[i].t < 0.45) keep.push(s.blasts[i]);
+    // the record outlives the fireball by 0.10 s so the rising tail can be the
+    // last warm thing on screen; the fireball itself is drawn only to 0.45
+    for (var i = 0; i < s.blasts.length; i++) if (s.time - s.blasts[i].t < 0.55) keep.push(s.blasts[i]);
     s.blasts = keep;
   }
 
@@ -4978,6 +5010,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       p.vy += (p.grav || 0) * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.kind === 'smoke') { p.vx *= 0.96; p.vy *= 0.96; p.size += dt * 14; }
+      else if (p.kind === 'dust') {
+        p.vx *= 0.94; p.vy *= 0.94; p.size += dt * 9;
+        if (p.y > p.floor) { p.y = p.floor; p.vy = 0; p.vx *= 0.86; }
+      }
       else if (p.settled) { p.vx *= 0.80; p.vy = 0; }
       else {
         p.vx *= 0.99;
@@ -4987,7 +5023,15 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
           p.vy = -p.vy * 0.38;
           p.vx *= 0.55;
           p.bounces = (p.bounces || 0) + 1;
-          if (Math.abs(p.vy) < 90 || p.bounces > 2) { p.settled = true; p.vy = 0; p.vx = 0; }
+          if (Math.abs(p.vy) < 90 || p.bounces > 2) {
+            p.settled = true; p.vy = 0; p.vx = 0;
+            /* A chunk that has landed stays landed. Before this it kept the
+               flight life it was born with (1.1-1.9 s) and vanished about a
+               second after hitting the road, so the ground was clean two
+               seconds after a grenade. It now holds at full weight for most of
+               SETTLE_DWELL and fades over the last of it. */
+            if (p.life < SETTLE_DWELL) { p.life = SETTLE_DWELL; p.max = SETTLE_DWELL; }
+          }
         }
       }
     }
@@ -5283,7 +5327,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     damage: damage, getPlayer: getPlayer, hasLOS: hasLOS, aimAssist: aimAssist, muzzlePoint: muzzlePoint,
     shotClear: shotClear, pointBlocked: pointBlocked, explode: explode,
     JET_MAX: JET_MAX, PW: PW, PH: PH,
-    burst: burst, smoke: smoke
+    burst: burst, smoke: smoke, dust: dust, floorUnder: floorUnder
   };
 })();
 
@@ -11761,12 +11805,35 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     }
 
     // particles
+    /* Dust is drawn from one cached soft sprite, not as a filled circle. A flat
+       alpha inside ctx.arc() gives every puff a crisp rim, and ten of them over
+       the road read as circles rather than as a cloud - the strip showed that
+       immediately. One 64 px radial-gradient sprite, tinted by its own alpha,
+       is soft on all sides and costs one drawImage per particle. */
+    var dustSprite = null;
+    function getDustSprite() {
+      if (dustSprite) return dustSprite;
+      var S = 64;
+      var cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+      var dc = cv.getContext('2d');
+      var dg = dc.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+      dg.addColorStop(0, 'rgba(208,192,168,0.95)');
+      dg.addColorStop(0.45, 'rgba(190,172,148,0.42)');
+      dg.addColorStop(1, 'rgba(170,152,128,0)');
+      dc.fillStyle = dg; dc.fillRect(0, 0, S, S);
+      dustSprite = cv;
+      return cv;
+    }
     for (var qi = 0; qi < s.particles.length; qi++) {
       var pt = s.particles[qi];
       var a = Math.max(0, pt.life / pt.max);
       ctx.globalAlpha = pt.kind === 'smoke' ? a * 0.55 : a;
       ctx.fillStyle = pt.color;
-      if (pt.kind === 'smoke') {
+      if (pt.kind === 'dust') {
+        var dsp = getDustSprite();
+        ctx.globalAlpha = a * 0.68;
+        ctx.drawImage(dsp, pt.x - pt.size, pt.y - pt.size * 0.72, pt.size * 2, pt.size * 1.44);
+      } else if (pt.kind === 'smoke') {
         ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, 6.3); ctx.fill();
       } else if (pt.kind === 'debris') {
         // settled chunks keep their weight: they fade where they landed
@@ -11788,40 +11855,70 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       for (var bq = 0; bq < s.blasts.length; bq++) {
         var bb = s.blasts[bq];
         var bAge = s.time - bb.t;
-        if (bAge < 0 || bAge > 0.45) continue;
-        var bk = 1 - bAge / 0.45;
-        var br2 = Math.min(bb.R, 88) * (0.52 + 0.34 * bk);
-        // 1. the glow around it: wide, warm, the first thing to go
-        ctx.globalAlpha = 0.55 * bk;
-        ctx.drawImage(bsp, bb.x - br2 * 1.18, bb.y - br2 * 1.18, br2 * 2.36, br2 * 2.36);
-        // 2. the shoulder: the body of the fireball, orange, cooling to red at its
-        // edge. This is what makes it read as an explosion rather than a flash.
+        if (bAge < 0) continue;
+        /* Two lives, not one. The fireball is feedback: bright, short, gone by
+           0.45 s. The tail is the afterglow that says which way the heat went,
+           and it has to OUTLIVE the flash - while the flash is up it is the
+           brightest thing in the frame and the tail cannot be seen at all.
+           The old curve was alpha falling as the square of the fireball's
+           remaining life, which put the tail at 2% by 0.35 s and culled the
+           whole blast at 0.45: it was in the code and never on the screen.
+           Measured, not guessed - test/blasttail.mjs, and the strip at
+           0.08/0.20/0.35/0.50 in the handoff. */
+        var FIRE = 0.45, TAIL = 0.55;
+        if (bAge > TAIL) continue;
+        var bk = Math.max(0, 1 - bAge / FIRE);
         var sr = Math.min(bb.R, 60) * (0.62 + 0.50 * bk);
-        var shoulder = ctx.createRadialGradient(bb.x, bb.y, sr * 0.12, bb.x, bb.y, sr);
-        shoulder.addColorStop(0, 'rgba(255,222,152,' + (0.95 * bk).toFixed(3) + ')');
-        shoulder.addColorStop(0.40, 'rgba(255,148,58,' + (0.74 * bk).toFixed(3) + ')');
-        shoulder.addColorStop(0.78, 'rgba(226,86,28,' + (0.40 * bk).toFixed(3) + ')');
-        shoulder.addColorStop(1, 'rgba(190,58,18,0)');
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = shoulder;
-        ctx.beginPath(); ctx.arc(bb.x, bb.y, sr, 0, 6.3); ctx.fill();
-        // 3. the hot centre: small and white-hot, half the disc it used to be. A
-        // big white disc is a flash; a small one inside an orange body is fire.
-        ctx.fillStyle = 'rgba(255,248,222,' + (0.95 * bk).toFixed(3) + ')';
-        ctx.beginPath(); ctx.arc(bb.x, bb.y, Math.min(bb.R, 44) * 0.17 * (0.45 + bk), 0, 6.3); ctx.fill();
-        // 4. the tail: heat rising off the top, still going after the flash is
-        // gone, so the explosion has a direction and a moment of afterglow
-        var rise = sr * 0.5 * (1 - bk);
-        var tl = sr * (0.9 + 1.1 * (1 - bk));
-        var tail = ctx.createLinearGradient(bb.x, bb.y - rise, bb.x, bb.y - rise - tl);
-        tail.addColorStop(0, 'rgba(255,176,88,' + (0.42 * bk * bk).toFixed(3) + ')');
-        tail.addColorStop(0.55, 'rgba(214,110,50,' + (0.20 * bk * bk).toFixed(3) + ')');
-        tail.addColorStop(1, 'rgba(120,62,32,0)');
-        ctx.fillStyle = tail;
-        ctx.beginPath();
-        if (ctx.ellipse) ctx.ellipse(bb.x, bb.y - rise - tl * 0.5, sr * 0.42, tl * 0.5, 0, 0, 6.3);
-        else ctx.arc(bb.x, bb.y - rise - tl * 0.5, sr * 0.42, 0, 6.3);
-        ctx.fill();
+        if (bAge <= FIRE) {
+          var br2 = Math.min(bb.R, 88) * (0.52 + 0.34 * bk);
+          // 1. the glow around it: wide, warm, the first thing to go
+          ctx.globalAlpha = 0.55 * bk;
+          ctx.drawImage(bsp, bb.x - br2 * 1.18, bb.y - br2 * 1.18, br2 * 2.36, br2 * 2.36);
+          // 2. the shoulder: the body of the fireball, orange, cooling to red at
+          // its edge. This is what makes it read as an explosion, not a flash.
+          var shoulder = ctx.createRadialGradient(bb.x, bb.y, sr * 0.12, bb.x, bb.y, sr);
+          shoulder.addColorStop(0, 'rgba(255,222,152,' + (0.95 * bk).toFixed(3) + ')');
+          shoulder.addColorStop(0.40, 'rgba(255,148,58,' + (0.74 * bk).toFixed(3) + ')');
+          shoulder.addColorStop(0.78, 'rgba(226,86,28,' + (0.40 * bk).toFixed(3) + ')');
+          shoulder.addColorStop(1, 'rgba(190,58,18,0)');
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = shoulder;
+          ctx.beginPath(); ctx.arc(bb.x, bb.y, sr, 0, 6.3); ctx.fill();
+          // 3. the hot centre: small and white-hot. A big white disc is a flash;
+          // a small one inside an orange body is fire.
+          ctx.fillStyle = 'rgba(255,248,222,' + (0.95 * bk).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(bb.x, bb.y, Math.min(bb.R, 44) * 0.17 * (0.45 + bk), 0, 6.3); ctx.fill();
+        }
+        // 4. the tail: heat rising off the top. It grows the whole time it is
+        // alive and it is the last warm thing in the frame, so the explosion has
+        // a direction and a moment of afterglow after the flash has gone.
+        if (!globalThis.__NOTAIL) {
+          var tp = bAge / TAIL;
+          var ta = 0.50 * Math.pow(1 - tp, 0.6);
+          var rise = sr * 0.5 * tp;
+          var tl = sr * (0.9 + 1.1 * tp);
+          // A plume, not an egg. Four soft puffs climbing the same axis, each a
+          // radial gradient with its own fade, so there is no path edge anywhere
+          // in it. The single-ellipse version with a linear gradient left hard
+          // left and right edges and read as a lens hanging in the air.
+          for (var pj = 0; pj < 4; pj++) {
+            var pf = pj / 3;                       // 0 at the base, 1 at the tip
+            var py = bb.y - rise - tl * (0.10 + 0.80 * pf);
+            var prx = sr * (0.40 - 0.16 * pf) * (0.75 + 0.25 * (1 - tp));
+            var pry = prx * (1.15 + 0.55 * pf);
+            var pa = ta * (0.85 - 0.55 * pf);
+            ctx.save();
+            ctx.translate(bb.x, py);
+            ctx.scale(prx, pry);
+            var pg = ctx.createRadialGradient(0, 0, 0.02, 0, 0, 1);
+            pg.addColorStop(0, 'rgba(255,186,104,' + pa.toFixed(3) + ')');
+            pg.addColorStop(0.5, 'rgba(226,124,58,' + (pa * 0.45).toFixed(3) + ')');
+            pg.addColorStop(1, 'rgba(150,70,34,0)');
+            ctx.fillStyle = pg;
+            ctx.beginPath(); ctx.arc(0, 0, 1, 0, 6.3); ctx.fill();
+            ctx.restore();
+          }
+        }
       }
       ctx.restore();
       ctx.globalAlpha = 1;
