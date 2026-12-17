@@ -15640,7 +15640,9 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
      five dpr stops for the automatic path: the best graphics this phone can
      actually hold, found on the phone, not guessed here. */
   var LADDER = [2, 1.75, 1.5, 1.25, 1.0];
-  var auto = { idx: 0, on: true, win: [], last: 0, ups: 0, sinceMatch: 0 };
+  // start one stop below the top: the first frame a player ever sees should be
+  // smooth, and the ladder earns its way up rather than stuttering its way down
+  var auto = { idx: 1, on: true, win: [], last: 0, ups: 0, sinceMatch: 0 };
   function qualityAuto() { return auto; }
   function qualityManual(name) { auto.on = false; return setQuality(name); }
   // called every frame with the frame time and the time since the match started
@@ -15663,7 +15665,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       // climbing back to max and repeating the whole descent
       try { localStorage.setItem('alexmilitia.dprstop.v1', String(auto.idx)); } catch (e) {}
       if (globalThis.RENDER && RENDER.onQuality) RENDER.onQuality(QUALITY.tier);
-    } else if (med < 12 && auto.idx > 0 && auto.ups < 1 && now - auto.last > 10000) {
+    } else if (med < 12 && auto.idx > 0 && auto.ups < LADDER.length && now - auto.last > 6000) {
       auto.idx--; auto.ups++; auto.last = now; movedNow = true;
       QUALITY.dprCap = LADDER[auto.idx];
       if (globalThis.RENDER && RENDER.onQuality) RENDER.onQuality(QUALITY.tier);
@@ -15678,6 +15680,13 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     try { var v = localStorage.getItem('alexmilitia.quality.v1'); if (v && TIERS[v]) n = v; } catch (e) {}
     var t = TIERS[n];
     QUALITY.tier = n; QUALITY.dprCap = t.dprCap; QUALITY.glows = t.glows;
+    // the automatic ladder owns the resolution: it starts one stop below the
+    // top (or where it last settled) and steps from there
+    try {
+      var st = localStorage.getItem('alexmilitia.dprstop.v1');
+      if (st !== null) auto.idx = Math.max(0, Math.min(LADDER.length - 1, parseInt(st, 10) || 0));
+    } catch (e) {}
+    if (auto.on) QUALITY.dprCap = LADDER[auto.idx];
     QUALITY.vignette = t.vignette; QUALITY.surfaceLight = t.surfaceLight; QUALITY.parallax = t.parallax;
     // start at the stop the phone settled on last time, not at the top
     try {
@@ -22022,11 +22031,20 @@ module.exports = QRCode;
   }
 
   /* ---------------- canvas sizing ---------------- */
+  function currentDpr() {
+    return Math.min((globalThis.RENDER && RENDER.QUALITY && RENDER.QUALITY.dprCap) || 2, window.devicePixelRatio || 1);
+  }
   function resize() {
+    // the ladder can step while the game is running, so the device pixel ratio
+    // is read every time rather than once at boot: without this the quality
+    // steps changed the effects but never the resolution, which is the one
+    // thing that actually protects a phone
+    dpr = currentDpr();
     var w = canvas.clientWidth, h = canvas.clientHeight;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
   }
+  if (globalThis.RENDER) { RENDER.onQuality = function () { resize(); }; resize(); }
   window.addEventListener('resize', function () { resize(); });
   window.addEventListener('orientationchange', function () { setTimeout(function () { resize(); }, 250); });
 
@@ -23375,7 +23393,7 @@ module.exports = QRCode;
   /* ?fps=1 puts live frame times on the screen: p50, p95 and worst, big enough
      to read in a screenshot. It is a measuring instrument for a real phone, not
      a feature, so it exists only behind the URL flag. */
-  var FPSBOX = null, FPSWIN = [];
+  var FPSBOX = null, FPSWIN = [], FPSHITCH = [];
   if (/[?&]fps=1/.test(location.search)) {
     FPSBOX = document.createElement('div');
     FPSBOX.style.cssText = 'position:fixed;left:8px;top:8px;z-index:9999;padding:6px 9px;border-radius:6px;' +
@@ -23383,6 +23401,7 @@ module.exports = QRCode;
     FPSBOX.textContent = 'measuring...';
     document.body.appendChild(FPSBOX);
     globalThis.FPSREPORT = function () { return fpsStats(); };
+    globalThis.FPSHITCHES = function () { return FPSHITCH; };
   }
   function fpsStats() {
     if (!FPSWIN.length) return null;
@@ -23393,12 +23412,24 @@ module.exports = QRCode;
 
   function frame(ts) {
     requestAnimationFrame(frame);
+    // the backing store follows the ladder: if a step changed the ratio, or the
+    // window changed size, fix it here rather than waiting for a resize event
+    var wantW = Math.round(canvas.clientWidth * currentDpr());
+    if (canvas.clientWidth && canvas.width !== wantW) resize();
     var now = ts / 1000;
     var dt = S.last ? Math.min(0.05, now - S.last) : 0.016;
     if (FPSBOX && ts) {
       var raw = ts - (frame._prev || ts);
       frame._prev = ts;
       if (raw > 0 && raw < 500) FPSWIN.push(raw);
+      if (raw >= 100 && FPSHITCH.length < 40) {
+        // what was running when a frame took a tenth of a second: a hitch is
+        // not a slow frame and the only way to know its cause is to record it
+        FPSHITCH.push({ ms: +raw.toFixed(1), screen: String(S.screen),
+          film: !!(document.getElementById('videoGate') || {}).classList && document.getElementById('videoGate').classList.contains('on'),
+          smoke: !!(document.getElementById('smokeGate') || {}).classList && document.getElementById('smokeGate').classList.contains('on'),
+          at: +(ts / 1000).toFixed(2) });
+      }
       if (FPSWIN.length > 900) FPSWIN.shift();
       if (!frame._paint || ts - frame._paint > 500) {
         frame._paint = ts;
