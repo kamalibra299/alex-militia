@@ -829,6 +829,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     fireBtn: { ar: 'اضرب', en: 'Fire', ru: 'Огонь' },
     armorGone: { ar: 'الدرع اتكسر', en: 'armour broken', ru: 'броня пробита' },
     level: { ar: 'المستوى', en: 'Level', ru: 'Уровень' },
+    toNext: { ar: 'للمستوى الجاي', en: 'to next level', ru: 'до след. уровня' },
     xpGain: { ar: 'خبرة النهارده', en: 'experience', ru: 'опыт' },
     controlsScheme: { ar: 'طريقة التحكم', en: 'Control scheme', ru: 'Схема управления' },
     schemePubg: { ar: 'بابجي', en: 'PUBG style', ru: 'Как в PUBG' },
@@ -1516,10 +1517,11 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   /* ---------------- character progression ----------------
      Every fighter starts at a card total of exactly 100. Playing moves that
      one fighter up: a win +4, a mission +3, a match played +1 even on a loss.
-     The total is capped at 300, about 45 to 50 matches. The four bars keep
+     The cap is 4320 XP, which is level 1800 on the curve in main.js: about a
+     thousand matches for one fighter to see the top of it. The four bars keep
      their share as the total climbs and the signature share grows by up to
      six points by 300, so a maxed fighter is still himself. */
-  var PROG = { win: 4, mission: 3, played: 1, cap: 200 };
+  var PROG = { win: 4, mission: 3, played: 1, cap: 4320 };
 
   function progress(castId) {
     load();
@@ -1706,8 +1708,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       // the family id is itself a weapon id GUNART can draw, so all ten families
       // get their own silhouette; the old table covered six and the other four
       // fell back to a grey disc
-      var gunId = b.fam || (globalThis.GUNART && GUNART.familyOf(id) ? id : null);
-      var pic = (gunId && globalThis.GUNART) ? GUNART.icon(gunId, 104, 46) : null;
+      // the weapon itself: its family, its mark's furniture and its own finish
+      var pic = (globalThis.GUNART && b) ? GUNART.icon(b, 92, 32) : null;
       if (!pic) { pic = icon(b, 64); }
       pic.className = 'shwpic';
       art.appendChild(pic);
@@ -3977,7 +3979,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     SNIPER:  { len: 100, thick: 12, grip: 0.14, gripY: 0.82, cal: 0.736, calL: 1.00, span: [-0.74, 0.66] },
     LMG:     { len: 82, thick: 21, grip: 0.14, gripY: 1.95, cal: 0.807, calL: 0.988, span: [-0.80, 1.26] },
     LAUNCHER:{ len: 74, thick: 26, grip: 0.20, gripY: 0.95, cal: 0.980, calL: 0.980, span: [-0.95, 1.30] },
-    FLAME:   { len: 56, thick: 15, grip: 0.22, gripY: 1.55, cal: 0.900, calL: 1.000, span: [-0.80, 1.95] }
+    FLAME:   { len: 56, thick: 15, grip: 0.22, gripY: 1.55, cal: 0.900, calL: 1.000, span: [-0.80, 1.95] },
+    /* three invented families. They sit beside the conventional ones, on the
+       same anatomy grid and at the same forty-pixel read: a weapon a player has
+       not seen in this shop, that he can still name at card size. */
+    COIL:    { len: 78, thick: 17, grip: 0.16, gripY: 0.85, cal: 0.860, calL: 1.000, span: [-0.90, 1.10] },
+    DOUBLE:  { len: 50, thick: 26, grip: 0.18, gripY: 1.10, cal: 1.000, calL: 0.990, span: [-0.80, 1.10] },
+    RAIL:    { len: 92, thick: 18, grip: 0.15, gripY: 0.90, cal: 0.780, calL: 1.000, span: [-0.90, 1.00] }
   };
 
   // every weapon that is a long gun, by its actual gameplay role
@@ -4005,6 +4013,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     LMG:      { metal: '#6f7a6a', hi: '#c6d0bd', dk: '#3d463a', poly: '#2c3a2c' },
     LAUNCHER: { metal: '#6b7455', hi: '#c3cdaa', dk: '#3a412c', poly: '#4a5a3a' },
     FLAME:    { metal: '#9a6238', hi: '#e0a86a', dk: '#4d2c18', poly: '#2a2a2e' },
+    COIL:     { metal: '#5c7f93', hi: '#cfeaff', dk: '#26333d', poly: '#1b2229' },
+    DOUBLE:   { metal: '#8a7a5e', hi: '#e6d6b0', dk: '#4a3c26', poly: '#7a4f28' },
+    RAIL:     { metal: '#6a7280', hi: '#dce6f2', dk: '#2a3038', poly: '#20262e' },
     PISTOL:   { metal: '#59606b', hi: '#c2cad6', dk: '#282d34', poly: '#3a414b' }
   };
   var METAL = MATS.AR.metal, METAL_HI = MATS.AR.hi, METAL_DK = MATS.AR.dk;
@@ -4016,6 +4027,72 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   function familyOf(id) { return OF_WEAPON[id] || null; }
 
+  /* ---- one object per weapon ----
+     A family is ten silhouettes, not one. The mark decides the furniture and
+     the proportions (barrel, stock, magazine, muzzle, scope, bipod, drum), the
+     finish decides the colour, and a small per-item jitter in length, stock and
+     magazine makes two marks of the same family different objects rather than
+     one drawing stamped twice. */
+  function hexRgb(h) {
+    h = String(h || '#888888').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return [parseInt(h.substr(0, 2), 16) || 0, parseInt(h.substr(2, 2), 16) || 0, parseInt(h.substr(4, 2), 16) || 0];
+  }
+  function rgbHex(r, g, b) {
+    function c(v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }
+    return '#' + c(r) + c(g) + c(b);
+  }
+  function shadeCol(hex, amt) {
+    var c = hexRgb(hex);
+    if (amt >= 0) return rgbHex(c[0] + (255 - c[0]) * amt / 100, c[1] + (255 - c[1]) * amt / 100, c[2] + (255 - c[2]) * amt / 100);
+    return rgbHex(c[0] * (100 + amt) / 100, c[1] * (100 + amt) / 100, c[2] * (100 + amt) / 100);
+  }
+  function hueShift(hex, deg) {
+    var c = hexRgb(hex);
+    var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), h = 0, sat = 0, l = (mx + mn) / 2;
+    var d = mx - mn;
+    if (d) {
+      sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0));
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+    }
+    h = (h + deg + 360) % 360;
+    function hue2rgb(p, q, t) {
+      if (t < 0) t += 1; if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    }
+    var q2 = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, p2 = 2 * l - q2;
+    var rr = hue2rgb(p2, q2, h / 360 + 1 / 3), gg = hue2rgb(p2, q2, h / 360), bb = hue2rgb(p2, q2, h / 360 - 1 / 3);
+    return rgbHex(rr * 255, gg * 255, bb * 255);
+  }
+  function tintFrom(col) {
+    return { metal: col, hi: shadeCol(col, 38), dk: shadeCol(col, -38), poly: shadeCol(col, -56) };
+  }
+  function applyTint(col) {
+    var t = tintFrom(col);
+    METAL = t.metal; METAL_HI = t.hi; METAL_DK = t.dk; POLY = t.poly;
+  }
+
+  // a weapon id, an arsenal item, or a family id all resolve to what the
+  // drawing needs: family, mark, colour, proportions
+  function itemOf(x) {
+    if (x && typeof x === 'object') {
+      var fam0 = x.art || x.fam;
+      return { fam: FAMILY[fam0] ? fam0 : (OF_WEAPON[fam0] || null), mark: x.markIdx | 0, col: x.col,
+        shape: x.shape || null, id: x.id };
+    }
+    var it = globalThis.ARSENAL && ARSENAL.byId && ARSENAL.byId[x];
+    if (it) return { fam: FAMILY[it.fam] ? it.fam : OF_WEAPON[it.fam], mark: it.markIdx | 0, col: it.col, shape: it.shape || null, id: it.id };
+    return { fam: OF_WEAPON[x] || null, mark: 0, col: null, shape: null, id: x };
+  }
+
+
   function body(fam, H) {
     var f = FAMILY[fam];
     var out = H * 0.042;
@@ -4025,14 +4102,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     return { len: lenW, thick: thickW, out: out, grip: f.grip };
   }
 
-  function muzzleOffset(fam, H) {
+  function muzzleOffset(fam, H, mul) {
     var b = body(fam, H);
-    return ((1 - b.grip) * b.len) / H;
+    return ((1 - b.grip) * b.len * (mul || 1)) / H;
   }
 
-  function muzzleLocal(fam, H) {
+  function muzzleLocal(fam, H, mul) {
     var b = body(fam, H);
-    return { x: (1 - b.grip) * b.len, y: -FAMILY[fam].gripY * b.thick };
+    return { x: (1 - b.grip) * b.len * (mul || 1), y: -FAMILY[fam].gripY * b.thick };
   }
 
   function mount(aim, face, H) {
@@ -4260,19 +4337,218 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     }
   };
 
-  function draw(ctx, id, H, out, recoil, aim) {
-    var fam = familyOf(id);
-    if (!fam) return false;
+  /* ---- the mark's furniture ----
+     Drawn after the family's own body, in the same local units, so one anatomy
+     carries ten visibly different guns: a brake, prongs, a long handguard, a
+     stubby nose, a shroud with a bipod, a skeleton stock, a drum, a scope, a
+     flared brake. Every piece is big enough to read at forty pixels. */
+  function markKit(ctx, L, T, o, mk, it) {
+    var t = T;
+    var shape = it.shape || { mag: 1, rail: 0 };
+    ctx.save();
+    ctx.lineWidth = Math.max(1, o * 0.7);
+    ctx.strokeStyle = '#100e0c';
+    if (mk === 1) {
+      // wall-piercing: a ported brake on the nose
+      ctx.beginPath(); ctx.rect(L - 0.10 * L, -0.34 * t, 0.10 * L, 0.68 * t);
+      ctx.fillStyle = METAL_DK; ctx.fill(); ctx.stroke();
+      for (var s1 = 0; s1 < 2; s1++) {
+        ctx.beginPath(); ctx.rect(L - 0.085 * L, -0.20 * t + s1 * 0.28 * t, 0.055 * L, 0.10 * t);
+        ctx.fillStyle = '#0c0f13'; ctx.fill();
+      }
+    } else if (mk === 2) {
+      // shield-piercing: three prongs and a ring that glows
+      for (var p1 = -1; p1 <= 1; p1++) {
+        ctx.beginPath();
+        ctx.moveTo(L - 0.02 * L, p1 * 0.30 * t);
+        ctx.lineTo(L + 0.09 * L, p1 * 0.42 * t);
+        ctx.lineTo(L - 0.02 * L, p1 * 0.14 * t);
+        ctx.closePath();
+        ctx.fillStyle = METAL_HI; ctx.fill(); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(L - 0.13 * L, 0, 0.22 * t, 0, 6.3);
+      ctx.fillStyle = 'rgba(143,211,255,0.85)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(220,245,255,0.9)'; ctx.stroke();
+    } else if (mk === 3) {
+      // long barrel: a handguard running under the barrel with vent slots
+      ctx.beginPath(); ctx.rect(0.46 * L, 0.02 * t, 0.44 * L, 0.30 * t);
+      ctx.fillStyle = POLY; ctx.fill(); ctx.stroke();
+      for (var v1 = 0; v1 < 3; v1++) {
+        ctx.beginPath(); ctx.rect(0.52 * L + v1 * 0.12 * L, 0.10 * t, 0.07 * L, 0.12 * t);
+        ctx.fillStyle = '#0c0f13'; ctx.fill();
+      }
+    } else if (mk === 4) {
+      // short barrel: a stubby nose and a raked foregrip
+      ctx.beginPath();
+      ctx.moveTo(0.62 * L, 0.30 * t); ctx.lineTo(0.72 * L, 0.30 * t);
+      ctx.lineTo(0.66 * L, 0.86 * t); ctx.lineTo(0.58 * L, 0.80 * t); ctx.closePath();
+      ctx.fillStyle = POLY; ctx.fill(); ctx.stroke();
+    } else if (mk === 5) {
+      // heavy: a barrel shroud and a bipod folded forward
+      ctx.beginPath(); ctx.rect(0.55 * L, -0.34 * t, 0.40 * L, 0.68 * t);
+      ctx.fillStyle = METAL; ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0.86 * L, 0.28 * t); ctx.lineTo(0.99 * L, 0.86 * t);
+      ctx.moveTo(0.86 * L, 0.28 * t); ctx.lineTo(0.74 * L, 0.80 * t);
+      ctx.lineWidth = Math.max(1.5, t * 0.14); ctx.strokeStyle = METAL_DK; ctx.stroke();
+    } else if (mk === 6) {
+      // light body: a skeleton stock cut open, and lightening holes
+      ctx.beginPath(); ctx.rect(0.02 * L, -0.20 * t, 0.30 * L, 0.30 * t);
+      ctx.fillStyle = 'rgba(0,0,0,0)'; ctx.fill();
+      ctx.strokeStyle = '#100e0c'; ctx.lineWidth = Math.max(1, o * 0.9);
+      ctx.beginPath(); ctx.moveTo(0.04 * L, -0.16 * t); ctx.lineTo(0.34 * L, -0.02 * t); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.04 * L, 0.10 * t); ctx.lineTo(0.34 * L, -0.02 * t); ctx.stroke();
+      for (var h1 = 0; h1 < 2; h1++) {
+        ctx.beginPath(); ctx.arc(0.52 * L + h1 * 0.12 * L, 0, 0.10 * t, 0, 6.3);
+        ctx.fillStyle = '#0c0f13'; ctx.fill();
+      }
+    } else if (mk === 7) {
+      // drum: a fat drum under the receiver, wider than the gun is deep
+      var dr = 0.44 * t * (shape.mag || 1);
+      ctx.beginPath(); ctx.arc(0.34 * L, 0.60 * t + dr * 0.5, dr, 0, 6.3);
+      ctx.fillStyle = METAL_DK; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0.34 * L, 0.60 * t + dr * 0.5, dr * 0.55, 0, 6.3);
+      ctx.fillStyle = METAL; ctx.fill();
+      ctx.beginPath(); ctx.arc(0.34 * L, 0.60 * t + dr * 0.5, dr * 0.18, 0, 6.3);
+      ctx.fillStyle = '#0c0f13'; ctx.fill();
+    } else if (mk === 8) {
+      // match grade: a scope on two rings and a cheek riser on the stock
+      ctx.beginPath(); ctx.rect(0.24 * L, -1.06 * t, 0.42 * L, 0.30 * t);
+      ctx.fillStyle = METAL_DK; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.rect(0.24 * L, -1.14 * t, 0.06 * L, 0.46 * t);
+      ctx.fillStyle = METAL_HI; ctx.fill();
+      ctx.beginPath(); ctx.rect(0.58 * L, -1.14 * t, 0.06 * L, 0.46 * t);
+      ctx.fillStyle = METAL_HI; ctx.fill();
+      ctx.beginPath(); ctx.rect(0.04 * L, -0.62 * t, 0.14 * L, 0.30 * t);
+      ctx.fillStyle = POLY; ctx.fill(); ctx.stroke();
+    } else if (mk === 9) {
+      // loud: a flared brake and vent slots along the barrel
+      ctx.beginPath();
+      ctx.moveTo(L - 0.02 * L, -0.24 * t); ctx.lineTo(L + 0.08 * L, -0.52 * t);
+      ctx.lineTo(L + 0.08 * L, 0.52 * t); ctx.lineTo(L - 0.02 * L, 0.24 * t);
+      ctx.closePath();
+      ctx.fillStyle = METAL_DK; ctx.fill(); ctx.stroke();
+      for (var q1 = 0; q1 < 3; q1++) {
+        ctx.beginPath(); ctx.rect(0.62 * L + q1 * 0.10 * L, -0.42 * t, 0.05 * L, 0.16 * t);
+        ctx.fillStyle = '#0c0f13'; ctx.fill();
+      }
+    }
+    // per-item furniture the mark did not already own, so two items of the
+    // same mark are still different objects and not one drawing recoloured
+    if (mk !== 1 && mk !== 2 && mk !== 4 && mk !== 9) {
+      var mz = shape.muz | 0;
+      if (mz === 1) {
+        ctx.beginPath(); ctx.rect(L - 0.05 * L, -0.30 * t, 0.05 * L, 0.60 * t);
+        ctx.fillStyle = METAL_DK; ctx.fill(); ctx.stroke();
+      } else if (mz === 2) {
+        ctx.beginPath();
+        ctx.moveTo(L - 0.03 * L, -0.22 * t); ctx.lineTo(L + 0.06 * L, 0); ctx.lineTo(L - 0.03 * L, 0.22 * t);
+        ctx.closePath(); ctx.fillStyle = METAL_HI; ctx.fill(); ctx.stroke();
+      } else if (mz === 3) {
+        ctx.beginPath(); ctx.rect(L - 0.06 * L, -0.40 * t, 0.06 * L, 0.80 * t);
+        ctx.fillStyle = METAL_DK; ctx.fill(); ctx.stroke();
+      }
+    }
+    if (mk !== 8) {
+      var sc2 = shape.scope | 0;
+      if (sc2 === 1) {
+        ctx.beginPath(); ctx.rect(0.34 * L, -0.92 * t, 0.26 * L, 0.24 * t);
+        ctx.fillStyle = METAL_DK; ctx.fill(); ctx.stroke();
+      } else if (sc2 === 2) {
+        ctx.beginPath(); ctx.rect(0.20 * L, -1.02 * t, 0.10 * L, 0.22 * t);
+        ctx.fillStyle = METAL_DK; ctx.fill(); ctx.stroke();
+      }
+    }
+    if (shape.rail) {
+      // a top rail on half of them: a raised strip the outline follows
+      ctx.beginPath(); ctx.rect(0.14 * L, -0.72 * t, 0.52 * L, 0.14 * t);
+      ctx.fillStyle = METAL_DK; ctx.fill(); ctx.stroke();
+    }
+    if (mk !== 6) {
+      var sk2 = shape.stockKind | 0;
+      if (sk2 === 1) {
+        ctx.beginPath(); ctx.rect(-0.02 * L, -0.44 * t, 0.16 * L, 0.20 * t);
+        ctx.fillStyle = POLY; ctx.fill(); ctx.stroke();
+      } else if (sk2 === 2) {
+        ctx.beginPath();
+        ctx.moveTo(0.02 * L, 0.10 * t); ctx.lineTo(0.14 * L, 0.42 * t);
+        ctx.lineWidth = Math.max(1.5, t * 0.16); ctx.strokeStyle = METAL_DK; ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  DRAW.COIL = function (ctx, L, T, o, sk) {
+    var t = T;
+    ctx.save();
+    // a slim tube, a rear cell, and three glowing rings along the barrel: the
+    // read is "energy", not "rifle with a light on it"
+    part(ctx, function () { box(ctx, 0.02 * L, -0.20 * t, 0.96 * L, 0.40 * t, 0.10 * t); }, METAL, o);
+    part(ctx, function () { box(ctx, 0.02 * L, -0.42 * t, 0.22 * L, 0.84 * t, 0.08 * t); }, POLY, o * 0.9);
+    part(ctx, function () { box(ctx, 0.06 * L, -0.28 * t, 0.14 * L, 0.56 * t, 0.05 * t); }, '#7fe0ff', o * 0.5);
+    for (var i = 0; i < 3; i++) {
+      var rx = (0.34 + i * 0.20) * L;
+      part(ctx, function () { ctx.ellipse(rx, 0, 0.045 * L, 0.46 * t, 0, 0, 6.3); }, i === 1 ? '#9fe9ff' : '#6fc9e8', o * 0.6);
+    }
+    part(ctx, function () { box(ctx, 0.10 * L, 0.20 * t, 0.10 * L, 0.78 * t, 0.05 * t); }, POLY, o * 0.9);
+    part(ctx, function () { box(ctx, 0.86 * L, -0.30 * t, 0.14 * L, 0.60 * t, 0.06 * t); }, METAL_DK, o * 0.8);
+    part(ctx, function () { ctx.rect(0.20 * L, -0.66 * t, 0.10 * L, 0.22 * t); }, METAL_DK, o * 0.6);
+    ctx.restore();
+  };
+
+  DRAW.DOUBLE = function (ctx, L, T, o, sk) {
+    var t = T;
+    ctx.save();
+    // two barrels one over the other and a hinge: a break-action, which is a
+    // shape no other family in the shop has
+    part(ctx, function () { box(ctx, 0.16 * L, -0.62 * t, 0.82 * L, 0.30 * t, 0.06 * t); }, METAL, o);
+    part(ctx, function () { box(ctx, 0.16 * L, -0.26 * t, 0.82 * L, 0.30 * t, 0.06 * t); }, METAL, o);
+    part(ctx, function () { box(ctx, 0.02 * L, -0.50 * t, 0.22 * L, 0.66 * t, 0.08 * t); }, POLY, o * 0.9);
+    part(ctx, function () { ctx.arc(0.20 * L, 0.02 * t, 0.14 * t, 0, 6.3); }, METAL_DK, o * 0.8);
+    part(ctx, function () {
+      ctx.moveTo(-0.02 * L, 0.10 * t); ctx.lineTo(0.10 * L, 0.10 * t);
+      ctx.lineTo(0.06 * L, 0.86 * t); ctx.lineTo(-0.06 * L, 0.78 * t); ctx.closePath();
+    }, POLY, o * 0.9);
+    part(ctx, function () { box(ctx, 0.62 * L, -0.20 * t, 0.10 * L, 0.40 * t, 0.04 * t); }, METAL_HI, o * 0.5);
+    ctx.restore();
+  };
+
+  DRAW.RAIL = function (ctx, L, T, o, sk) {
+    var t = T;
+    ctx.save();
+    // two rails with daylight between them, a wedge nose and a power cell:
+    // a railgun, drawn as a machine rather than a rifle
+    part(ctx, function () { box(ctx, 0.10 * L, -0.46 * t, 0.90 * L, 0.16 * t, 0.04 * t); }, METAL, o);
+    part(ctx, function () { box(ctx, 0.10 * L, 0.10 * t, 0.90 * L, 0.16 * t, 0.04 * t); }, METAL, o);
+    part(ctx, function () {
+      ctx.moveTo(0.96 * L, -0.46 * t); ctx.lineTo(1.02 * L, 0); ctx.lineTo(0.96 * L, 0.26 * t);
+      ctx.lineTo(0.86 * L, 0.26 * t); ctx.lineTo(0.86 * L, -0.46 * t); ctx.closePath();
+    }, METAL_HI, o * 0.7);
+    part(ctx, function () { box(ctx, 0.02 * L, -0.40 * t, 0.16 * L, 0.72 * t, 0.06 * t); }, POLY, o * 0.9);
+    part(ctx, function () { box(ctx, 0.24 * L, 0.24 * t, 0.34 * L, 0.62 * t, 0.08 * t); }, METAL_DK, o * 0.8);
+    part(ctx, function () { box(ctx, 0.28 * L, 0.34 * t, 0.26 * L, 0.20 * t, 0.04 * t); }, '#8fe4ff', o * 0.4);
+    part(ctx, function () { box(ctx, 0.10 * L, 0.20 * t, 0.10 * L, 0.80 * t, 0.05 * t); }, POLY, o * 0.9);
+    ctx.restore();
+  };
+
+  function draw(ctx, id, H, out, recoil, aim, opts) {
+    var it = itemOf(opts && opts.item ? opts.item : id);
+    var fam = it.fam;
+    if (!fam || !FAMILY[fam]) return false;
     setMat(fam);
+    if (it.col) applyTint(it.col);
     var b = body(fam, H);
+    var sh = it.shape || {};
+    var L = b.len * (it.lenMul || sh.len || 1), T = b.thick * (it.thickMul || sh.thick || 1);
     ctx.save();
     ctx.translate(-(recoil || 0) * H * 0.05, 0);
-    ctx.translate(-b.grip * b.len,
-      -(FAMILY[fam].span[0] + FAMILY[fam].span[1]) * 0.5 * b.thick + FAMILY[fam].gripY * b.thick);
+    ctx.translate(-b.grip * L,
+      -(FAMILY[fam].span[0] + FAMILY[fam].span[1]) * 0.5 * T + FAMILY[fam].gripY * T);
     // the stock shortens as the aim leaves horizontal, so nothing sits
     // behind the hand to reach the head
-    var sk = 1 - 0.62 * Math.abs(Math.sin(aim || 0));
-    DRAW[fam](ctx, b.len, b.thick, b.out, sk);
+    var sk = (1 - 0.62 * Math.abs(Math.sin(aim || 0))) * (sh.stock || 1);
+    DRAW[fam](ctx, L, T, b.out, sk);
+    if (it.mark) markKit(ctx, L, T, b.out, it.mark, it);
     ctx.restore();
     return true;
   }
@@ -4283,7 +4559,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
      code, so what a player buys is what he carries. */
   function icon(id, w, h, opts) {
     opts = opts || {};
-    var fam = familyOf(id);
+    var it = itemOf(id);
+    var fam = it.fam;
     if (!fam) return null;
     var T = 480, H = 60, OUT = 1.4;
     var tmp = document.createElement('canvas');
@@ -4292,7 +4569,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     c.save();
     c.translate(T * 0.18, T * 0.5);
     c.scale(2.2, 2.2);
-    draw(c, id, H, OUT, 0, 0);
+    draw(c, id, H, OUT, 0, 0, { item: it });
     c.restore();
     var d = c.getImageData(0, 0, T, T).data;
     var x0 = T, y0 = T, x1 = 0, y1 = 0;
@@ -4315,6 +4592,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   globalThis.GUNART = {
     FAMILY: FAMILY, OF_WEAPON: OF_WEAPON, familyOf: familyOf, draw: draw, icon: icon,
+    itemOf: itemOf, hueShift: hueShift, shadeCol: shadeCol, markKit: markKit,
     muzzleOffset: muzzleOffset, muzzleLocal: muzzleLocal, mount: mount, PX: PX
   };
 })();
@@ -4917,11 +5195,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var hy = -0.66 * H + Math.sin(p.aim) * 0.34 * H;
     // the five long-gun families own their barrel length: the tip of the shape
     // that was actually drawn, so flash and round leave the same point
-    var fam = globalThis.GUNART && GUNART.familyOf(p.weapon);
-    var bar = fam ? GUNART.muzzleOffset(fam, H)
+    var item = globalThis.ARSENAL && ARSENAL.byId && ARSENAL.byId[p.weapon];
+    var artName = item ? (item.art || item.fam) : p.weapon;
+    var fam = globalThis.GUNART ? (GUNART.FAMILY[artName] ? artName : GUNART.familyOf(artName)) : null;
+    var mul = (item && item.shape) ? item.shape.len : 1;
+    var bar = fam ? GUNART.muzzleOffset(fam, H, mul)
       : ((WEAPONS[p.weapon] && WEAPONS[p.weapon].barrel) || 0.20);
     var lx = bar * H, ly = 0;
-    if (fam) { var ml = GUNART.muzzleLocal(fam, H); lx = ml.x; ly = ml.y; }
+    if (fam) { var ml = GUNART.muzzleLocal(fam, H, mul); lx = ml.x; ly = ml.y; }
     var bx = hx + Math.cos(p.aim) * lx - Math.sin(p.aim) * ly;
     var by = hy + Math.sin(p.aim) * lx + Math.cos(p.aim) * ly;
     // the same sideways mount the draw uses, so the flash stays on the barrel
@@ -5926,7 +6207,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     { id: 'minigun', ar: 'ميني جن',     en: 'Minigun',  dmg: 52, rate: 96, range: 58 },
     { id: 'flame',   ar: 'قاذف لهب',    en: 'Flamer',   dmg: 78, rate: 66, range: 22 },
     { id: 'burst',   ar: 'بندقية رشقة', en: 'Burst',    dmg: 56, rate: 58, range: 72 },
-    { id: 'br',      ar: 'بندقية قتال', en: 'Battle',   dmg: 68, rate: 52, range: 80 }
+    { id: 'br',      ar: 'بندقية قتال', en: 'Battle',   dmg: 68, rate: 52, range: 80 },
+    /* invented designs, alongside the conventional families rather than instead
+       of them. Each one is drawn as its own object and simulated on the base
+       family whose behaviour fits it, so the numbers stay honest. */
+    { id: 'coil',    ar: 'ملف طاقة',    en: 'Coil',     dmg: 58, rate: 74, range: 70, art: 'COIL',   base: 'rifle' },
+    { id: 'double',  ar: 'ماسورة مزدوجة', en: 'Double', dmg: 88, rate: 38, range: 30, art: 'DOUBLE', base: 'shotgun' },
+    { id: 'rail',    ar: 'قضيب مغناطيسي', en: 'Rail',   dmg: 90, rate: 30, range: 92, art: 'RAIL',   base: 'sniper' }
   ];
 
   /* a mark is how this one is built. The Arabic is what a player reads under
@@ -5972,6 +6259,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 
+  /* the colour of one weapon: its finish, turned a few degrees so no two of the
+     twelve hundred share a colour. The finish keeps its identity (steel stays
+     cold, gold stays warm); the jitter is what makes each one its own object. */
+  function hueShift(hex, deg) {
+    if (globalThis.GUNART && GUNART.hueShift) return GUNART.hueShift(hex, deg);
+    return hex;
+  }
+
   function build() {
     var list = [];
     for (var f = 0; f < FAMS.length; f++) {
@@ -5988,13 +6283,39 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
           // a fast light one can land on the same tier, which is the point
           var tier = total >= 236 ? 4 : total >= 222 ? 3 : total >= 206 ? 2 : total >= 190 ? 1 : 0;
           var id = 'w' + f + 'm' + m + 'k' + k;
+          // the jitter is seeded by all three axes, so the twelve finishes of
+          // one mark and the ten marks of one family are different objects
+          var jitter = ((f * 13 + m * 7 + k * 11) % 29) - 14;
+          var light = (((f * 5 + m * 3 + k * 7) % 13) - 6) * 3.0;
+          var col = hueShift(fi.col, jitter);
+          if (globalThis.GUNART && GUNART.shadeCol) col = GUNART.shadeCol(col, light);
+          // proportions: length, thickness, stock and magazine vary per item on
+          // top of the mark's furniture, so a family is not one drawing stamped
+          // the proportions are dealt out of one number, so no two of a
+          // family's hundred and twenty share a combination: 11 lengths, 7
+          // thicknesses and 9 stocks cover 693, and the mark and the finish
+          // pick the slot
+          // the seed includes the family: rifle, burst and battle share one
+          // anatomy, and without this their weapons would draw identically
+          var seed = (f * MARKS.length + m) * FINISH.length + k;
+          var shape = {
+            len: 0.82 + (seed % 11) * 0.038,
+            thick: 0.86 + (Math.floor(seed / 11) % 7) * 0.042,
+            stock: 0.76 + (Math.floor(seed / 77) % 9) * 0.048,
+            mag: 0.85 + (Math.floor(seed / 33) % 4) * 0.09,
+            muz: seed % 4,
+            scope: Math.floor(seed / 4) % 3,
+            stockKind: Math.floor(seed / 12) % 3,
+            rail: Math.floor(seed / 36) % 2
+          };
           list.push({
-            id: id, fam: fam.id,
+            markIdx: m, finishIdx: k, shape: shape,
+            id: id, fam: fam.base || fam.id, art: fam.art || null,
             pierce: mk.pierce || 0, shieldPierce: !!mk.shield, famAr: fam.ar, famEn: fam.en,
             markAr: mk.ar, markEn: mk.en, finishAr: fi.ar, finishEn: fi.en,
             name: fam.ar + ' ' + fi.ar, nameEn: fam.en + ' ' + fi.en,
             dmg: dmg, rate: rate, range: range, total: total, tier: tier,
-            col: fi.col,
+            col: col,
             // piercing is the top of the price curve: it costs three tiers of
             // price plus a fixed premium, so it is a goal and not pocket change
             price: (mk.pierce ? TIER_PRICE[tier] * 3 + 1500 : TIER_PRICE[tier]) + f * 20,
@@ -16968,10 +17289,10 @@ module.exports = QRCode;
   // every card is redrawn each frame, so each bust is rendered once per size
   // into an offscreen canvas and blitted after that
   var cache = {};
-  function draw(ctx, cast, x, y, w, h, cos) {
+  function draw(ctx, cast, x, y, w, h, cos, tier) {
     var W = Math.max(24, Math.round(w)), H = Math.max(32, Math.round(h));
     var kitKey = cos ? ((cos.helmet ? cos.helmet.id : '-') + (cos.face ? cos.face.id : '-') + (cos.outfit ? cos.outfit.id : '-')) : '';
-    var key = cast.id + '|' + W + 'x' + H + '|' + kitKey;
+    var key = cast.id + '|' + W + 'x' + H + '|' + kitKey + '|t' + (tier | 0);
     var c = cache[key];
     if (!c) {
       c = document.createElement('canvas');
@@ -16979,14 +17300,14 @@ module.exports = QRCode;
       c.height = Math.round(H * 2);
       var g = c.getContext('2d');
       g.scale(2, 2);
-      bust(g, cast, 0, 0, W, H, cos);
+      bust(g, cast, 0, 0, W, H, cos, tier | 0);
       cache[key] = c;
     }
     ctx.drawImage(c, x, y, W, H);
   }
 
   // a bust is drawn in units of head radius R around the head centre
-  function bust(ctx, cast, x, y, w, h, cos) {
+  function bust(ctx, cast, x, y, w, h, cos, tier) {
     var look = cast.look, k = look.kart || {};
     var R = Math.min(w * 0.235, h * 0.33);
     var hx = x + w * 0.5, hy = y + h * 0.05 + R * 1.15;
@@ -17006,7 +17327,9 @@ module.exports = QRCode;
     ctx.rotate(tilt);
     ctx.scale(R, R);
 
+    tierBack(ctx, tier, vest, accent);
     shoulders(ctx, vest, accent, skin, hi, dk);
+    tierBody(ctx, tier, vest, accent);
     neck(ctx, skin, hi, dk);
     head(ctx, skin, hi, dk);
     ears(ctx, skin, hi, dk);
@@ -17015,6 +17338,7 @@ module.exports = QRCode;
     beard(ctx, k.beardStyle, hair, skin, hi, dk);
     if (style !== 'bald' && style !== 'cap') hairFront(ctx, style, hair, hi);
     gear(ctx, style, accent, vest, skin, hi, dk, k.band);
+    tierHead(ctx, tier, vest, accent, cos);
 
     // ---- what the fighter is wearing ----
     // The portrait is where a player decides what to buy, so the kit has to read
@@ -17093,6 +17417,215 @@ module.exports = QRCode;
   }
 
   /* ---------- torso ---------- */
+  /* ---- the body a level buys ----
+     Six body tiers across the 1800 levels. A tier changes what the fighter is
+     wearing, not only the card around him: the outfit colour, the armour over
+     the chest, the pads on the shoulders, the helmet, the cape, the glow. The
+     face and the skin come from the same code at every tier and are never
+     touched here, so the same fighter is recognisable from level 1 to 1800.
+     Everything is in units of the head radius around the head centre, the same
+     units the rest of the bust is drawn in. */
+  var TIER_METAL = [
+    null,
+    { a: '#8d97a3', b: '#59616b', trim: '#c3ccd6' },   // 1 steel
+    { a: '#77828f', b: '#434b55', trim: '#dfe6ee' },   // 2 gunmetal
+    { a: '#7d8a99', b: '#454e58', trim: '#c9a227' },   // 3 steel, bronze trim
+    { a: '#5d6672', b: '#2f353d', trim: '#ffcf5b' },   // 4 dark, gold trim
+    { a: '#2b2f36', b: '#12151a', trim: '#ffe08a' }    // 5 black, bright gold
+  ];
+  var TIER_TINT = [null, null,
+    'rgba(26,44,70,0.26)',    // 2 the outfit goes cold
+    'rgba(18,30,48,0.30)',    // 3 deeper
+    'rgba(64,18,24,0.26)',    // 4 command red
+    'rgba(14,12,10,0.36)'];   // 5 black kit
+  var TIER_CAPE = [null, null, null, null, '#7c1f2a', '#181310'];
+
+  function tierBody(ctx, tier, vest, accent) {
+    if (!tier) return;
+    var m = TIER_METAL[tier] || TIER_METAL[1];
+    ctx.save();
+    // the outfit's own colour shifts with the tier, under the armour
+    if (TIER_TINT[tier]) {
+      ctx.save();
+      torsoPath(ctx);
+      ctx.clip();
+      ctx.fillStyle = TIER_TINT[tier];
+      ctx.fillRect(-2.1, 1.2, 4.2, 2.4);
+      ctx.restore();
+    }
+    // chest plate: one slab, wider and taller each tier
+    var wC = 0.95 + tier * 0.06, yTop = 1.70 - tier * 0.02, yBot = 3.20;
+    ctx.beginPath();
+    ctx.moveTo(-wC, yTop);
+    ctx.lineTo(wC, yTop);
+    ctx.lineTo(wC * 0.86, yBot);
+    ctx.lineTo(-wC * 0.86, yBot);
+    ctx.closePath();
+    var pg = ctx.createLinearGradient(-wC, yTop, wC, yBot);
+    pg.addColorStop(0, m.a); pg.addColorStop(0.55, m.b); pg.addColorStop(1, m.a);
+    ctx.fillStyle = pg;
+    ctx.fill();
+    ctx.lineWidth = 0.045;
+    ctx.strokeStyle = 'rgba(8,10,14,0.72)';
+    ctx.stroke();
+    // trim along the top edge, brighter each tier: the detail that says the
+    // tier went up even when the plates look alike at card size
+    ctx.beginPath();
+    ctx.moveTo(-wC * 0.96, yTop + 0.06); ctx.lineTo(wC * 0.96, yTop + 0.06);
+    ctx.lineWidth = 0.07 + tier * 0.012;
+    ctx.strokeStyle = m.trim;
+    ctx.stroke();
+    // a glowing core from tier 3, brighter at every step after
+    if (tier >= 3) {
+      var cg = ctx.createRadialGradient(0, 2.35, 0.02, 0, 2.35, 0.34 + tier * 0.04);
+      cg.addColorStop(0, 'rgba(255,246,214,' + (0.55 + tier * 0.06).toFixed(2) + ')');
+      cg.addColorStop(0.55, 'rgba(255,207,91,' + (0.34 + tier * 0.05).toFixed(2) + ')');
+      cg.addColorStop(1, 'rgba(255,207,91,0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(0, 2.35, 0.34 + tier * 0.04, 0, 6.3); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 2.35, 0.11, 0, 6.3);
+      ctx.fillStyle = '#fff8e2'; ctx.fill();
+    }
+    // shoulder pads: one at tier 1, both from tier 2, heavier each step
+    var pads = tier >= 2 ? 2 : 1;
+    for (var sd = 0; sd < pads; sd++) {
+      var sx = sd === 0 ? -1.52 : 1.52, sy = 1.62;
+      var rx = 0.80 + tier * 0.05, ry = 0.46 + tier * 0.035;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, rx, ry, sd === 0 ? -0.18 : 0.18, 0, 6.3);
+      var sg2 = ctx.createLinearGradient(sx - rx, sy - ry, sx + rx, sy + ry);
+      sg2.addColorStop(0, m.a); sg2.addColorStop(0.6, m.b); sg2.addColorStop(1, m.a);
+      ctx.fillStyle = sg2; ctx.fill();
+      ctx.lineWidth = 0.05; ctx.strokeStyle = 'rgba(8,10,14,0.75)'; ctx.stroke();
+      // a collar guard on the near shoulder, visible above the card's footer
+      ctx.beginPath();
+      ctx.moveTo(-1.30, 1.34); ctx.quadraticCurveTo(0, 1.78, 1.30, 1.34);
+      ctx.lineTo(1.16, 1.16); ctx.quadraticCurveTo(0, 1.56, -1.16, 1.16);
+      ctx.closePath();
+      ctx.fillStyle = m.a; ctx.fill();
+      ctx.lineWidth = 0.05; ctx.strokeStyle = 'rgba(8,10,14,0.8)'; ctx.stroke();
+      // a rim on the pad at tier 2 and up: the highlight is what makes the plate
+      // read as metal instead of a dark blob at card size
+      if (tier >= 2) {
+        ctx.beginPath();
+        ctx.ellipse(sx, sy - ry * 0.35, rx * 0.82, ry * 0.45, sd === 0 ? -0.18 : 0.18, Math.PI, Math.PI * 2);
+        ctx.lineWidth = 0.07; ctx.strokeStyle = m.trim; ctx.stroke();
+      }
+      // spikes on the top tier
+      if (tier >= 5) {
+        for (var sp = -1; sp <= 1; sp++) {
+          ctx.beginPath();
+          ctx.moveTo(sx + sp * 0.34 - 0.09, sy - ry * 0.55);
+          ctx.lineTo(sx + sp * 0.34, sy - ry * 1.25);
+          ctx.lineTo(sx + sp * 0.34 + 0.09, sy - ry * 0.55);
+          ctx.closePath();
+          ctx.fillStyle = m.trim; ctx.fill();
+          ctx.lineWidth = 0.03; ctx.strokeStyle = 'rgba(8,10,14,0.6)'; ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function tierBack(ctx, tier, vest, accent) {
+    if (tier >= 4) {
+      // a half cape behind the shoulders: the outline changes at arm's length,
+      // which is the point of a tier you can see from across the deck
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(-1.45, 1.35);
+      ctx.quadraticCurveTo(-2.35, 2.20, -2.30, 3.60);
+      ctx.lineTo(2.30, 3.60);
+      ctx.quadraticCurveTo(2.35, 2.20, 1.45, 1.35);
+      ctx.closePath();
+      var cg = ctx.createLinearGradient(0, 1.3, 0, 3.6);
+      cg.addColorStop(0, sh(TIER_CAPE[tier], 18));
+      cg.addColorStop(1, sh(TIER_CAPE[tier], -22));
+      ctx.fillStyle = cg; ctx.fill();
+      ctx.lineWidth = 0.05; ctx.strokeStyle = 'rgba(6,8,10,0.8)'; ctx.stroke();
+      // gold edge, so the cape reads as rank and not as a shadow
+      ctx.beginPath();
+      ctx.moveTo(-2.26, 3.52); ctx.lineTo(2.26, 3.52);
+      ctx.lineWidth = 0.10; ctx.strokeStyle = TIER_METAL[tier].trim; ctx.stroke();
+      ctx.restore();
+    }
+    if (tier >= 2) {
+      // a pack on the back: visible past the shoulder line at card size
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(1.35, 1.45, 0.95, 1.55, 0.16) : ctx.rect(1.35, 1.45, 0.95, 1.55);
+      var bg2 = ctx.createLinearGradient(1.35, 1.45, 2.3, 3.0);
+      bg2.addColorStop(0, '#4a535c'); bg2.addColorStop(1, '#232a31');
+      ctx.fillStyle = bg2; ctx.fill();
+      ctx.lineWidth = 0.05; ctx.strokeStyle = 'rgba(6,8,10,0.8)'; ctx.stroke();
+      if (tier >= 3) {
+        ctx.beginPath(); ctx.moveTo(1.5, 1.75); ctx.lineTo(2.15, 1.75);
+        ctx.lineWidth = 0.07; ctx.strokeStyle = TIER_METAL[tier].trim; ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function tierHead(ctx, tier, vest, accent, cos) {
+    if (tier < 3) return;
+    var m = TIER_METAL[tier] || TIER_METAL[3];
+    // a bought helmet already covers the head; the tier keeps its plates and
+    // its cape and leaves that helmet alone rather than stacking two
+    if (cos && cos.helmet) return;
+    ctx.save();
+    // dome, open at the face: nothing is drawn below y = -0.22 between the
+    // ears, so the eyes, nose, mouth and beard are exactly what they were
+    ctx.beginPath();
+    ctx.moveTo(-1.18, -0.10);
+    ctx.quadraticCurveTo(-1.24, -1.34, 0, -1.36);
+    ctx.quadraticCurveTo(1.24, -1.34, 1.18, -0.10);
+    ctx.quadraticCurveTo(0.92, -0.30, 0, -0.30);
+    ctx.quadraticCurveTo(-0.92, -0.30, -1.18, -0.10);
+    ctx.closePath();
+    var hg = ctx.createLinearGradient(0, -1.4, 0, -0.1);
+    hg.addColorStop(0, sh(m.a, 26)); hg.addColorStop(0.65, m.b); hg.addColorStop(1, sh(m.b, -18));
+    ctx.fillStyle = hg; ctx.fill();
+    ctx.lineWidth = 0.05; ctx.strokeStyle = 'rgba(6,8,10,0.85)'; ctx.stroke();
+    // ear guards, outside the face
+    [[-1.14, -0.02], [1.14, -0.02]].forEach(function (e) {
+      ctx.beginPath(); ctx.ellipse(e[0], e[1], 0.24, 0.52, 0, 0, 6.3);
+      ctx.fillStyle = m.b; ctx.fill();
+      ctx.lineWidth = 0.04; ctx.strokeStyle = 'rgba(6,8,10,0.8)'; ctx.stroke();
+    });
+    // brow bar in the tier's trim, over the helmet rim only
+    ctx.beginPath();
+    ctx.moveTo(-1.02, -0.42); ctx.quadraticCurveTo(0, -0.62, 1.02, -0.42);
+    ctx.lineWidth = 0.10 + (tier - 3) * 0.03;
+    ctx.strokeStyle = m.trim; ctx.stroke();
+    // crest: a fin at tier 3, wings at tier 4, tall gold wings at tier 5
+    if (tier >= 4) {
+      var wing = tier >= 5 ? 0.72 : 0.46;
+      [[-1, 1], [1, -1]].forEach(function (sgn) {
+        ctx.beginPath();
+        ctx.moveTo(sgn[0] * 0.10, -1.30);
+        ctx.quadraticCurveTo(sgn[0] * (0.55 + wing), -1.62 - wing * 0.35, sgn[0] * (0.30 + wing), -1.02);
+        ctx.quadraticCurveTo(sgn[0] * 0.22, -1.20, sgn[0] * 0.10, -1.30);
+        ctx.closePath();
+        ctx.fillStyle = m.trim; ctx.fill();
+        ctx.lineWidth = 0.03; ctx.strokeStyle = 'rgba(6,8,10,0.7)'; ctx.stroke();
+      });
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(-0.10, -1.32); ctx.lineTo(0, -1.86); ctx.lineTo(0.10, -1.32);
+      ctx.closePath();
+      ctx.fillStyle = m.trim; ctx.fill();
+    }
+    // the top tier glows at the brow
+    if (tier >= 5) {
+      var gg = ctx.createRadialGradient(0, -0.62, 0.02, 0, -0.62, 1.5);
+      gg.addColorStop(0, 'rgba(255,224,138,0.30)');
+      gg.addColorStop(1, 'rgba(255,224,138,0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(0, -0.62, 1.5, 0, 6.3); ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function shoulders(ctx, vest, accent, skin, hi, dk) {
     torsoPath(ctx);
     var g = ctx.createLinearGradient(-1.9, 1.3, 1.9, 3.2);
@@ -18342,24 +18875,70 @@ module.exports = QRCode;
 
   // the two tags under the deck: who is picked and what he starts with, in
   // words, so the choice is not only a picture
-  // A level is just the character's saved progress in readable steps: 25 points
-  // a level, capped at 12, so a long-playing account cannot run away with it.
-  function levelOf(pts) { return Math.min(12, 1 + Math.floor((pts || 0) / 25)); }
+  /* A level is the fighter's saved progress in readable steps. The cap is 1800.
+     The curve is the point: total experience for level L is 0.3675*(L-1)^1.25,
+     so the first levels come in a match or two and 1800 sits about a thousand
+     matches away instead of being a wall nobody reaches. XP per match is +1 for
+     played, +4 more for a win, +3 more for a mission. */
+  var LEVEL_MAX = 1800, XP_K = 0.3675, XP_P = 1.25;
+  function xpAtLevel(L) {
+    if (L <= 1) return 0;
+    // never less than one point a level: rounding the curve at the bottom would
+    // let a single match skip two levels
+    return Math.max(L - 1, Math.round(XP_K * Math.pow(L - 1, XP_P)));
+  }
+  function levelOf(pts) {
+    pts = Math.max(0, pts || 0);
+    var L = 1 + Math.floor(Math.pow(pts / XP_K, 1 / XP_P));
+    L = Math.max(1, Math.min(LEVEL_MAX, L));
+    // settle the rounded curve: step to the level this total actually buys
+    var guard = 0;
+    while (L < LEVEL_MAX && xpAtLevel(L + 1) <= pts && guard++ < 40) L++;
+    guard = 0;
+    while (L > 1 && xpAtLevel(L) > pts && guard++ < 40) L--;
+    return L;
+  }
+  function xpToNext(pts) {
+    var L = levelOf(pts);
+    return L >= LEVEL_MAX ? 0 : Math.max(1, xpAtLevel(L + 1) - (pts || 0));
+  }
 
-  /* The card grows with the fighter. Five steps across the twelve levels, each
-     one a change a player can see without reading a number: the frame turns
-     from grey to bronze to steel to gold, an aura appears behind the bust, and
-     a level badge sits on the corner. The face is never touched, so a level 12
-     card is still the same man. */
-  var CARD_STEPS = [
-    { frame: 'rgba(255,255,255,0.16)', w: 1.0, aura: null,               glow: 0.00 },
-    { frame: '#b0793f',                w: 1.5, aura: 'rgba(176,121,63,0.34)', glow: 0.10 },
-    { frame: '#9fb3c4',                w: 1.9, aura: 'rgba(159,179,196,0.42)', glow: 0.18 },
-    { frame: '#ffcf5b',                w: 2.4, aura: 'rgba(255,207,91,0.50)', glow: 0.26 },
-    { frame: '#ffe9a8',                w: 2.8, aura: 'rgba(255,233,168,0.62)', glow: 0.34 }
+  /* 1800 levels cannot be 1800 drawings. Twelve tiers of 150 levels carry the
+     identity - frame material, aura colour, plate colour and a row of pips -
+     and the number itself does the work inside a tier, so a level 400 card and
+     a level 40 card are different at a glance and a level 401 card is visibly
+     further along than a level 400 one. */
+  var TIERS = [
+    { n: 'مبتدئ',  frame: 'rgba(255,255,255,0.20)', aura: null,                     plate: 'rgba(0,0,0,0.62)',        w: 1.0 },
+    { n: 'نحاس',   frame: '#b0793f',                aura: 'rgba(176,121,63,0.34)',  plate: 'rgba(44,28,14,0.86)',     w: 1.5 },
+    { n: 'فولاذ',  frame: '#9fb3c4',                aura: 'rgba(159,179,196,0.42)', plate: 'rgba(26,34,42,0.86)',     w: 1.9 },
+    { n: 'ذهب',    frame: '#ffcf5b',                aura: 'rgba(255,207,91,0.50)',  plate: 'rgba(46,34,8,0.86)',      w: 2.2 },
+    { n: 'زمرد',   frame: '#4fd48a',                aura: 'rgba(79,212,138,0.46)',  plate: 'rgba(8,38,24,0.86)',      w: 2.2 },
+    { n: 'ياقوت',  frame: '#4f9cff',                aura: 'rgba(79,156,255,0.48)',  plate: 'rgba(10,24,48,0.86)',     w: 2.3 },
+    { n: 'أرجوان', frame: '#b07cff',                aura: 'rgba(176,124,255,0.48)', plate: 'rgba(26,12,44,0.86)',     w: 2.4 },
+    { n: 'قرمزي',  frame: '#ff5a6a',                aura: 'rgba(255,90,106,0.46)',  plate: 'rgba(44,8,14,0.86)',      w: 2.5 },
+    { n: 'سبج',    frame: '#d9b45a',                aura: 'rgba(217,180,90,0.40)',  plate: 'rgba(10,10,12,0.93)',     w: 2.6 },
+    { n: 'فيروز',  frame: '#2fd6d0',                aura: 'rgba(47,214,208,0.46)',  plate: 'rgba(6,32,32,0.88)',      w: 2.6 },
+    { n: 'لهب',    frame: '#ff9a3c',                aura: 'rgba(255,154,60,0.52)',  plate: 'rgba(44,20,4,0.88)',      w: 2.7 },
+    { n: 'أسطورة', frame: '#ffe9a8',                aura: 'rgba(255,233,168,0.62)', plate: 'rgba(40,32,10,0.90)',     w: 2.8 }
   ];
-  function cardStep(level) {
-    return Math.max(0, Math.min(4, Math.floor((Math.max(1, level) - 1) / 2)));
+  var TIER_SIZE = LEVEL_MAX / TIERS.length;
+  function tierOf(level) {
+    return Math.max(0, Math.min(TIERS.length - 1, Math.floor((Math.max(1, level) - 1) / TIER_SIZE)));
+  }
+  function cardStep(level) { return tierOf(level); }
+  // the body changes in six steps of 300 levels, the card frame in twelve of
+  // 150: the body carries the tier, the frame carries the fine detail
+  var BODY_TIERS = 6;
+  function bodyTierOf(level) {
+    return Math.max(0, Math.min(BODY_TIERS - 1, Math.floor((Math.max(1, level) - 1) / (LEVEL_MAX / BODY_TIERS))));
+  }
+  // a small diamond pip, the tier's badge count: one to four, so the tier is
+  // readable without reading the frame colour
+  function tierPip(c2, x, y, r, col) {
+    c2.save(); c2.translate(x, y); c2.rotate(Math.PI / 4);
+    c2.fillStyle = col; c2.fillRect(-r, -r, r * 2, r * 2);
+    c2.restore();
   }
 
   function updatePickTags() {
@@ -18368,8 +18947,10 @@ module.exports = QRCode;
     var st = DECK.stats && DECK.stats[DECK.idx];
     if (c && st) {
       var pts = (typeof SHOP !== 'undefined' && SHOP && SHOP.progress) ? SHOP.progress(st.cast.id) : 0;
+      var lvNow = levelOf(pts), tierNow = TIERS[tierOf(lvNow)];
       c.textContent = I18N.t('fighterIs') + ': ' + (st.cast.name[S.opts.lang] || st.cast.name.ar) +
-        ' · ' + I18N.t('level') + ' ' + levelOf(pts) + ' · ' + pts + ' ' + I18N.t('xpGain');
+        ' · ' + I18N.t('level') + ' ' + lvNow + ' · ' + tierNow.n + ' · ' +
+        (lvNow >= LEVEL_MAX ? I18N.t('upMax') : (xpToNext(pts) + ' ' + I18N.t('xpGain') + ' ' + I18N.t('toNext'))) ;
     }
     if (w) w.textContent = I18N.t('weaponIs') + ': ' + I18N.t('w_pistol');
   }
@@ -18490,11 +19071,13 @@ module.exports = QRCode;
           }
           if (!moved) break;
         }
-        // progression: the total climbs from 100 to 300, the bars keep their
-        // share and the signature bar grows by up to six points of weight
-        var T = 100 + pts;
+        // progression: the total climbs from 100 to 300 across the whole climb
+        // to 1800, paying early and slowing later, so a maxed card is strong
+        // without making a fresh one pointless
+        var lvT = levelOf(pts), fr = (lvT - 1) / (LEVEL_MAX - 1);
+        var T = Math.round(100 + 200 * Math.pow(fr, 0.7));
         if (T !== 100) {
-          var p = pts / 200;
+          var p = fr;
           var wSig = sig + 6 * p, wOth = 100 - sig, W = wSig + wOth;
           v[sigKey] = Math.round(T * wSig / W);
           others.forEach(function (k) { v[k] = Math.round(T * v[k] / W); });
@@ -18516,7 +19099,8 @@ module.exports = QRCode;
       var v = barsAt(pts);
       // the bar track runs 100 to 300: a fresh card shows empty tracks, and the
       // start of every track IS 100, so no graduation mark is needed
-      var v0 = barsAt(0), v300 = barsAt(200);
+      var capXp = (typeof SHOP !== 'undefined' && SHOP && SHOP.PROG) ? SHOP.PROG.cap : 4320;
+      var v0 = barsAt(0), v300 = barsAt(capXp);
       v.base = {}; v.top = {};
       keys.forEach(function (k) { v.base[k] = v0[k]; v.top[k] = v300[k]; });
       v.rating = v.speed + v.power + v.acc + v.skill;
@@ -18576,7 +19160,7 @@ module.exports = QRCode;
     var levelSheet = location.hash === '#levels';
     var proofLevel = 0;
     if (levelSheet) {
-      order = [0, 0, 0, 0, 0];
+      order = [0, 0, 0];
     }
     if (proof) {
       var hi2 = 0, lo2 = 0;
@@ -18590,8 +19174,8 @@ module.exports = QRCode;
     for (var oi = 0; oi < order.length; oi++) {
       var idx = order[oi];
       var st = DECK.stats[idx];
-      if (levelSheet) proofLevel = [1, 3, 5, 7, 9][oi];
-      var off = proof ? (oi === 0 ? -0.52 : 0.52) : levelSheet ? (oi - 2) * 1.02 : wrapOff(idx);
+      if (levelSheet) proofLevel = [1, 900, 1800][oi];
+      var off = proof ? (oi === 0 ? -0.52 : 0.52) : levelSheet ? (oi - 1) * 1.02 : wrapOff(idx);
       var sel = (proof || levelSheet) ? false : (off === 0);
       var sc = levelSheet ? 0.96 : (proof ? 1 : (sel ? 1 : 0.86));
       var x = cx + off * (cardW + gap);
@@ -18607,7 +19191,7 @@ module.exports = QRCode;
 
       // card ground
       var lvlNow = (proofLevel || levelOf(SHOP && SHOP.progress ? SHOP.progress(st.cast.id) : 0));
-      var stepDef = CARD_STEPS[cardStep(lvlNow)];
+      var stepDef = TIERS[cardStep(lvlNow)];
       var bg = c2.createLinearGradient(0, -h2 / 2, 0, h2 / 2);
       bg.addColorStop(0, sel ? '#2b3444' : '#1a212b');
       bg.addColorStop(1, sel ? '#141a22' : '#0f141a');
@@ -18628,7 +19212,8 @@ module.exports = QRCode;
       // instead of ending on a hard horizontal cut.
       if (globalThis.PORTRAIT) {
         PORTRAIT.draw(c2, st.cast, -w2 * 0.5, -h2 * 0.5 + h2 * 0.03, w2, h2 * 0.55,
-          (sel && globalThis.META && META.equipped) ? META.equipped() : null);
+          (sel && globalThis.META && META.equipped) ? META.equipped() : null,
+          bodyTierOf(lvlNow));
       }
 
       // solid footer panel: the name and bars never sit on the figure
@@ -18729,17 +19314,29 @@ module.exports = QRCode;
         c2.fillRect(-w2 / 2, h2 / 2 - Math.max(2, h2 * 0.022), w2, Math.max(2, h2 * 0.022));
         c2.globalAlpha = 1;
       }
-      // level badge, top corner: the number the look is telling you
-      var bs2 = Math.round(h2 * 0.115);
-      c2.fillStyle = sel ? '#ffcf5b' : 'rgba(0,0,0,0.55)';
-      c2.beginPath();
-      c2.arc(-w2 / 2 + bs2 * 0.85, -h2 / 2 + bs2 * 0.85, bs2 * 0.72, 0, 6.3);
+      // level badge, top corner: the number the look is telling you. At four
+      // digits a circle cannot hold it, so the plate is a pill that grows with
+      // its own text and the type shrinks to fit inside it
+      var bs2 = Math.round(h2 * 0.125);
+      var lvlTxt = String(lvlNow);
+      var bpx = Math.round(bs2 * (lvlTxt.length >= 4 ? 0.60 : lvlTxt.length === 3 ? 0.74 : 0.92));
+      c2.font = '800 ' + bpx + 'px system-ui, sans-serif';
+      var tw = c2.measureText(lvlTxt).width;
+      var pw = tw + bs2 * 0.70, ph = bs2 * 1.02;
+      var px0 = -w2 / 2 + bs2 * 0.30, py0 = -h2 / 2 + bs2 * 0.30;
+      c2.fillStyle = sel ? '#ffcf5b' : stepDef.plate;
+      roundRectPath(c2, px0, py0, pw, ph, ph * 0.44);
       c2.fill();
-      c2.fillStyle = sel ? '#20180a' : (cardStep(lvlNow) ? '#ffe6b8' : 'rgba(255,255,255,0.7)');
-      c2.font = '800 ' + Math.round(bs2 * 0.95) + 'px system-ui, sans-serif';
+      if (!sel) { c2.strokeStyle = stepDef.frame; c2.lineWidth = 1.2; c2.stroke(); }
+      c2.fillStyle = sel ? '#20180a' : (cardStep(lvlNow) ? '#ffe6b8' : 'rgba(255,255,255,0.78)');
       c2.textAlign = 'center';
-      c2.fillText(String(lvlNow), -w2 / 2 + bs2 * 0.85, -h2 / 2 + bs2 * 0.85 + bs2 * 0.34);
+      c2.fillText(lvlTxt, px0 + pw / 2, py0 + ph / 2 + bpx * 0.36);
       c2.textAlign = 'left';
+      // tier pips, top right: one diamond per three tiers reached
+      var pips = Math.min(4, 1 + Math.floor(cardStep(lvlNow) / 3));
+      for (var pi2 = 0; pi2 < pips; pi2++) {
+        tierPip(c2, w2 / 2 - bs2 * 0.55 - pi2 * bs2 * 0.62, -h2 / 2 + bs2 * 0.58, bs2 * 0.20, stepDef.frame);
+      }
       c2.restore();
     }
   }
@@ -18915,13 +19512,17 @@ module.exports = QRCode;
   // little more armour, never more damage, so it stays a fight not a wall
   function scaleBots(s) {
     var pts = (typeof SHOP !== 'undefined' && SHOP && SHOP.progress) ? SHOP.progress(S.opts.castId) : 0;
-    var lv = levelOf(pts);
+    // the ceiling is what level 12 used to give (+24 health, +12 armour), spread
+    // across the 1800 levels by fraction, so the top of the curve is no harder
+    // than it was before this change
+    var fr = (levelOf(pts) - 1) / (LEVEL_MAX - 1);
+    var hpAdd = Math.round(24 * fr), arAdd = Math.round(12 * fr);
     for (var i = 0; i < s.players.length; i++) {
       var p = s.players[i];
       if (!p.bot) continue;
-      p.maxHp += lv * 2;
+      p.maxHp += hpAdd;
       p.hp = p.maxHp;
-      p.armorMax += lv;
+      p.armorMax += arAdd;
       p.armor = p.armorMax;
     }
   }
