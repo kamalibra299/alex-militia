@@ -3167,8 +3167,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       pants: '#2a3440',
       shoes: '#14181d',
       curly: id === 'hussam',
-      height: 0.97 + ((h >> 9) % 7) * 0.01,
-      build: 0.96 + ((h >> 11) % 8) * 0.02,
+      // a real spread of bodies, not a 3% wobble: 0.90 to 1.10 tall and
+      // 0.86 to 1.22 wide at the shoulder, so the roster reads as people
+      height: 0.90 + ((h >> 9) % 11) * 0.02,
+      build: 0.86 + ((h >> 11) % 10) * 0.04,
       // one of three controlled palettes, so nobody blends into beige plaster
       palette: ['olive', 'blue', 'red'][(h >> 13) % 3],
       // the kit colour becomes the character's single bright accent
@@ -3181,6 +3183,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (id === 'kamal') { look.skin = '#c98d5c'; look.hair = '#1d1512'; look.beard = '#241a16'; look.beardStyle = 'full'; look.height = 1.0; look.build = 1.0; look.palette = 'olive'; look.gear = 'band'; look.mark = 'scarf'; }
     if (id === 'hussam') { look.skin = '#7a4a2c'; look.hair = '#0f0b09'; look.beard = '#150f0d'; look.beardStyle = 'short'; look.curly = true; look.height = 0.96; look.build = 1.1; look.palette = 'blue'; look.gear = 'cap'; look.mark = 'patch'; }
     if (id === 'sherif') { look.skin = '#d6a274'; look.hair = '#241a14'; look.beard = '#2a1e17'; look.beardStyle = 'goatee'; look.height = 1.03; look.build = 0.94; look.palette = 'red'; look.gear = 'helmet'; look.mark = 'scarf'; }
+    // a few men wear a long coat: silhouette, not just colour
+    if (id === 'sherif' || id === 'marwan' || id === 'saqr' || id === 'youssef') look.coat = true;
     if (id === 'mando') look.palette = 'blue';
     if (id === 'leo') look.palette = 'olive';
     if (id === 'faransa') look.palette = 'red';
@@ -4210,17 +4214,20 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       { t: 'hangingLamp', x: 900, y: 1180 }, { t: 'hangingLamp', x: 2100, y: 1180 },
       // the square has to be a public square: benches facing the memorial, a
       // kiosk, scooters parked at the kerb, bollards along the paving edge
-      { t: 'bench', x: 1260, y: 1248 }, { t: 'bench', x: 1400, y: 1248 },
-      { t: 'bench', x: 1600, y: 1248 }, { t: 'bench', x: 1740, y: 1248 },
+      // on the terrace in front of the colonnade, not along the bottom edge of
+      // the screen: this is the mid-ground the camera actually shows
+      { t: 'bench', x: 1250, y: 1240 }, { t: 'bench', x: 1390, y: 1240 },
+      { t: 'bench', x: 1610, y: 1240 }, { t: 'bench', x: 1750, y: 1240 },
       { t: 'bench', x: 1000, y: 1270 }, { t: 'bench', x: 2000, y: 1270 },
-      { t: 'stall', x: 930, y: 1270 }, { t: 'stall', x: 1950, y: 1270 },
+      { t: 'stall', x: 1180, y: 1240 }, { t: 'stall', x: 1830, y: 1240 },
       { t: 'scooter', x: 1150, y: 1270, c: '#2f6f8f' }, { t: 'scooter', x: 1188, y: 1270, c: '#8f3a2f' },
       { t: 'scooter', x: 1830, y: 1270, c: '#3f6f3a' },
       { t: 'bollard', x: 900, y: 1270 }, { t: 'bollard', x: 960, y: 1270 },
       { t: 'bollard', x: 1020, y: 1270 }, { t: 'bollard', x: 2060, y: 1270 },
       { t: 'bollard', x: 2120, y: 1270 },
-      { t: 'bin', x: 1210, y: 1270 }, { t: 'bin', x: 1790, y: 1270 },
-      { t: 'planter', x: 1330, y: 1248 }, { t: 'planter', x: 1670, y: 1248 },
+      { t: 'bin', x: 1215, y: 1240 }, { t: 'bin', x: 1795, y: 1240 },
+      { t: 'planter', x: 1330, y: 1240 }, { t: 'planter', x: 1670, y: 1240 },
+      { t: 'planter', x: 1250, y: 1240 }, { t: 'planter', x: 1750, y: 1240 },
       // the tram that runs past the square, and the rest of the street
       { t: 'tram', x: 2400, y: 1245 },
       { t: 'palm', x: 300, y: 1270, s: 1.05 }, { t: 'palm', x: 2700, y: 1270, s: 1.0 },
@@ -13960,7 +13967,13 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
   /* ---------- the fighter ---------- */
   function draw(ctx, p, look, t, opts) {
     opts = opts || {};
-    var H = p.h, W = p.w;
+    /* A person is not a standard body. The cast carries its own height and
+       build, and they scale the drawing - a heavy man is wider at the shoulder
+       and a thin one narrower - so the roster is different shapes rather than
+       one body in different colours. The feet stay planted on p.h. */
+    var buildS = (look && look.build) || 1;
+    var heightS = (look && look.height) || 1;
+    var H = p.h * heightS, W = p.w * buildS;
     // TEAM decides the body palette (blue player, red enemy, gold third team) so
     // a fighter is identifiable as friend or enemy at a glance; the character's
     // own kit colour stays as his accent and his hair/gear keeps him individual.
@@ -14016,14 +14029,14 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     var air = !p.onGround;
     var bob = pose.bob * H;
     var lean = pose.lean;
-    var cx = p.x + W / 2, feet = p.y + H + bob;
+    var cx = p.x + p.w / 2, feet = p.y + p.h + bob;
 
     // shadow
     ctx.save();
     ctx.globalAlpha = 0.26;
     ctx.fillStyle = '#000';
     ctx.beginPath();
-    ctx.ellipse(cx, p.y + H + 2, W * 0.58, H * 0.055, 0, 0, 6.3);
+    ctx.ellipse(cx, p.y + p.h + 2, W * 0.58, H * 0.055, 0, 0, 6.3);
     ctx.fill();
     ctx.restore();
 
@@ -14126,6 +14139,30 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       noMount: !p.alive,       // a dead arm hangs down the body, not out to the side
       gun: globalThis.__CAPBARE ? null : function (g, hh, oo, rc) { gun(g, p.weapon, hh, oo, rc, aim); }
     };
+    /* a long coat, for the men who wear one: a tapered skirt from the
+       shoulders to mid-shin, split at the hem so the legs still read, drawn
+       behind the body. It changes the silhouette, which is the point - two
+       fighters of the same height in different colours still read as the same
+       man until one of them is wearing something. */
+    if (look && look.coat && p.alive) {
+      var cw = H * 0.17, cw2 = H * 0.235, ctop = -H * 0.72, cbot = -H * 0.16;
+      ctx.save();
+      ctx.fillStyle = shade(look.kit || '#5a5a4a', -52);
+      ctx.beginPath();
+      ctx.moveTo(-cw, ctop); ctx.lineTo(cw, ctop); ctx.lineTo(cw2, cbot);
+      ctx.lineTo(cw * 0.22, cbot); ctx.lineTo(0, cbot - H * 0.12); ctx.lineTo(-cw * 0.22, cbot);
+      ctx.lineTo(-cw2, cbot); ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#141110';
+      ctx.lineWidth = Math.max(1, H * 0.018);
+      ctx.stroke();
+      // one fold, so it is a garment and not a triangle
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+      ctx.lineWidth = Math.max(1, H * 0.012);
+      ctx.beginPath(); ctx.moveTo(-cw * 0.35, ctop + H * 0.04); ctx.lineTo(-cw * 0.6, cbot - H * 0.02); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cw * 0.35, ctop + H * 0.04); ctx.lineTo(cw * 0.6, cbot - H * 0.02); ctx.stroke();
+      ctx.restore();
+    }
     var S;
     function merge(base, extra) {
       var o = {}, k;
@@ -15086,7 +15123,10 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
      once into an offscreen canvas at load; every frame is then one drawImage.
      Animated pieces (water, palms, flags) stay live. */
   var bakeCache = { key: null, canvas: null };
-  var ANIMATED_PROPS = { palm: 1, flag: 1, tram: 1, monument: 1 };   // the bus draws over the bake, so a container behind it stays behind it
+  var ANIMATED_PROPS = { palm: 1, flag: 1, tram: 1, monument: 1,
+    // the square's furniture has to draw AFTER the memorial, or the prop's
+    // transparent PNG swallows anything standing on the terrace in front of it
+    bench: 1, stall: 1, scooter: 1, bollard: 1, bin: 1, planter: 1 };   // the bus draws over the bake, so a container behind it stays behind it
 
   function bakeKey(s, opts) {
     return s.mapId + '|' + (opts.brand || 'private') + '|' + (opts.lang || 'ar');
@@ -19612,6 +19652,139 @@ module.exports = QRCode;
 
 </script>
 <script>
+/* ==== src/voice.js ==== */
+/* ============================================================
+   ALEX MILITIA - voice chat, two players
+
+   Push to talk over the same peer connection the game already uses. There is
+   no server and no lobby: the microphone track is added before the offer, so
+   it travels in the same code the two players already exchange, and the far
+   side's track is played through an audio element.
+
+   The rule this module is built around: a voice feature that silently does
+   nothing is worse than one that says it is not working. So the button has
+   three states and it says which one it is in:
+     off      - no microphone yet (tap to allow)
+     live     - microphone on, press and hold to talk, and the far side's
+                track has arrived
+     no-audio - connected, but the other side sent no audio track: the call
+                is not working and the button says so instead of pretending
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var stream = null, track = null;
+  var remoteStream = null, remoteTrack = null;
+  var el = null, btn = null, audioEl = null;
+  var talking = false;
+  var codecMissing = false;
+
+  var L = {
+    ar: { off: 'الميكروفون مقفول', live: 'اضغط للتحدث', talking: 'بيتكلم', noaudio: 'الطرف التاني مش باعت صوت', denied: 'الصلاحية مرفوضة' },
+    en: { off: 'MIC OFF', live: 'HOLD TO TALK', talking: 'TALKING', noaudio: 'NO AUDIO FROM THEM', denied: 'MIC BLOCKED' }
+  };
+  function lang() { return (globalThis.STATE && STATE.lang) || 'ar'; }
+  function t(k) { return (L[lang()] || L.ar)[k]; }
+
+  function ensureDom() {
+    if (btn) return;
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:99998;display:none;' +
+      'font:600 13px system-ui,sans-serif;color:#f6efe2;background:rgba(20,18,16,0.82);' +
+      'border:1px solid rgba(246,239,226,0.35);border-radius:999px;padding:10px 16px;' +
+      'letter-spacing:0.04em;touch-action:none;user-select:none';
+    document.body.appendChild(btn);
+    btn.addEventListener('pointerdown', function (e) { e.preventDefault(); press(true); });
+    btn.addEventListener('pointerup', function (e) { e.preventDefault(); press(false); });
+    btn.addEventListener('pointercancel', function () { press(false); });
+    btn.addEventListener('pointerleave', function () { press(false); });
+    btn.addEventListener('click', function () {
+      if (!track) enable();
+    });
+    audioEl = document.createElement('audio');
+    audioEl.autoplay = true;
+    audioEl.playsInline = true;
+    audioEl.style.display = 'none';
+    document.body.appendChild(audioEl);
+  }
+
+  function paint() {
+    ensureDom();
+    if (!btn) return;
+    var st = state();
+    btn.style.display = st === 'hidden' ? 'none' : 'block';
+    if (st === 'off') { btn.textContent = t('off'); btn.style.opacity = '0.85'; }
+    else if (st === 'denied') { btn.textContent = t('denied'); btn.style.opacity = '0.85'; }
+    else if (st === 'no-audio') { btn.textContent = t('noaudio'); btn.style.borderColor = '#c0392b'; btn.style.color = '#ffb4a8'; }
+    else { btn.textContent = talking ? t('talking') : t('live'); btn.style.borderColor = talking ? '#6be07a' : 'rgba(246,239,226,0.35)'; }
+  }
+
+  function state() {
+    if (!stream) return codecMissing ? 'no-audio' : 'off';
+    if (denied) return 'denied';
+    if (!remoteTrack) return 'no-audio';
+    return 'live';
+  }
+  var denied = false;
+
+  function press(on) {
+    if (!track) { if (on) enable(); return; }
+    talking = !!on;
+    track.enabled = talking;       // nothing is transmitted while the button is up
+    paint();
+  }
+
+  function enable() {
+    ensureDom();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { denied = true; paint(); return Promise.resolve(false); }
+    return navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    }).then(function (s) {
+      stream = s;
+      track = s.getAudioTracks()[0] || null;
+      if (track) track.enabled = false;    // push to talk, so it starts closed
+      denied = false;
+      paint();
+      return true;
+    }).catch(function () {
+      denied = true;
+      paint();
+      return false;
+    });
+  }
+
+  function receive(s, tr) {
+    remoteStream = s;
+    remoteTrack = tr || (s && s.getAudioTracks ? s.getAudioTracks()[0] : null);
+    ensureDom();
+    if (audioEl && s) {
+      audioEl.srcObject = s;
+      audioEl.play().catch(function () {});
+    }
+    paint();
+  }
+
+  // shown when the code had to fall back to the data-channel form, which cannot
+  // carry audio: the button then says the call is not working
+  function noCodec() { codecMissing = true; paint(); }
+
+  globalThis.VOICE = {
+    enable: enable,
+    press: press,
+    receive: receive,
+    noCodec: noCodec,
+    track: function () { return track; },
+    stream: function () { return stream; },
+    remoteTrack: function () { return remoteTrack; },
+    state: state,
+    show: function (on) { ensureDom(); btn.style.display = on ? 'block' : 'none'; paint(); },
+    paint: paint
+  };
+})();
+
+</script>
+<script>
 /* ==== src/netrtc.js ==== */
 /* ============================================================
    ALEX MILITIA - WebRTC transport
@@ -19780,8 +19953,20 @@ module.exports = QRCode;
   // code = kind char + 'm' + slot digit + '|' + the minimal form, plain text.
   // The slot digit is how an answer finds its way back to the right peer
   // connection without the player having to say who they are.
-  function pack(kind, sdp, slot) {
-    return Promise.resolve(kind + 'm' + ((slot || 0) % 10) + '|' + toMini(sdp));
+  /* Two code formats. The mini form is the data-channel one: six facts, short
+     enough to read aloud. A session with a microphone in it cannot use it -
+     the mini form rebuilds a data-channel-only SDP by construction, so the
+     audio section would be dropped and the call would silently do nothing.
+     Voice sessions therefore ship the whole SDP, gzipped, in the same code
+     string (the 'z' mode unpack() has always been able to read). Longer code,
+     but it is the only form that carries an audio m-line intact. */
+  function pack(kind, sdp, slot, full) {
+    var head = kind + (full ? 'z' : 'm') + ((slot || 0) % 10) + '|';
+    if (!full) return Promise.resolve(head + toMini(sdp));
+    return gzip(String(sdp)).then(function (g) {
+      if (!g) return null;                  // no CompressionStream: caller falls back
+      return head + b64url(g);
+    });
   }
 
   function unpack(code) {
@@ -19838,10 +20023,27 @@ module.exports = QRCode;
     }).join('\r\n');
   }
 
+  /* Voice rides the same peer connection as the game data: one microphone
+     track added before the offer, the far side's track handed to VOICE for
+     playback. If the module is absent or the microphone was refused, nothing
+     is added and the code stays in the short mini form. */
+  function attachVoice(pc) {
+    if (!globalThis.VOICE) return;
+    if (VOICE.track && VOICE.track()) {
+      try { pc.addTrack(VOICE.track(), VOICE.stream()); } catch (e) {}
+    }
+    pc.ontrack = function (e) {
+      var st = (e.streams && e.streams[0]) || new MediaStream([e.track]);
+      if (globalThis.VOICE && VOICE.receive) VOICE.receive(st, e.track);
+    };
+  }
+  function voiceOn() { return !!(globalThis.VOICE && VOICE.track && VOICE.track()); }
+
   // host: creates the channel and returns the code the guest has to paste
   function host(opts) {
     opts = opts || {};
     var pc = new RTCPeerConnection(ICE);
+    attachVoice(pc);
     var dc = pc.createDataChannel('am', { ordered: true });
     var api = { pc: pc, dc: dc, connected: false, onmessage: null, onstate: null };
     dc.onopen = function () {
@@ -19859,7 +20061,15 @@ module.exports = QRCode;
     api.offer = function () {
       return pc.createOffer().then(function (o) { return pc.setLocalDescription(o); })
         .then(function () { return waitIce(pc); })
-        .then(function () { return pack('o', swapMdnsToIp(pc.localDescription.sdp, opts.myIp)); });
+        .then(function () {
+          return pack('o', swapMdnsToIp(pc.localDescription.sdp, opts.myIp), 0, voiceOn())
+            .then(function (code) {
+              if (code) return code;
+              // no compressor available: fall back to the short code and say so
+              if (globalThis.VOICE && VOICE.noCodec) VOICE.noCodec();
+              return pack('o', swapMdnsToIp(pc.localDescription.sdp, opts.myIp), 0, false);
+            });
+        });
     };
     api.accept = function (code) {
       return unpack(code).then(function (u) { return pc.setRemoteDescription({ type: 'answer', sdp: u.sdp }); });
@@ -19871,6 +20081,7 @@ module.exports = QRCode;
   function guest(opts) {
     opts = opts || {};
     var pc = new RTCPeerConnection(ICE);
+    attachVoice(pc);
     var api = { pc: pc, dc: null, connected: false, onmessage: null, onstate: null };
     pc.ondatachannel = function (e) {
       var dc = e.channel;
@@ -19896,7 +20107,11 @@ module.exports = QRCode;
         .then(function () { return pc.createAnswer(); })
         .then(function (a) { return pc.setLocalDescription(a); })
         .then(function () { return waitIce(pc); })
-        .then(function () { return pack('a', pc.localDescription.sdp, api.slot || 0); });
+        .then(function () {
+          return pack('a', pc.localDescription.sdp, api.slot || 0, voiceOn()).then(function (code) {
+            return code || pack('a', pc.localDescription.sdp, api.slot || 0, false);
+          });
+        });
     };
     return api;
   }
@@ -19975,7 +20190,149 @@ module.exports = QRCode;
     return added;
   }
 
-  globalThis.NETRTC = { host: host, guest: guest, hostMany: hostMany, swapMdnsToIp: swapMdnsToIp, addHostAddress: addHostAddress, pack: pack, unpack: unpack, stripSdp: stripSdp, toMini: toMini, fromMini: fromMini };
+  // test hooks: the code packer itself, so a round trip can be proven in a
+  // headless browser without two phones
+  var __api = {
+    packForTest: function (kind, pc, full) {
+      return pack(kind, pc.localDescription.sdp, 0, full);
+    },
+    applyForTest: function (pc, code, type) {
+      return unpack(code).then(function (u) { return pc.setRemoteDescription({ type: type, sdp: u.sdp }); });
+    }
+  };
+  globalThis.NETRTC = { host: host, guest: guest, hostMany: hostMany, swapMdnsToIp: swapMdnsToIp, addHostAddress: addHostAddress, pack: pack, unpack: unpack, stripSdp: stripSdp, toMini: toMini, fromMini: fromMini,
+    // test hooks: the code packer itself, so the audio round trip can be proven
+    // in a headless browser without two phones
+    packForTest: function (kind, pc, full) { return pack(kind, pc.localDescription.sdp, 0, full); },
+    applyForTest: function (pc, code, type) {
+      return unpack(code).then(function (u) { return pc.setRemoteDescription({ type: type, sdp: u.sdp }); });
+    } };
+})();
+
+</script>
+<script>
+/* ==== src/join.js ==== */
+/* ============================================================
+   ALEX MILITIA - the join link
+
+   A voice session's code is about 1200 characters. Nobody pastes that between
+   two phones without mangling it, so the host gets a LINK instead: the same
+   code in the query string, encoded properly, sent in Telegram or WhatsApp.
+   The friend taps it and the game opens with the session already in hand.
+
+   Two rules, both from the same principle as the NO AUDIO state: the code has
+   to survive the trip intact, and if it does not, the game has to say so
+   rather than sit there looking connected.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  // a code is: one kind letter, one mode letter, an optional slot digit, a pipe,
+  // then the payload. The payload is base64url for the 'z' and plain modes, or
+  // the mini form's tilde-separated fields for 'm'.
+  function looksValid(code) {
+    var c = String(code || '').trim();
+    if (c.length < 12) return false;
+    if (!/^[oa][mz]/.test(c)) return false;
+    var bar = c.indexOf('|');
+    if (bar < 2 || bar > 4) return false;
+    var body = c.slice(bar + 1);
+    if (c.charAt(1) === 'm') return /^[A-Za-z0-9+/=~._-]+$/.test(body);
+    if (!/^[A-Za-z0-9_-]+$/.test(body)) return false;
+    // a 'z' code is gzip: the payload has to start with 1f 8b. A link that was
+    // cut short still looks like base64, so the magic number is the only cheap
+    // way to tell a truncated code from a whole one before the user waits.
+    if (c.charAt(1) === 'z') {
+      try {
+        var b = body.replace(/-/g, '+').replace(/_/g, '/');
+        while (b.length % 4) b += '=';
+        var bin = atob(b.slice(0, 8));
+        return bin.charCodeAt(0) === 0x1f && bin.charCodeAt(1) === 0x8b;
+      } catch (e) { return false; }
+    }
+    return true;
+  }
+
+  function link(code) {
+    var base = location.origin + location.pathname;
+    // encodeURIComponent, not a hand-rolled escape: the code carries - and _
+    // which are safe, and nothing else may be left unencoded
+    return base + '?join=' + encodeURIComponent(String(code));
+  }
+
+  function fromUrl() {
+    var m = /[?&]join=([^&#]*)/.exec(location.search);
+    if (!m) return null;
+    var raw = m[1];
+    var code;
+    try { code = decodeURIComponent(raw); } catch (e) { return { code: raw, ok: false }; }
+    return { code: code, ok: looksValid(code) };
+  }
+
+  function say(msg, bad) {
+    var box = document.getElementById('rtcStatus');
+    if (box) {
+      box.textContent = msg;
+      box.style.color = bad ? '#ffb4a8' : '';
+    }
+  }
+
+  var L = {
+    ar: { bad: 'اللينك ناقص أو اتقص في الطريق - اطلب من صاحبك يبعته تاني', filled: 'الكود وصل من اللينك - دوس انضمام', copied: 'اللينك اتنسخ - ابعته لصاحبك' },
+    en: { bad: 'THIS LINK IS TRUNCATED OR MANGLED - ASK FOR IT AGAIN', filled: 'CODE RECEIVED FROM THE LINK - PRESS JOIN', copied: 'LINK COPIED - SEND IT TO YOUR FRIEND' }
+  };
+  function lang() { return (globalThis.STATE && STATE.lang) || 'ar'; }
+  function t(k) { return (L[lang()] || L.ar)[k]; }
+
+  var pending = null;
+
+  function apply() {
+    var got = fromUrl();
+    if (!got) return;
+    if (!got.ok) { say(t('bad'), true); return; }
+    pending = got.code;
+    // drop it into the paste box when the net screen exists, so the player only
+    // has to press join; the box is filled whenever it turns up empty
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      var box = document.getElementById('rtcCode');
+      if (box && !box.value) {
+        box.value = got.code;
+        try { box.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+        say(t('filled'));
+        clearInterval(iv);
+      } else if (tries > 40) clearInterval(iv);
+    }, 250);
+  }
+
+  // the host's copy button copies the LINK, not the raw code: a link is what a
+  // person can actually send, and it is the same session either way
+  function patchCopy() {
+    var btn = document.getElementById('btn-rtc-copy');
+    if (!btn) return;
+    var clone = btn.cloneNode(true);
+    btn.parentNode.replaceChild(clone, btn);
+    clone.addEventListener('click', function () {
+      var box = document.getElementById('rtcCode');
+      var code = box ? String(box.value || '').trim() : '';
+      var text = looksValid(code) ? link(code) : code;
+      var done = function (ok) { say(ok ? t('copied') : text, !ok); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else done(false);
+    });
+  }
+
+  function start() {
+    apply();
+    patchCopy();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+
+  globalThis.JOIN = { link: link, fromUrl: fromUrl, looksValid: looksValid, pending: function () { return pending; } };
 })();
 
 </script>
