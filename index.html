@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#0d1014">
 <title>مليشيا إسكندرية</title>
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="ki">
+<meta name="application-name" content="ki">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -6891,7 +6893,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var col = pk.kind === 'health' ? '#5be37a' : pk.kind === 'grenade' ? '#ffcf5b'
       : pk.kind === 'rocket' ? '#ff9a5c' : pk.kind === 'minigun' ? '#ffd166'
       : pk.kind === 'flame' ? '#ff8a3c' : pk.kind === 'melee' ? '#dfe6ee'
-      : pk.kind === 'slipper' ? '#d8b878' : '#7fd0ff';
+      : pk.kind === 'slipper' ? '#d8b878' : pk.kind === 'shield' ? '#8fd3ff' : '#7fd0ff';
     ctx.fillStyle = 'rgba(255,255,255,0.06)';
     ctx.beginPath(); ctx.arc(pk.x, y, 20, 0, 6.3); ctx.fill();
     ctx.strokeStyle = col; ctx.lineWidth = 2.5;
@@ -6911,6 +6913,39 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       ctx.fillRect(-6.5, -2.5, 13, 5);
       ctx.fillStyle = '#9fb0bf';
       ctx.fillRect(-4, -9, 8, 3);
+      ctx.restore();
+    } else if (pk.kind === 'shield') {
+      // a shield, drawn as a shield: a heater shape with a steel face, a bright
+      // rim and a boss in the middle, so the box on the ground says what it is
+      ctx.save();
+      ctx.translate(pk.x, y);
+      ctx.beginPath();
+      ctx.moveTo(-11, -12);
+      ctx.lineTo(11, -12);
+      ctx.lineTo(11, 2);
+      ctx.quadraticCurveTo(11, 11, 0, 15);
+      ctx.quadraticCurveTo(-11, 11, -11, 2);
+      ctx.closePath();
+      var g2 = ctx.createLinearGradient(-11, -12, 11, 15);
+      g2.addColorStop(0, '#e8f4ff');
+      g2.addColorStop(0.55, '#9fc9ea');
+      g2.addColorStop(1, '#5d8fbd');
+      ctx.fillStyle = g2;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(10,14,20,0.9)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-6, -7); ctx.lineTo(6, -7); ctx.lineTo(6, 1);
+      ctx.quadraticCurveTo(6, 7, 0, 9.5);
+      ctx.quadraticCurveTo(-6, 7, -6, 1);
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, 6.3);
+      ctx.fillStyle = '#f2fbff'; ctx.fill();
+      ctx.strokeStyle = 'rgba(10,14,20,0.7)'; ctx.lineWidth = 1; ctx.stroke();
       ctx.restore();
     } else if (pk.kind === 'grenade') {
       ctx.fillStyle = '#ffcf5b';
@@ -12520,23 +12555,32 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       }
       ART.drawFighter(ctx, pl, look, t, { band: band, teamIdx: teamIdx });
       ctx.globalAlpha = 1;
-      // a shield you can see: an arc in front of the fighter, brighter the more
-      // of it is left, so the player knows a normal round will not land
+      // a shield you can see: a bubble around the whole fighter, so a player
+      // reads who is protected before he spends a round on him
       if (pl.alive && (pl.shield || 0) > 0) {
-        var scx = pl.x + pl.w / 2, scy = pl.y + pl.h * 0.52;
+        var scx = pl.x + pl.w / 2, scy = pl.y + pl.h * 0.46;
         var frac = Math.max(0.15, Math.min(1, pl.shield / (pl.shieldMax || 60)));
+        var rx = pl.w * 1.18, ry = pl.h * 0.74;
         ctx.save();
-        ctx.strokeStyle = 'rgba(143,211,255,' + (0.35 + 0.5 * frac).toFixed(2) + ')';
-        ctx.lineWidth = 2 + 2 * frac;
-        ctx.beginPath();
-        var a0 = pl.face > 0 ? -0.9 : Math.PI - 0.9, a1 = pl.face > 0 ? 0.9 : Math.PI + 0.9;
-        ctx.arc(scx, scy, pl.w * 0.95, a0, a1);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(200,235,255,' + (0.2 + 0.35 * frac).toFixed(2) + ')';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(scx, scy, pl.w * 0.95 + 3, a0, a1);
-        ctx.stroke();
+        var sg = ctx.createRadialGradient(scx, scy, ry * 0.15, scx, scy, ry);
+        sg.addColorStop(0, 'rgba(120,200,255,0)');
+        sg.addColorStop(0.72, 'rgba(120,200,255,' + (0.10 * frac).toFixed(3) + ')');
+        sg.addColorStop(1, 'rgba(170,225,255,' + (0.30 * frac).toFixed(3) + ')');
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.ellipse(scx, scy, rx, ry, 0, 0, 6.3); ctx.fill();
+        ctx.strokeStyle = 'rgba(150,215,255,' + (0.55 + 0.35 * frac).toFixed(2) + ')';
+        ctx.lineWidth = 2.5 + 2 * frac;
+        ctx.beginPath(); ctx.ellipse(scx, scy, rx, ry, 0, 0, 6.3); ctx.stroke();
+        ctx.strokeStyle = 'rgba(238,250,255,' + (0.30 + 0.40 * frac).toFixed(2) + ')';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(scx, scy, rx - 3, ry - 3, 0, 0, 6.3); ctx.stroke();
+        // a rim flash when a round is eaten, so the block is legible as an event
+        if (pl.shieldHit && s.time - pl.shieldHit.t < 0.22) {
+          ctx.globalAlpha = Math.max(0, 1 - (s.time - pl.shieldHit.t) / 0.22);
+          ctx.strokeStyle = '#eaf8ff';
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.ellipse(scx, scy, rx + 2, ry + 2, 0, 0, 6.3); ctx.stroke();
+        }
         ctx.restore();
       }
       // team colour across the chest, drawn by the world renderer so it shows
