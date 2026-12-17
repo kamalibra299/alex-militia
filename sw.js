@@ -1,7 +1,7 @@
 // App shell cache. Network first, so a new build is never hidden behind a stale
 // cache - the whole point is that he opens it and gets the current game. The
 // cache only answers when the network does not.
-var CACHE = 'alexmilitia-shell-v5';
+var CACHE = 'alexmilitia-shell-v6';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {

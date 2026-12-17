@@ -4140,6 +4140,94 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       { t: 'lamp', x: 1000, y: 1290 }, { t: 'lamp', x: 2200, y: 1140 }
     ]
   });
+
+  /* ---------- 16. MUNSHIYA : the unknown soldier square ----------
+     An open paved square with ميدان الجندي المجهول across the middle of it.
+     The colonnade is a prop drawn outside the game (assets/props), placed at
+     its own 585 x 260 aspect on a low terrace, so the fight happens in front of
+     it rather than around a drawing I would have had to invent. */
+  ARENA.MAPS.push({
+    id: 'manshiya',
+    theme: 'manshiya',
+    name: { ar: 'المنشية', en: 'Munshiya', ru: 'Муншия' },
+    sub: { ar: 'ميدان الجندي المجهول', en: 'Unknown Soldier Square', ru: 'Площадь Неизвестного солдата' },
+    world: { w: 3000, h: 1620 },
+    groundY: 1270,
+    solids: [
+      R(-200, 1270, 3400, 400, 'road'),
+      // the paved square itself, then the terrace the memorial stands on
+      R(880, 1248, 1240, 22, 'plaza'),
+      R(1150, 1240, 700, 30, 'ledge'),
+      // the square is framed by two blocks on each side, staggered in height so
+      // the roofs are walkable lanes
+      R(60, 940, 380, 330, 'building'), R(520, 1050, 300, 220, 'building'),
+      R(2560, 940, 380, 330, 'building'), R(2180, 1050, 300, 220, 'building'),
+      R(140, 790, 240, 28, 'ledge'), R(560, 900, 200, 26, 'ledge'),
+      R(2620, 790, 240, 28, 'ledge'), R(2240, 900, 200, 26, 'ledge'),
+      // air platforms: the square is wide open, so the jetpack needs a way up
+      R(300, 990, 170, 28, 'platform'), R(680, 860, 170, 28, 'platform'),
+      R(1050, 720, 180, 28, 'platform'), R(880, 600, 190, 28, 'platform'),
+      R(1770, 720, 180, 28, 'platform'), R(2140, 860, 170, 28, 'platform'),
+      R(2500, 990, 170, 28, 'platform')
+    ],
+    spawns: [
+      { x: 260, y: 1270 }, { x: 700, y: 1270 }, { x: 1040, y: 1270 }, { x: 1500, y: 1240 },
+      { x: 1960, y: 1270 }, { x: 2320, y: 1270 }, { x: 2740, y: 1270 },
+      { x: 760, y: 860 }, { x: 1800, y: 720 }, { x: 1440, y: 580 }
+    ],
+    pickups: [
+      { x: 300, y: 990, kind: 'sniper' }, { x: 600, y: 1270, kind: 'health' },
+      { x: 900, y: 1270, kind: 'smg' }, { x: 1500, y: 1240, kind: 'rifle' },
+      { x: 2100, y: 1270, kind: 'shotgun' }, { x: 2400, y: 1270, kind: 'health' },
+      { x: 2700, y: 1270, kind: 'rocket' }, { x: 720, y: 860, kind: 'grenade' },
+      { x: 1090, y: 720, kind: 'health' }, { x: 1450, y: 580, kind: 'sniper' },
+      { x: 1800, y: 720, kind: 'smg' }, { x: 2170, y: 860, kind: 'grenade' },
+      { x: 1450, y: 900, kind: 'health' }, { x: 170, y: 790, kind: 'rifle' }
+    ],
+    props: [
+      // the landmark: 585 x 260 world units at 1x, base on the terrace at 1240
+      { t: 'monument', x: 1207, y: 980, w: 585, h: 260 },
+      { t: 'flag', x: 1170, y: 1240 }, { t: 'flag', x: 1820, y: 1240 },
+      { t: 'lamp', x: 1120, y: 1270 }, { t: 'lamp', x: 1880, y: 1270 },
+      { t: 'lamp', x: 820, y: 1270 }, { t: 'lamp', x: 2200, y: 1270 },
+      { t: 'palm', x: 960, y: 1270, s: 1.0 }, { t: 'palm', x: 2040, y: 1270, s: 0.95 },
+      { t: 'sign', x: 1000, y: 1200, text: { ar: 'المنشية', en: 'MUNSHIYA', ru: 'МУНШИЯ' } },
+      // on the roof of the corner block, not hanging in the sky: a billboard
+      // off the top of the frame threw its shadow across the square with
+      // nothing visible casting it
+      { t: 'billboard', x: 90, y: 810, w: 260, h: 130, ad: 2 },
+      { t: 'laundry', x: 520, y: 1050, w: 180 },
+      { t: 'dish', x: 260, y: 940 },
+      // the market street either side of the square
+      { t: 'awning', x: 520, y: 1212, w: 260, s: 1 },
+      { t: 'awning', x: 2180, y: 1212, w: 260, s: 2 },
+      { t: 'awning', x: 60, y: 1212, w: 320, s: 0 },
+      { t: 'awning', x: 2560, y: 1212, w: 320, s: 3 },
+      { t: 'crate', x: 640, y: 1270 }, { t: 'crate', x: 700, y: 1270 },
+      { t: 'crate', x: 2260, y: 1270 },
+      { t: 'kioskSign', x: 560, y: 1176, text: { ar: 'بقالة', en: 'GROCER', ru: 'ЛАВКА' } },
+      { t: 'kioskSign', x: 2300, y: 1176, text: { ar: 'قهوة', en: 'CAFE', ru: 'КАФЕ' } },
+      { t: 'hangingLamp', x: 900, y: 1180 }, { t: 'hangingLamp', x: 2100, y: 1180 },
+      // the square has to be a public square: benches facing the memorial, a
+      // kiosk, scooters parked at the kerb, bollards along the paving edge
+      { t: 'bench', x: 1260, y: 1248 }, { t: 'bench', x: 1400, y: 1248 },
+      { t: 'bench', x: 1600, y: 1248 }, { t: 'bench', x: 1740, y: 1248 },
+      { t: 'bench', x: 1000, y: 1270 }, { t: 'bench', x: 2000, y: 1270 },
+      { t: 'stall', x: 930, y: 1270 }, { t: 'stall', x: 1950, y: 1270 },
+      { t: 'scooter', x: 1150, y: 1270, c: '#2f6f8f' }, { t: 'scooter', x: 1188, y: 1270, c: '#8f3a2f' },
+      { t: 'scooter', x: 1830, y: 1270, c: '#3f6f3a' },
+      { t: 'bollard', x: 900, y: 1270 }, { t: 'bollard', x: 960, y: 1270 },
+      { t: 'bollard', x: 1020, y: 1270 }, { t: 'bollard', x: 2060, y: 1270 },
+      { t: 'bollard', x: 2120, y: 1270 },
+      { t: 'bin', x: 1210, y: 1270 }, { t: 'bin', x: 1790, y: 1270 },
+      { t: 'planter', x: 1330, y: 1248 }, { t: 'planter', x: 1670, y: 1248 },
+      // the tram that runs past the square, and the rest of the street
+      { t: 'tram', x: 2400, y: 1245 },
+      { t: 'palm', x: 300, y: 1270, s: 1.05 }, { t: 'palm', x: 2700, y: 1270, s: 1.0 },
+      { t: 'lamp', x: 480, y: 1270 }, { t: 'lamp', x: 2520, y: 1270 },
+      { t: 'sign', x: 2180, y: 1200, text: { ar: 'سوق المنشية', en: 'MUNSHIYA MARKET', ru: 'РЫНОК' } }
+    ]
+  });
 })();
 
 </script>
@@ -6067,6 +6155,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       reloading: false, reloadEnd: 0, nextFire: 0,
       kills: 0, deaths: 0, streak: 0, spawn: 0,
       jetOn: false, walkPhase: 0, recoil: 0, hurt: 0, flashT: 0, lastHitBy: 0,
+      // the two beats of a jump the animation needs and physics does not:
+      // prep = the crouch before the launch, landT = the compression on contact
+      prep: 0, landT: 0,
       input: { mx: 0, my: 0, aim: 0, fire: false, jet: false, swap: false, grenade: false, reload: false }
     };
   }
@@ -6392,14 +6483,23 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
          nothing. Nothing in here waits or blocks the match. */
       var hd = (from && from !== p) ? ((p.x + p.w / 2) >= (from.x + from.w / 2) ? 1 : -1) : 1;
       p.deadAt = s.time; p.knockDir = hd; p.downAt = s.time; p.downUntil = s.time + 1.1;
-      for (var bi = 0; bi < 14; bi++) {
+      // dark blood, and few of it: five to nine flecks, no bright core, so it
+      // reads as blood on the street and not as a second explosion
+      var nDrop = 5 + Math.floor(rnd(0, 5));
+      for (var bi = 0; bi < nDrop; bi++) {
         addParticle(s, { x: p.x + p.w / 2, y: p.y + p.h * 0.42,
-          vx: hd * rnd(30, 240), vy: rnd(-260, -60),
-          life: rnd(0.35, 0.7), max: 0.7, color: bi % 3 ? '#8e1420' : '#c11f2c',
-          size: rnd(1.6, 4), grav: 900, kind: 'blood' });
+          vx: hd * rnd(20, 150), vy: rnd(-170, -40),
+          life: rnd(0.30, 0.55), max: 0.55, color: bi % 3 ? '#7d0f18' : '#a81722',
+          size: rnd(1.4, 3.2), grav: 900, kind: 'blood' });
       }
       s.stains = s.stains || [];
-      s.stains.push({ x: p.x + p.w / 2 + hd * 12, y: p.y + p.h - 2, t0: s.time + 0.35, r: rnd(14, 26) });
+      // the stain lives as long as the body does: it is cleared by the respawn,
+      // not by a timer, so the street never tidies itself up under the corpse
+      /* the pool spreads out from under him rather than under him: offset to
+         the side he fell towards and a few pixels down the screen, so it reads
+         past the body instead of being covered by it */
+      s.stains.push({ x: p.x + p.w / 2 + hd * (p.h * 0.55), y: p.y + p.h + 3, t0: s.time + 0.42,
+        r: rnd(11, 18), dir: hd, owner: p.id, until: p.respawnAt, seed: Math.floor(rnd(0, 997)) });
       s.events.push({ t: +s.time.toFixed(2), type: 'death', id: p.id,
         by: (from && from !== p) ? from.id : null, kind: kind || 'gun', bot: !!p.bot,
         fled: !!p.fleeMoved, x: Math.round(p.x + p.w / 2) });
@@ -6812,6 +6912,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     }
     // Y
     var wasGround = p.onGround;
+    var impact = p.vy;              // contact speed, before the solver zeroes it
     p.y += p.vy * dt;
     p.onGround = false;
     for (var j = 0; j < solids.length; j++) {
@@ -6834,6 +6935,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     }
     if (!wasGround && p.onGround && p.vy === 0) {
       burst(s, p.x + p.w / 2, p.y + p.h, 4, 'rgba(220,210,190,0.7)', 90, 0.3, 3);
+      // the landing has to be felt: the heavier the contact, the deeper the
+      // compression and the longer it holds (a hop reads light, a drop reads hard)
+      if (impact > 150) p.landT = Math.min(0.22, 0.09 + impact / 5200);
     }
   }
 
@@ -6844,6 +6948,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     }
     if (p.invuln > 0) p.invuln -= dt;
     if (p.hurt > 0) p.hurt -= dt;
+    if (p.landT > 0) p.landT = Math.max(0, p.landT - dt);
     p.recoil = Math.max(0, p.recoil - dt * 6);
     if (p.spin) p.spin = Math.max(0, p.spin - dt * 1.6);
     if (p.flashT > 0) p.flashT = Math.max(0, p.flashT - dt);
@@ -6865,12 +6970,18 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // jetpack / jump
     if (inp.jet) {
       if (p.onGround && !p.jetLock) {
-        // a lift-off, not a cannon shot: the old instant 700 threw the fighter
-        // out of the frame before the player could steer
-        p.vy = -JUMP * 0.55 * (p.mods ? p.mods.jumpMul : 1); p.onGround = false; p.jetLock = true;
-        p.jetRamp = 0;
-        burst(s, p.x + p.w / 2, p.y + p.h, 5, 'rgba(230,220,200,0.6)', 120, 0.3, 3);
-        s.events.push({ t: s.time, type: 'jump', by: p.id });
+        // he crouches before he leaves the ground: 80 ms of loading, then the
+        // launch. Nothing about the jump itself changed - the arc, the speed
+        // and the height are the same - this is only the beat in front of it.
+        p.prep = (p.prep || 0) + dt;
+        if (p.prep >= 0.08) {
+          // a lift-off, not a cannon shot: the old instant 700 threw the fighter
+          // out of the frame before the player could steer
+          p.vy = -JUMP * 0.55 * (p.mods ? p.mods.jumpMul : 1); p.onGround = false; p.jetLock = true;
+          p.jetRamp = 0; p.prep = 0; p.landT = 0;
+          burst(s, p.x + p.w / 2, p.y + p.h, 5, 'rgba(230,220,200,0.6)', 120, 0.3, 3);
+          s.events.push({ t: s.time, type: 'jump', by: p.id });
+        }
       } else if (!p.onGround && p.jet > 0) {
         // the thrust builds over a quarter second so a tap is a hop and a hold
         // is a climb, and it stops climbing at a speed the camera can follow
@@ -6891,6 +7002,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       p.jetLock = false;
       p.jetOn = false;
       p.jetRamp = 0;
+      p.prep = 0;
     }
     if (p.onGround) p.jet = Math.min(JET_MAX, p.jet + JET_REGEN * (p.mods ? p.mods.jetRegen : 1) * dt);
     if (p.mods && p.mods.regen && p.hurt <= 0) p.hp = Math.min(p.maxHp, p.hp + p.mods.regen * dt);
@@ -9412,6 +9524,14 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     sea: ['#125a78', '#2f93ad', '#8edde2'], haze: 'rgba(255,250,225,0.24)', skyline: 'beach'
   });
 
+  /* المنشية: the old district behind the harbour - warm stone, dusty air, a
+     dense old-town skyline, and no water in frame */
+  add('manshiya', {
+    sky: ['#e6c08a', '#f0d6a6', '#dcc6a4'], sun: { x: 0.64, y: 0.20, r: 82, c: '#fff2c8' },
+    far: '#a98a72', mid: '#8b6f57', ground: '#6f5c48', road: '#5e4f3e',
+    sea: null, haze: 'rgba(244,220,180,0.18)', skyline: 'oldtown', facade: 'oldtown'
+  });
+
   /* ---------------- extra skyline styles ---------------- */
   var baseMakeSkyline = ART.makeSkyline;
 
@@ -10341,7 +10461,10 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     seyouf:       { dir: 1, key: 'rgba(255,214,160,0.38)', fill: 'rgba(50,54,80,0.44)', shadow: 0.30, grade: 'rgba(250,205,160,0.09)', sky: 'day',    sun: 0.50 },
     awad:         { dir: -1, key: 'rgba(255,238,205,0.38)', fill: 'rgba(64,92,130,0.38)', shadow: 0.24, grade: 'rgba(255,235,200,0.07)', sky: 'day',    sun: 0.46 },
     abusuleiman:  { dir: 1, key: 'rgba(255,196,140,0.42)', fill: 'rgba(40,52,90,0.48)', shadow: 0.32, grade: 'rgba(255,190,140,0.10)', sky: 'sunset', sun: 0.82 },
-    agami:        { dir: -1, key: 'rgba(255,190,132,0.44)', fill: 'rgba(32,44,80,0.50)', shadow: 0.34, grade: 'rgba(255,180,125,0.10)', sky: 'sunset', sun: 0.88 }
+    agami:        { dir: -1, key: 'rgba(255,190,132,0.44)', fill: 'rgba(32,44,80,0.50)', shadow: 0.34, grade: 'rgba(255,180,125,0.10)', sky: 'sunset', sun: 0.88 },
+    // المنشية: a low warm sun down the street, so the old stone reads warm and
+    // the memorial has a long shadow across the square
+    manshiya:     { dir: 1, key: 'rgba(255,200,140,0.42)', fill: 'rgba(44,44,70,0.44)', shadow: 0.30, grade: 'rgba(250,190,130,0.10)', sky: 'sunset', sun: 0.80 }
   };
 
   for (var _ek in LIGHT) ENABLED[_ek] = true;
@@ -10709,6 +10832,56 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
   ];
 
   // one building, split into 1-3 street units so a row never reads as tiling
+  /* ---------- old town facades (المنشية) ---------- */
+  var OLDTOWN_WASH = ['rgba(214,160,96,0.55)', 'rgba(198,146,92,0.62)',
+    'rgba(226,178,120,0.50)', 'rgba(186,132,88,0.58)', 'rgba(206,158,104,0.52)'];
+  var OLDTOWN_SHUTTER = ['#4b3a28', '#39493a', '#57402c', '#3c4650'];
+
+  // the window grid has to be the same one windows() drew, so the same formula
+  // is repeated here rather than guessed at
+  function oldtownWindows(ctx, s, h) {
+    var cols = Math.max(2, Math.round(s.w / (40 + (h % 9))));
+    var rows = Math.max(2, Math.round(s.h / (44 + ((h >> 2) % 11))));
+    var mw = s.w / cols, mh = s.h / rows;
+    var gridOffX = mw * ((h % 3) * 0.06);
+    var gridOffY = mh * (((h >> 4) % 3) * 0.05);
+    var wood = OLDTOWN_SHUTTER[(h >> 3) % OLDTOWN_SHUTTER.length];
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var wx = s.x + c * mw + mw * 0.26 + gridOffX;
+        var wy = s.y + r * mh + mh * 0.24 + gridOffY;
+        var ww = mw * (0.40 + ((h + r + c) % 3) * 0.05), wh = mh * (0.40 + ((h + c) % 3) * 0.04);
+        /* shutters: two leaves flat against the wall. Solid panels with one
+           ink edge - at this size a slatted shutter is a smudge of lines, and
+           the point is that you can see there are shutters. */
+        ctx.fillStyle = wood;
+        ctx.fillRect(wx - ww * 0.58, wy - 1.5, ww * 0.54, wh + 3);
+        ctx.fillRect(wx + ww + ww * 0.04, wy - 1.5, ww * 0.54, wh + 3);
+        ctx.strokeStyle = 'rgba(22,16,12,0.55)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(wx - ww * 0.58 + 0.5, wy - 1, ww * 0.54 - 1, wh + 2);
+        ctx.strokeRect(wx + ww + ww * 0.04 + 0.5, wy - 1, ww * 0.54 - 1, wh + 2);
+        // balcony on alternate floors: slab, then railing bars
+        if ((r + (h % 2)) % 2 === 1 && rows > 2) {
+          var by = wy + wh + 2;
+          ctx.fillStyle = 'rgba(238,222,196,0.75)';
+          ctx.fillRect(wx - ww * 0.7, by, ww * 2.4, 3.5);
+          ctx.fillStyle = 'rgba(30,24,18,0.55)';
+          ctx.fillRect(wx - ww * 0.7, by + 3.5, ww * 2.4, 1.5);
+          ctx.strokeStyle = 'rgba(38,30,22,0.65)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (var b = 0; b <= 6; b++) {
+            var bx = wx - ww * 0.7 + (ww * 2.4) * b / 6;
+            ctx.moveTo(bx, by - 6); ctx.lineTo(bx, by);
+          }
+          ctx.moveTo(wx - ww * 0.7, by - 6); ctx.lineTo(wx + ww * 1.7, by - 6);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
   function buildingFacade(ctx, s, theme, bh) {
     var L = lightOf(theme);
     var n = Math.max(1, Math.min(3, Math.round(s.w / 132)));
@@ -10738,7 +10911,26 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         ctx.fillStyle = 'rgba(20,18,16,0.18)';
         ctx.fillRect(u.x, s.y - step, u.w, 1);
       }
+      // المنشية and anything else marked oldtown: the shared plaster palette
+      // made every district the same street. Warm stone, wooden shutters on
+      // every window, balconies on alternate floors, and a cornice - so the
+      // district is recognisable with the memorial off screen.
+      if (ART.THEMES[theme] && ART.THEMES[theme].facade === 'oldtown') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.fillStyle = OLDTOWN_WASH[(uh >> 1) % OLDTOWN_WASH.length];
+        ctx.fillRect(u.x, s.y, u.w, s.h);
+        ctx.restore();
+      }
       windows(ctx, { x: u.x + 4, y: s.y + 6, w: u.w - 8, h: s.h - 12 }, theme, { seed: uh });
+      if (ART.THEMES[theme] && ART.THEMES[theme].facade === 'oldtown') {
+        oldtownWindows(ctx, { x: u.x + 4, y: s.y + 6, w: u.w - 8, h: s.h - 12 }, uh);
+        // cornice along the roof line, with a shadow under it
+        ctx.fillStyle = 'rgba(240,214,176,0.55)';
+        ctx.fillRect(u.x, s.y, u.w, 5);
+        ctx.fillStyle = 'rgba(46,32,20,0.35)';
+        ctx.fillRect(u.x, s.y + 5, u.w, 2);
+      }
       facadeDetail(ctx, { x: u.x, y: s.y, w: u.w, h: s.h }, theme, L);
       // street level: a different kind of unit on each
       var kind = uh % 5;
@@ -12718,7 +12910,10 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       };
       // near-vertical aims push the whole hand (and the weapon with it) out to
       // the side, so the barrel never crosses the face or the chest
-      if (globalThis.GUNART) {
+      // o.noMount: a corpse needs the hand straight down the body, and the
+      // mount pushes it out to the side, which on a body lying on its side puts
+      // the arm in the air
+      if (globalThis.GUNART && !o.noMount) {
         var mo = GUNART.mount(aim, 1, H);
         // the jet pose folds the body under the head; hold the weapon lower and
         // further out there, so the head never comes down onto it
@@ -13216,12 +13411,16 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
   var ANIM = {
     idle:   { frames: 6, fps: 6 },
     run:    { frames: 8, fps: 12 },
+    prep:   { frames: 2, fps: 14 },     // the crouch before the launch
     jump:   { frames: 3, fps: 8 },
     fall:   { frames: 3, fps: 8 },
+    land:   { frames: 3, fps: 18 },     // the compression on contact
     jet:    { frames: 4, fps: 12 },
     aim:    { frames: 2, fps: 8 },
     fire:   { frames: 3, fps: 12 },
-    damage: { frames: 2, fps: 10 },
+    damage: { frames: 4, fps: 18 },     // the flinch, one beat per frame
+    buckle: { frames: 3, fps: 10 },     // the knees giving, before the fall
+    dead:   { frames: 2, fps: 1 },      // the corpse, after the fall
     death:  { frames: 6, fps: 10 },
     reload: { frames: 4, fps: 8 },
     crouch: { frames: 3, fps: 8 },
@@ -13243,12 +13442,29 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
           P(-0.24, 0.24, 0.06, -0.02, -0.004, 0.05), P(-0.17, 0.17, 0.06, -0.01, 0.000, 0.03),
           P(0.00, 0.00, 0.05, 0.00, 0.004, 0.00), P(0.17, -0.17, 0.05, 0.01, 0.000, -0.03)],
     jump: [P(-0.06, 0.22, -0.02, -0.03, 0.000), P(-0.22, 0.06, -0.05, -0.06, -0.040), P(0.10, -0.06, -0.03, -0.04, -0.010)],
+    // the loading crouch: knees fold, the body drops, the head goes down and
+    // the arms drive back - the whole shape compresses before it leaves
+    prep: [P(0.04, -0.04, 0.110, 0.060, 0.050), P(0.02, -0.02, 0.150, 0.100, 0.075)],
+    // the landing: deepest on the contact frame, then back up to standing
+    land: [P(0.10, -0.10, 0.140, 0.090, 0.095), P(0.06, -0.06, 0.080, 0.050, 0.045),
+           P(0.02, -0.02, 0.020, 0.010, 0.000)],
     fall: [P(0.22, -0.06, 0.02, 0.02, 0.000), P(-0.06, 0.22, 0.04, 0.05, -0.030), P(0.10, -0.20, 0.03, 0.03, -0.010)],
     jet:  [P(0.06, -0.22, -0.03, 0.03, 0.000), P(0.22, -0.06, -0.05, 0.05, -0.030),
            P(0.10, -0.18, -0.04, 0.04, -0.010), P(0.20, -0.08, -0.05, 0.05, -0.030)],
     aim:  [P(0.02, -0.02, 0.000, 0.00, 0.000), P(0.03, -0.03, 0.050, 0.02, -0.100)],
     fire: [P(0.02, -0.02, 0.000, 0.00, 0.000), P(0.03, -0.03, -0.060, -0.03, -0.090), P(0.02, -0.02, -0.030, -0.01, -0.180)],
-    damage: [P(0.05, -0.05, -0.020, 0.04, 0.000), P(0.03, -0.03, -0.100, 0.14, -0.100)],
+    // the flinch, under the flash: the blow throws the chest back, the head
+    // snaps, the legs take the weight, then he catches himself. Four frames on
+    // one clock so the recoil peaks and comes back inside the hurt window.
+    damage: [P(0.26, -0.10, -0.260, -0.300, 0.030), P(0.30, -0.14, -0.340, -0.360, 0.040),
+             P(0.18, -0.10, -0.200, -0.220, 0.020), P(0.08, -0.05, -0.080, -0.080, 0.004)],
+    // the knees giving way: three frames, each one lower than the last, so the
+    // body keeps going down instead of bobbing back up under the fall
+    buckle: [P(0.10, -0.06, 0.100, 0.100, 0.055), P(0.16, -0.10, 0.160, 0.180, 0.105),
+             P(0.20, -0.14, 0.200, 0.240, 0.145)],
+    // the corpse: limp, legs and arms along the body. A standing pose rotated on
+    // to its side sticks its limbs at the sky; this one is built to lie down.
+    dead: [P(0.05, -0.03, 0.020, 0.100, 0.020), P(0.06, -0.04, 0.030, 0.120, 0.020)],
     death: [P(0.04, -0.04, 0.02, 0.04, 0.002), P(0.10, -0.02, 0.08, 0.10, 0.006),
             P(0.16, 0.00, 0.14, 0.16, 0.010), P(0.20, 0.02, 0.20, 0.22, 0.014),
             P(0.22, 0.04, 0.24, 0.26, 0.017), P(0.24, 0.06, 0.26, 0.28, 0.019)],
@@ -13276,6 +13492,11 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     if (p.fireT > 0 || (p.recoil || 0) > 0.2) return 'fire';
     if (p.jetOn) return 'jet';
     if (!p.onGround) return (p.vy < 0 ? 'jump' : 'fall');
+    // the two jump beats come before anything he might be doing on the ground:
+    // loading is short and only fires while the jet is held, and the landing
+    // hold is a fraction of a second, so neither fights the aim or the run
+    if (p.prep > 0) return 'prep';
+    if (p.landT > 0) return 'land';
     if (p.stance === 'prone') return 'prone';
     if (p.stance === 'crouch' || p.stance === 'cover') return 'crouch';
     if (p.aiming) return 'aim';
@@ -13347,6 +13568,9 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
   function stanceAt(state) {
     if (state === 'crouch') return 'crouch';
     if (state === 'prone') return 'prone';
+    // the loading crouch and the landing compression are crouches in shape:
+    // the legs fold rather than the whole drawing scaling down
+    if (state === 'prep' || state === 'land') return 'crouch';
     return 'stand';
   }
 
@@ -13771,6 +13995,23 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     var stance = (globalThis.CHAR && CHAR.stanceAt) ? CHAR.stanceAt(animState) : 'stand';
     if (p.stance && !opts.forceState) stance = p.stance;
     var pose = (globalThis.CHAR && CHAR.poseAt) ? CHAR.poseAt(animState, animFrame) : poseFor(p, t);
+    /* ---- the death, on its own clock, in beats ----
+       0.00-0.10 the blow lands, 0.10-0.28 the knees give, 0.28-0.55 he falls,
+       0.55-0.70 the body hits the road, 0.70-1.00 it settles, and after 1.00
+       it is still there. The corpse is not on a timer: the respawn is what
+       takes it away, so the street is never swept clean under a dead man. */
+    var deadT = -1;
+    if (!p.alive) {
+      deadT = Math.max(0, t - (p.deadAt || p.downAt || (t - 99)));
+      if (deadT >= 0.10 && deadT < 0.28) {
+        animState = 'buckle'; stance = 'crouch';
+        animFrame = Math.min(2, Math.floor((deadT - 0.10) / 0.06));
+      } else if (deadT >= 0.28) {
+        animState = 'dead'; stance = 'stand';
+        animFrame = deadT < 0.70 ? 0 : 1;
+      }
+      pose = (globalThis.CHAR && CHAR.poseAt) ? CHAR.poseAt(animState, animFrame) : pose;
+    }
     var walk = pose.ls;
     var air = !p.onGround;
     var bob = pose.bob * H;
@@ -13788,14 +14029,44 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
 
     ctx.save();
     ctx.translate(cx, feet);
+    // the flinch has to move him, not just re-pose him: the blow shoves the
+    // whole body back off its footing and jerks the weapon arm up, peaking in
+    // the middle of the hurt window and coming back before it closes
+    var hurtK = 0;
+    if (p.alive && p.hurt > 0) {
+      var hu = Math.max(0, Math.min(1, 1 - p.hurt / 0.25));
+      hurtK = Math.sin(Math.PI * hu);
+      ctx.translate(-face * H * 0.10 * hurtK, 0);
+    }
     if (!p.alive) {
-      var deadP = (globalThis.CHAR && CHAR.ANIM) ? (animFrame + 1) / CHAR.ANIM.death.frames : 1;
-      ctx.globalAlpha = 0.9;
-      ctx.rotate(1.45 * deadP * (p.face < 0 ? -1 : 1));
-      ctx.translate(0, -H * 0.18 * deadP);
+      // one owner for the corpse transform, driven by the beats above. It used
+      // to be two: a rotation here that grew with the death frame, and a second
+      // one in render.js that faded the body out after 1.1 s.
+      var ddir = (p.knockDir === -1 || (p.knockDir === undefined && p.face < 0)) ? -1 : 1;
+      var dAng;
+      if (deadT < 0.28) dAng = 0;
+      else if (deadT < 0.55) { var du = (deadT - 0.28) / 0.27; dAng = 1.50 * Math.pow(du, 1.20); }
+      else if (deadT < 0.70) { var dv = (deadT - 0.55) / 0.15; dAng = 1.50 + 0.12 * Math.sin(dv * Math.PI); }
+      else dAng = 1.50;
+      if (deadT > 0.50) {
+        var ds = Math.min(1, (deadT - 0.50) / 0.22);
+        // he lies ON the road, not through it. Flat on his side the body is half
+        // a body deep, so the whole thing lifts by that half and slides a couple
+        // of pixels as it settles. Both are world-space, so they go before the
+        // rotation: after it, "up" is along the body and the lift lies sideways.
+        ctx.translate(ddir * 2.5 * ds, -H * 0.168 * ds);
+      }
+      ctx.rotate(dAng * ddir);
     }
     if (face < 0) ctx.scale(-1, 1);
     var aim = face < 0 ? Math.PI - p.aim : p.aim;
+    /* a dead man's arm lies along him. The arm is placed from the aim, so on a
+       body rotated on to its side any forward component of the aim points at
+       the sky (or into the road) - that is why the corpse read as an upturned
+       insect with its pistol raised. Aiming it straight down the body puts the
+       arm along the ground, on either side of the fall. */
+    if (!p.alive && deadT >= 0.28) aim = 1.52;
+    else if (hurtK > 0) aim += 0.32 * hurtK;   // the arm is thrown up by the hit
 
     // ---- body: the shared character model in src/char.js ----
     // One skeleton, three stances. The shoulder stays at 0.06H across and 0.66H
@@ -13832,7 +14103,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
           pack: mix(cpal.pack, tintPal.pack), trim: cpal.trim };
       }
     }
-    var S = CHAR.draw(ctx, {
+    var charOpts = {
       H: H,
       pal: cpal,
       team: teamName,
@@ -13852,10 +14123,56 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       out: out,
       state: animState,
       noHead: !!opts.noHead,   // tests render the head alone to measure overlap
-      gun: globalThis.__CAPBARE ? null : function (g, hh, oo, rc) { gun(g, p.weapon, hh, oo, rc, aim); },
-    });
-    // team pip above the head: identity without relying on colour alone
-    if (opts.band) {
+      noMount: !p.alive,       // a dead arm hangs down the body, not out to the side
+      gun: globalThis.__CAPBARE ? null : function (g, hh, oo, rc) { gun(g, p.weapon, hh, oo, rc, aim); }
+    };
+    var S;
+    function merge(base, extra) {
+      var o = {}, k;
+      for (k in base) o[k] = base[k];
+      for (k in extra) o[k] = extra[k];
+      return o;
+    }
+    function ramp(v) { return Math.max(0, Math.min(1, v)); }
+    if (!p.alive && deadT >= 0.28 && CHAR && CHAR.draw) {
+      /* ---- the body comes apart into parts on their own pivots ----
+         head on the neck, arms at the shoulder, legs at the hip, and the
+         weapon out of his hand entirely. One rigid rotate was what made the
+         death read as a cardboard cut-out being tipped over. */
+      var loll = ramp((deadT - 0.28) / 0.34);
+      var armS = ramp((deadT - 0.30) / 0.36);
+      var legF = ramp((deadT - 0.28) / 0.40);
+      var core = merge(charOpts, { gun: null });
+      // torso and pack
+      S = CHAR.draw(ctx, merge(core, { noArms: true, noLegs: true, noHead: true }));
+      // legs fold under him at the hip
+      ctx.save();
+      ctx.translate(S.hip.x, S.hip.y);
+      ctx.rotate(-0.34 * legF * ddir);
+      ctx.translate(-S.hip.x, -S.hip.y);
+      CHAR.draw(ctx, merge(core, { noArms: true, noTorso: true, noHead: true }));
+      ctx.restore();
+      // arms thrown out from the shoulder
+      ctx.save();
+      ctx.translate(S.shNear.x, S.shNear.y);
+      ctx.rotate(0.52 * armS * ddir);
+      ctx.translate(-S.shNear.x, -S.shNear.y);
+      CHAR.draw(ctx, merge(core, { noTorso: true, noLegs: true, noHead: true }));
+      ctx.restore();
+      // head rolling on the neck
+      ctx.save();
+      ctx.translate(S.neck.x, S.neck.y);
+      ctx.rotate(-0.42 * loll * ddir);
+      ctx.translate(-S.neck.x, -S.neck.y);
+      CHAR.draw(ctx, merge(core, { noArms: true, noLegs: true, noTorso: true, noPack: true }));
+      ctx.restore();
+      CHAR.last = S;   // the skeleton tests read is the body, not the last part
+    } else {
+      S = CHAR.draw(ctx, charOpts);
+    }
+    // team pip above the head: identity without relying on colour alone.
+    // Not over a corpse: nothing hovers over a dead man.
+    if (opts.band && p.alive) {
       ctx.fillStyle = opts.band;
       ctx.beginPath();
       ctx.moveTo(S.head.x, S.head.y - S.headR * 1.55);
@@ -13865,18 +14182,40 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     }
 
     // ---- hit flash ----
-    if (p.hurt > 0) {
+    /* A flash, not a repaint. It used to sit at 0.8 alpha over the whole torso
+       and head for the entire hurt window, which flattened him into an orange
+       silhouette and hid the reaction it was supposed to punctuate. Now it is
+       a short warm light on the chest and head, gone in 0.15 s, with the
+       flinch underneath carrying the hit. */
+    if (p.alive && p.hurt > 0.10) {
+      var fk = Math.min(1, (p.hurt - 0.10) / 0.15);
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = Math.min(0.8, p.hurt * 1.7);
+      ctx.globalAlpha = 0.42 * fk;
       ctx.fillStyle = '#ff5a3c';
       ctx.beginPath();
-      ctx.ellipse(S.hip.x, (S.hip.y + S.head.y) / 2, H * 0.24, H * 0.40, 0, 0, 6.3);
+      ctx.ellipse(S.hip.x, (S.hip.y + S.head.y) / 2, H * 0.16, H * 0.26, 0, 0, 6.3);
       ctx.fill();
-      ctx.beginPath(); ctx.arc(S.head.x, S.head.y, S.headR, 0, 6.3); ctx.fill();
+      ctx.beginPath(); ctx.arc(S.head.x, S.head.y, S.headR * 0.85, 0, 6.3); ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
     }
     ctx.restore();
+
+    /* the weapon leaves his hand: it flies out, falls faster than it travels,
+       and comes to rest on the road beside him. Drawn in world space, after the
+       body's own transform, so it is not glued to the corpse. */
+    if (!p.alive && deadT >= 0.30 && !globalThis.__CAPBARE) {
+      var wf = ramp((deadT - 0.30) / 0.42);
+      var wx0 = cx + ddir * H * 0.16, wy0 = feet - H * 0.40;
+      var wx1 = cx + ddir * H * 1.05, wy1 = feet - H * 0.02;
+      var wgx = wx0 + (wx1 - wx0) * wf;
+      var wgy = wy0 + (wy1 - wy0) * (wf * wf);
+      ctx.save();
+      ctx.translate(wgx, wgy);
+      ctx.rotate((0.04 + 0.26 * wf) * ddir);   // ends flat on the road, not standing on its muzzle
+      gun(ctx, p.weapon, H, out, 0, 0);
+      ctx.restore();
+    }
   }
 
   globalThis.FIGHTER = { draw: draw, boost: boost, PAL: PAL, ANIM: ANIM, poseFor: poseFor, stateFor: stateFor };
@@ -14395,6 +14734,271 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
 
 </script>
 <script>
+/* ==== src/props2.js ==== */
+/* ============================================================
+   ALEX MILITIA - street furniture
+
+   The props a public square needs to read as a public square: benches, a
+   kiosk stall, parked scooters, bollards, a bin. All drawn here rather than
+   traced from anything, in the same flat-with-one-ink language as the rest of
+   the street, lit from the upper left like everything else.
+
+   Every prop is anchored at (p.x, p.y) with p.y on the ground line and grows
+   upward, and p.s scales it about that anchor.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var INK = '#181410';
+
+  function scaled(ctx, p, w, h, fn) {
+    var s = p.s || 1;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(s, s);
+    fn(ctx, w, h);
+    ctx.restore();
+  }
+
+  function box(ctx, x, y, w, h, fill, edge) {
+    ctx.fillStyle = fill;
+    ctx.fillRect(x, y, w, h);
+    if (edge !== false) {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    }
+  }
+
+  // a bench: two iron legs, three wooden slats, a back
+  function bench(ctx, p) {
+    scaled(ctx, p, 46, 22, function (c) {
+      c.fillStyle = 'rgba(10,10,12,0.30)';
+      c.beginPath(); c.ellipse(23, 1, 25, 3.5, 0, 0, 6.3); c.fill();
+      box(c, 5, -12, 3.5, 12, '#2c2f33');       // legs
+      box(c, 37, -12, 3.5, 12, '#2c2f33');
+      box(c, 2, -14, 42, 3, '#6b4a2e');         // seat slats
+      box(c, 2, -10, 42, 2.5, '#5b3d25');
+      box(c, 4, -22, 3.5, 9, '#2c2f33');        // back posts
+      box(c, 38, -22, 3.5, 9, '#2c2f33');
+      box(c, 4, -22, 37, 2.5, '#6b4a2e');       // back slat
+      box(c, 4, -18, 37, 2, '#5b3d25');
+    });
+  }
+
+  // a kiosk stall: counter, striped awning, a stack of crates
+  function stall(ctx, p) {
+    scaled(ctx, p, 96, 66, function (c) {
+      c.fillStyle = 'rgba(10,10,12,0.28)';
+      c.beginPath(); c.ellipse(48, 1, 52, 5, 0, 0, 6.3); c.fill();
+      box(c, 6, -42, 84, 42, '#cdbb96');        // body
+      box(c, 10, -38, 30, 26, '#7d6a4e');       // opening
+      box(c, 48, -38, 34, 16, '#8a7657');       // shelf
+      c.fillStyle = '#c0392b';                  // goods on the shelf
+      for (var i = 0; i < 5; i++) c.fillRect(50 + i * 6, -36, 4, 5);
+      c.fillStyle = '#2f7d5a';
+      for (var j = 0; j < 4; j++) c.fillRect(51 + j * 7, -29, 5, 4);
+      box(c, 4, -20, 88, 4, '#3b3128');         // counter
+      // awning: alternating stripes, overhanging both ends
+      var cols = ['#c0392b', '#e8dcc0'];
+      for (var k = 0; k < 8; k++) {
+        c.fillStyle = cols[k % 2];
+        c.beginPath();
+        c.moveTo(2 + k * 12, -66);
+        c.lineTo(2 + (k + 1) * 12, -66);
+        c.lineTo(4 + (k + 1) * 12, -46);
+        c.lineTo(4 + k * 12, -46);
+        c.closePath(); c.fill();
+      }
+      c.strokeStyle = INK; c.lineWidth = 1;
+      c.strokeRect(2.5, -65.5, 96, 19);
+      box(c, 74, -18, 16, 14, '#9c8459');       // crate
+      box(c, 78, -30, 12, 12, '#a98f60');
+    });
+  }
+
+  // a parked scooter, seen from the side
+  function scooter(ctx, p) {
+    scaled(ctx, p, 36, 28, function (c) {
+      c.fillStyle = 'rgba(10,10,12,0.30)';
+      c.beginPath(); c.ellipse(18, 1, 17, 3, 0, 0, 6.3); c.fill();
+      c.fillStyle = '#20242a';
+      c.beginPath(); c.arc(7, -5, 5, 0, 6.3); c.fill();
+      c.beginPath(); c.arc(29, -5, 5, 0, 6.3); c.fill();
+      c.fillStyle = '#6a7078';
+      c.beginPath(); c.arc(7, -5, 2, 0, 6.3); c.fill();
+      c.beginPath(); c.arc(29, -5, 2, 0, 6.3); c.fill();
+      c.fillStyle = p.c || '#2f6f8f';
+      c.beginPath();
+      c.moveTo(6, -9); c.lineTo(18, -14); c.lineTo(28, -11);
+      c.lineTo(30, -7); c.lineTo(12, -5); c.closePath(); c.fill();
+      c.strokeStyle = INK; c.lineWidth = 1; c.stroke();
+      c.strokeStyle = '#20242a'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(27, -12); c.lineTo(31, -24); c.stroke();
+      c.beginPath(); c.moveTo(27, -24); c.lineTo(34, -24); c.stroke();
+      box(c, 16, -17, 9, 4, '#20242a');         // seat
+    });
+  }
+
+  // a bollard: short, banded, one every few metres along a square edge
+  function bollard(ctx, p) {
+    scaled(ctx, p, 9, 17, function (c) {
+      c.fillStyle = 'rgba(10,10,12,0.28)';
+      c.beginPath(); c.ellipse(4.5, 0.5, 6, 2, 0, 0, 6.3); c.fill();
+      box(c, 1.5, -14, 6, 14, '#3a3d42');
+      box(c, 1.5, -12, 6, 2.5, '#c8b48a');
+      c.fillStyle = '#5a5f66';
+      c.beginPath(); c.arc(4.5, -14, 3, Math.PI, 0); c.fill();
+    });
+  }
+
+  // a bin, and a planter with a dry bush in it
+  function bin(ctx, p) {
+    scaled(ctx, p, 14, 20, function (c) {
+      c.fillStyle = 'rgba(10,10,12,0.28)';
+      c.beginPath(); c.ellipse(7, 0.5, 8, 2.2, 0, 0, 6.3); c.fill();
+      box(c, 1, -18, 12, 18, '#2f5a3f');
+      box(c, 0.5, -20, 13, 3, '#264a34');
+      c.fillStyle = 'rgba(255,255,255,0.10)';
+      c.fillRect(2, -17, 2, 15);
+    });
+  }
+
+  function planter(ctx, p) {
+    scaled(ctx, p, 22, 26, function (c) {
+      c.fillStyle = 'rgba(10,10,12,0.28)';
+      c.beginPath(); c.ellipse(11, 0.5, 12, 3, 0, 0, 6.3); c.fill();
+      box(c, 1, -14, 20, 14, '#9a8b74');
+      box(c, 0.5, -16, 21, 3, '#ab9c84');
+      c.fillStyle = '#4e6b3c';
+      for (var i = 0; i < 7; i++) {
+        var a = -0.5 - i * 0.42;
+        c.beginPath();
+        c.ellipse(11 + Math.cos(a) * 7, -16 + Math.sin(a) * 8, 4, 2.4, a, 0, 6.3);
+        c.fill();
+      }
+    });
+  }
+
+  var DRAW = { bench: bench, stall: stall, scooter: scooter, bollard: bollard, bin: bin, planter: planter };
+
+  if (globalThis.ART && ART.drawProp) {
+    var base = ART.drawProp;
+    ART.drawProp = function (ctx, p, theme, brand, t, lang, env) {
+      var fn = p && DRAW[p.t];
+      if (fn) { fn(ctx, p, theme); return; }
+      return base.apply(this, arguments);
+    };
+  }
+
+  globalThis.PROPS2 = { types: Object.keys(DRAW), draw: DRAW };
+})();
+
+</script>
+<script>
+/* ==== src/monument.js ==== */
+/* ============================================================
+   ALEX MILITIA - the memorial prop
+
+   ميدان الجندي المجهول: a curved colonnade drawn outside the game and handed
+   over as a transparent PNG at exactly 2x of 585 x 260 world units at a
+   60-unit fighter. So in the world it is 585 x 260, drawn at its own aspect,
+   never stretched: the arc, the lifting entablature, the 18% larger outer
+   members and the bays compressing from 0.133H at the centre to 0.112H at the
+   ends are all carried by the drawing, and any rescale breaks all three.
+
+   Drawn as an animated prop so it is one sharp blit per frame and sits behind
+   the fighters, like the rest of the backdrop.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var W = 585, H = 260;                 // world units at 1x
+  var img = new Image();
+  var ready = false, failed = false;
+
+  img.onload = function () { ready = true; };
+  img.onerror = function () { failed = true; };
+  img.src = 'assets/props/unknown-soldier-2x.png';
+
+  /* While the asset loads - or if the build is opened without its assets
+     folder - the square still needs its landmark, so a coarse version of the
+     same thing is drawn: a stepped base, a shallow arc of columns, and an
+     entablature that lifts toward the ends. It is not the prop; it is the
+     stand-in that keeps the map from looking unfinished. */
+  function fallback(ctx, p, theme) {
+    var th = (globalThis.ART && ART.THEMES[theme]) || {};
+    var stone = th.far || '#a98a72';
+    var dark = 'rgba(28,22,18,0.75)';
+    var x = p.x, y = p.y, w = W, h = H;
+    var baseY = y + h;
+    // steps
+    ctx.fillStyle = dark;
+    ctx.fillRect(x + w * 0.06, baseY - h * 0.10, w * 0.88, h * 0.10);
+    ctx.fillStyle = stone;
+    ctx.fillRect(x + w * 0.10, baseY - h * 0.16, w * 0.80, h * 0.07);
+    // the arc: column tops follow a shallow curve lifted at both ends
+    var n = 11, x0 = x + w * 0.10, span = w * 0.80;
+    for (var i = 0; i < n; i++) {
+      var u = i / (n - 1);
+      var cx = x0 + span * u;
+      var lift = h * 0.10 * (1 - Math.cos((u - 0.5) * 2.4));
+      var top = y + h * 0.30 - lift;
+      var colH = baseY - h * 0.16 - top;
+      var cw = w * 0.028;
+      ctx.fillStyle = stone;
+      ctx.fillRect(cx - cw / 2, top, cw, colH);
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillRect(cx + cw * 0.10, top, cw * 0.40, colH);
+    }
+    // entablature, following the same lift
+    ctx.fillStyle = stone;
+    ctx.beginPath();
+    for (var k = 0; k <= 24; k++) {
+      var v = k / 24;
+      var ex = x0 + span * v;
+      var ey = y + h * 0.30 - h * 0.10 * (1 - Math.cos((v - 0.5) * 2.4));
+      if (k === 0) ctx.moveTo(ex, ey); else ctx.lineTo(ex, ey);
+    }
+    for (var k2 = 24; k2 >= 0; k2--) {
+      var v2 = k2 / 24;
+      ctx.lineTo(x0 + span * v2, y + h * 0.30 - h * 0.10 * (1 - Math.cos((v2 - 0.5) * 2.4)) + h * 0.075);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawMonument(ctx, p, theme) {
+    // the aspect is the prop's, always: width comes from the map, height is
+    // derived from it, and nothing anywhere else is allowed to scale either
+    var w = p.w || W;
+    var h = w * (H / W);
+    if (ready) {
+      ctx.drawImage(img, p.x, p.y, w, h);
+      return;
+    }
+    fallback(ctx, { x: p.x, y: p.y, w: w, h: h }, theme);
+  }
+
+  if (globalThis.ART && ART.drawProp) {
+    var baseProp = ART.drawProp;
+    ART.drawProp = function (ctx, p, theme, brand, t, lang, env) {
+      if (p && p.t === 'monument') return drawMonument(ctx, p, theme);
+      return baseProp.apply(this, arguments);
+    };
+  }
+
+  globalThis.MONUMENT = {
+    draw: drawMonument,
+    size: { w: W, h: H },
+    isReady: function () { return ready; },
+    hasFailed: function () { return failed; },
+    img: img
+  };
+})();
+
+</script>
+<script>
 /* ==== src/render.js ==== */
 /* ============================================================
    ALEX MILITIA - renderer
@@ -14482,7 +15086,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
      once into an offscreen canvas at load; every frame is then one drawImage.
      Animated pieces (water, palms, flags) stay live. */
   var bakeCache = { key: null, canvas: null };
-  var ANIMATED_PROPS = { palm: 1, flag: 1, tram: 1 };   // the bus draws over the bake, so a container behind it stays behind it
+  var ANIMATED_PROPS = { palm: 1, flag: 1, tram: 1, monument: 1 };   // the bus draws over the bake, so a container behind it stays behind it
 
   function bakeKey(s, opts) {
     return s.mapId + '|' + (opts.brand || 'private') + '|' + (opts.lang || 'ar');
@@ -14916,24 +15520,38 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       ctx.stroke();
     }
 
-    // the ground marks the dead leave: drawn under everyone, and gone after a
-    // few seconds, so no corpse and no pool are ever left on the screen
+    // the stain a body leaves: irregular, dark, drawn under everyone and above
+    // the road, and it stays as long as the body does. It used to fade out at
+    // 4.5 s and be deleted at 6 s, which tidied the street up under the corpse.
     if (s.stains && s.stains.length) {
       for (var si = s.stains.length - 1; si >= 0; si--) {
         var stn = s.stains[si];
         var age = s.time - stn.t0;
-        if (age > 6) { s.stains.splice(si, 1); continue; }
+        var endAt = stn.until !== undefined ? stn.until : (stn.t0 + 25);
+        if (s.time > endAt || age > 25) { s.stains.splice(si, 1); continue; }
         if (age < 0) continue;
-        var inK = Math.min(1, age / 0.25);
-        var outK = age > 4.5 ? Math.max(0, 1 - (age - 4.5) / 1.5) : 1;
+        var inK = Math.min(1, age / 0.30);
+        // three lobes placed by the stain's own seed, so it reads as a splash
+        // rather than a gradient disc and never shimmers frame to frame
+        var sd = stn.seed || 1;
         ctx.save();
-        ctx.globalAlpha = 0.72 * inK * outK;
-        var pg = ctx.createRadialGradient(stn.x, stn.y, 1, stn.x, stn.y, stn.r);
-        pg.addColorStop(0, 'rgba(120,16,26,0.95)');
-        pg.addColorStop(0.6, 'rgba(96,12,20,0.72)');
-        pg.addColorStop(1, 'rgba(70,8,14,0)');
-        ctx.fillStyle = pg;
-        ctx.beginPath(); ctx.ellipse(stn.x, stn.y, stn.r, stn.r * 0.34, 0, 0, 6.3); ctx.fill();
+        ctx.globalAlpha = 0.78 * inK;
+        ctx.fillStyle = 'rgba(92,10,18,0.95)';
+        var sdir = stn.dir || 1;
+        for (var li = 0; li < 3; li++) {
+          var la = ((sd * (li + 1) * 37) % 100) / 100;
+          // the lobes walk outward in the direction he fell, so the pool has a
+          // far edge that shows past the body instead of hiding under it
+          var lx = stn.x + sdir * (li * 0.55 * stn.r) + (la - 0.5) * stn.r * 0.5;
+          var lw = stn.r * (0.55 + 0.45 * la);
+          var lh = Math.max(2, stn.r * 0.22 * (0.7 + 0.5 * la));
+          ctx.beginPath(); ctx.ellipse(lx, stn.y, lw, lh, 0, 0, 6.3); ctx.fill();
+        }
+        // the dark heart of it: no bright centre, so it reads as blood and not
+        // as another explosion
+        ctx.globalAlpha = 0.55 * inK;
+        ctx.fillStyle = 'rgba(52,4,9,0.95)';
+        ctx.beginPath(); ctx.ellipse(stn.x, stn.y, stn.r * 0.45, Math.max(1.5, stn.r * 0.12), 0, 0, 6.3); ctx.fill();
         ctx.restore();
       }
     }
@@ -14944,8 +15562,8 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       // capture mode only: a player can be hidden so a frame difference isolates him
       if (globalThis.__CAPMODE && pl.__hide) continue;
       if (!pl.alive && s.time - pl.respawnAt > -0.1 && pl.respawnAt - s.time > 2.9) continue;
-      // the body is gone once it has fallen: no half-faded corpse left behind
-      if (!pl.alive && pl.deadAt && s.time - pl.deadAt > 1.1) continue;
+      // the corpse stays until the respawn takes it. The 1.1 s cull that used
+      // to be here is why a body vanished mid-shot with the road empty after it.
       var look = CAST.get(pl.castId || 'kamal').look;
       var band = s.mode === 'team' ? (pl.team === 0 ? '#e2483d' : '#3d7fe2') : (pl.id === opts.localId ? '#6be07a' : '#ffd166');
       if (pl.invuln > 0 && Math.floor(t * 12) % 2 === 0) ctx.globalAlpha = 0.55;
@@ -15002,7 +15620,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         ctx.restore();
       }
       var downA = 0;
-      if (pl.downUntil && pl.downUntil > s.time) {
+      if (pl.alive && pl.downUntil && pl.downUntil > s.time) {
         var dprog = Math.min(1, Math.max(0, (s.time - (pl.downAt || s.time)) / 0.22));
         downA = (pl.alive ? 1.15 : 1.5) * dprog * (pl.knockDir || 1);
       }
