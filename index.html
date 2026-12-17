@@ -256,6 +256,32 @@
   .shbar { height: 4px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
   .shbar i { display: block; height: 100%; background: linear-gradient(90deg,#ffcf5b,#ff9b3d); }
   .shfoot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  /* the weapon shelf: a count, a family row, and a grid of cards that grows */
+  .whead { display: flex; justify-content: space-between; width: 100%; font: 700 11px system-ui, sans-serif;
+           color: #cfd8e3; padding: 2px 2px 4px; }
+  .whead .wshown { color: #8f9aa5; }
+  .wfamrow { display: flex; gap: 5px; overflow-x: auto; width: 100%; padding: 2px 0 6px; scrollbar-width: none; }
+  .wfamrow::-webkit-scrollbar { display: none; }
+  .wfam { flex: 0 0 auto; font: 600 11px system-ui, sans-serif; color: #cfd8e3; background: #11161c;
+          border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 5px 10px; }
+  .wfam.on { background: rgba(255,209,102,.16); border-color: #ffd166; color: #ffe6a8; }
+  /* one row at rest: a second row peeking under the save bar is a gun a player
+     can see and cannot reach */
+  #shGrid { padding-bottom: 56px; }
+  .wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 8px; width: 100%; }
+  .wgrid .shitem { width: auto; padding: 4px 5px; gap: 2px; }
+  .wgrid .shwpic { height: 30px; width: 84px; margin: 1px auto; }
+  .wgrid .shname { font-size: 11px; line-height: 1.15; }
+  .wgrid .shbars { gap: 2px; margin-top: 2px; }
+  .wgrid .shbar { height: 3px; }
+  .wgrid .shfoot { gap: 4px; }
+  .wgrid .shprice { font-size: 10px; white-space: nowrap; }
+  .wgrid .shfoot { flex-wrap: nowrap; }
+  .wgrid .shbuy { padding: 2px 8px; font-size: 11px; }
+  .wtag { font: 700 9px system-ui, sans-serif; color: #9fb0bf; background: rgba(255,255,255,.06);
+          border-radius: 6px; padding: 1px 5px; margin: 0; align-self: flex-start; }
+  .wtag.pierce { color: #10151c; background: #ffcf5b; }
+  .wmore { width: 100%; margin-top: 8px; }
   .shprice { font: 700 12px system-ui, sans-serif; color: #ffcf5b; }
   .shprice.own { color: #8fd3a6; }
   .shbuy { font: 700 12px system-ui, sans-serif; color: #0e1218; background: #ffcf5b; border: 0;
@@ -1547,6 +1573,20 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     paint();
   }
 
+  /* a weapon you bought is the weapon you carry. The shop's job ends at the
+     match, so the last thing a purchase does is put the gun in his hands. */
+  function equippedWeapon() {
+    load();
+    var id = st && st.eqWeapon;
+    if (!id || !st.owned.weapon || st.owned.weapon.indexOf(id) < 0) return null;
+    return (globalThis.ARSENAL && ARSENAL.byId[id]) || null;
+  }
+  function equipWeapon(id) {
+    load();
+    if (!id || st.owned.weapon.indexOf(id) < 0) return false;
+    st.eqWeapon = id; save(); return true;
+  }
+
   function owns(kind, id) {
     load();
     if (kind === 'character') {
@@ -1584,7 +1624,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   function buy(kind, id) {
     load();
-    var item = kind === 'weapon' ? WEAPONS.filter(function (w) { return w.id === id; })[0]
+    var item = kind === 'weapon' ? (WEAPONS.filter(function (w) { return w.id === id; })[0] ||
+      (globalThis.ARSENAL && globalThis.ARSENAL.byId[id]) || null)
       : kind === 'skin' ? SKINS.filter(function (s) { return s.id === id; })[0]
         : NEW_CHARS.filter(function (c) { return c.id === id; })[0];
     if (!item) return false;
@@ -1594,6 +1635,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (bal < price) return false;
     if (globalThis.META) META.addCredits(-price); else st.gold -= price;
     st.owned[kind].push(id);
+    // a bought weapon goes into his hands: the shop's job ends in the match
+    if (kind === 'weapon') st.eqWeapon = id;
     save();
     return true;
   }
@@ -1601,7 +1644,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   /* ---------- save code ---------- */
   function code() {
     load();
-    var o = { g: credits(), w: st.owned.weapon, c: st.owned.character, s: st.owned.skin, k: st.skin, p: st.prog || {} };
+    var o = { g: credits(), w: st.owned.weapon, c: st.owned.character, s: st.owned.skin, k: st.skin, p: st.prog || {}, eq: st.eqWeapon || null };
     try { return 'MLT1' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); } catch (e) { return ''; }
   }
 
@@ -1613,6 +1656,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       st.gold = 0;
       if (globalThis.META) META.addCredits((o.g | 0) - META.stats().credits);
       st.owned.weapon = (o.w || []).concat(STARTER_WEAPONS).filter(uniq);
+      if (o.eq) st.eqWeapon = o.eq;
       st.owned.character = (o.c || []).filter(uniq);
       st.owned.skin = (o.s || []).concat(['default']).filter(uniq);
       st.skin = o.k || 'default';
@@ -1657,8 +1701,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (kind === 'weapon' && b) {
       // the family's own gun, drawn by the same code that puts it in a fighter's
       // hands; the launcher has no anatomy family yet, so it keeps the old icon
-      var GUN_ID = { rifle: 'rifle', smg: 'smg', shotgun: 'shotgun', sniper: 'sniper', lmg: 'lmg', pistol: 'pistol' };
-      var gunId = GUN_ID[b.fam] || (globalThis.GUNART && GUNART.familyOf(id) ? id : null);
+      // the family id is itself a weapon id GUNART can draw, so all ten families
+      // get their own silhouette; the old table covered six and the other four
+      // fell back to a grey disc
+      var gunId = b.fam || (globalThis.GUNART && GUNART.familyOf(id) ? id : null);
       var pic = (gunId && globalThis.GUNART) ? GUNART.icon(gunId, 104, 46) : null;
       if (!pic) { pic = icon(b, 64); }
       pic.className = 'shwpic';
@@ -1711,11 +1757,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (TAB === 'packs') { /* the shelf is its own paint */ }
     else if (TAB === 'cos') { grid.classList.add('cosgrid'); grid.classList.remove('upgrid'); cosPaint(grid); }
     else if (TAB === 'up') { grid.classList.add('upgrid'); grid.classList.remove('cosgrid'); upPaint(grid); }
-    else if (TAB === 'weapon') {
-      WEAPONS.forEach(function (w) {
-        grid.appendChild(itemCard('weapon', w.id, t('wp_' + w.id, w.id), w.price, w));
-      });
-    } else if (TAB === 'cos' || TAB === 'up') { /* painted above */ }
+    else if (TAB === 'weapon') { weaponShelf(grid); } else if (TAB === 'cos' || TAB === 'up') { /* painted above */ }
     else if (TAB === 'character') {
       var lg = 'ar';
       try { lg = I18N.getLang ? I18N.getLang() : 'ar'; } catch (e) {}
@@ -1739,6 +1781,77 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === TAB);
     var cIn = document.getElementById('shCode');
     if (cIn && !cIn.value) cIn.value = '';
+  }
+
+  /* THE SHELF. A thousand weapons cannot be a list: the player has to be able
+     to walk up to one. Three things do that here - a family row that narrows a
+     thousand to a hundred, a count that says where he is, and a page that grows
+     on demand instead of a wall of cards. */
+  var WFAM = '', WPAGE = 6, WSHOWN = 6, WONLY = '';
+
+  function weaponShelf(grid) {
+    var A = globalThis.ARSENAL;
+    if (!A) {
+      WEAPONS.forEach(function (w) { grid.appendChild(itemCard('weapon', w.id, t('wp_' + w.id, w.id), w.price, w)); });
+      return;
+    }
+    var list = A.list.filter(function (w) {
+      if (WFAM && w.fam !== WFAM) return false;
+      if (WONLY === 'own' && !owns('weapon', w.id)) return false;
+      if (WONLY === 'pierce' && !w.pierce) return false;
+      return true;
+    });
+    // best first inside the filter: a shelf is read from the top
+    list = list.slice().sort(function (a, b) { return b.total - a.total; });
+
+    var head = el('div', 'whead');
+    var n = 0;
+    for (var oi = 0; oi < A.list.length; oi++) if (owns('weapon', A.list[oi].id)) n++;
+    head.appendChild(el('span', 'wcount', iso(A.count) + ' سلاح · معاك ' + iso(n) + ' · '));
+    head.appendChild(el('span', 'wshown', 'بتشوف ' + iso(Math.min(WSHOWN, list.length)) + ' من ' + iso(list.length)));
+    grid.appendChild(head);
+
+    // one row, not three: what kind of weapon, and the three filters, side by
+    // side and scrolling. The shelf is read from the top of a phone screen, so
+    // every row of chrome above it is a row of weapons the player cannot see.
+    var famRow = el('div', 'wfamrow');
+    function chip(label, on, fn) {
+      var b = el('button', 'wfam' + (on ? ' on' : ''), label);
+      b.onclick = fn;
+      return b;
+    }
+    famRow.appendChild(chip('أي حاجة', WONLY === '', function () { WONLY = ''; WFAM = ''; WSHOWN = WPAGE; paint(); }));
+    famRow.appendChild(chip('خارق', WONLY === 'pierce', function () { WONLY = 'pierce'; WSHOWN = WPAGE; paint(); }));
+    famRow.appendChild(chip('معاك', WONLY === 'own', function () { WONLY = 'own'; WSHOWN = WPAGE; paint(); }));
+    famRow.appendChild(chip('الكل', WFAM === '', function () { WFAM = ''; WSHOWN = WPAGE; paint(); }));
+    A.fams.forEach(function (f) {
+      famRow.appendChild(chip(f.ar, WFAM === f.id, function () { WFAM = f.id; WSHOWN = WPAGE; paint(); }));
+    });
+    grid.appendChild(famRow);
+
+    var row = el('div', 'wgrid');
+    list.slice(0, WSHOWN).forEach(function (w) {
+      var card = itemCard('weapon', w.id, w.name, w.price, { dmg: w.dmg, rate: w.rate, range: w.range, fam: w.fam, col: w.col });
+      // what the mark is, and whether this one goes through a wall, on the card
+      // and before the money: a player must not learn it by dying
+      // the mark says what the build is; on a piercing one the tag itself is
+      // gold, which is the thing a player scans for
+      var tag = el('div', 'wtag' + (w.pierce ? ' pierce' : ''), w.pierce ? ('خارق · ' + w.markAr.replace('خارق ', '')) : w.markAr);
+      card.insertBefore(tag, card.firstChild);
+      row.appendChild(card);
+    });
+    grid.appendChild(row);
+
+    if (list.length > WSHOWN) {
+      var more = el('button', 'btn ghost wmore', t('shMore', 'شوف أكتر') + ' (' + iso(list.length - WSHOWN) + ')');
+      more.onclick = function () { WSHOWN += WPAGE; paint(); };
+      grid.appendChild(more);
+    }
+  }
+
+  function iso(s) {
+    s = String(s);
+    return s.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
   }
 
   function init() {
@@ -2243,6 +2356,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   globalThis.SHOP = {
     heroes: function () { return NEW_CHARS.map(function (n) { return n.id; }); },
     init: init, render: paint, award: award, buy: buy, owns: owns,
+    equippedWeapon: equippedWeapon, equipWeapon: equipWeapon,
     progress: progress, addProgress: addProgress, PROG: PROG,
     gate: gateOn, gold: function () { return credits(); },
     promo: promoPaint, reveal: reveal, profile: profilePaint,
@@ -4326,7 +4440,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     burst: 14, br: 14, lmg: 18, gl: 18
   };
 
-  var PICKUP_KINDS = ['health', 'smg', 'rifle', 'shotgun', 'sniper', 'rocket', 'minigun', 'flame', 'melee', 'slipper', 'grenade', 'burst', 'br', 'lmg', 'gl'];
+  var PICKUP_KINDS = ['health', 'shield', 'smg', 'rifle', 'shotgun', 'sniper', 'rocket', 'minigun', 'flame', 'melee', 'slipper', 'grenade', 'burst', 'br', 'lmg', 'gl'];
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -4379,7 +4493,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       // armour is a real pool now: it soaks part of every hit until it breaks
       armorMax: Math.round(Math.min(60, 18 + (100 + mods.hpAdd - 93) * 1.1 + (1 - (mods.takenMul || 1)) * 90)),
       armor: 0,
-      jet: JET_MAX, jetLock: false,
+      jet: JET_MAX, jetLock: false, shield: 0, shieldMax: 60,
       weapon: 'pistol', mag: WEAPONS.pistol.mag, reserve: {}, grenades: 2 + mods.grenadeBonus,
       throws: { frag: 2 + mods.grenadeBonus, gas: 1, flash: 1, incend: 1, charge: 1 },
       throwSel: 'frag', blindUntil: 0,
@@ -4488,7 +4602,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     p.spawned = true;
     p.vx = 0; p.vy = 0;
     p.hp = p.maxHp; p.alive = true; p.jet = JET_MAX; p.jetLock = false;
-    p.weapon = 'pistol'; p.mag = WEAPONS.pistol.mag; p.reserve = {};
+    // a player who brought a weapon from the shop keeps it on every spawn: the
+    // gun he bought is his, not a first-life bonus
+    var startW = (p.startWeapon && WEAPONS[p.startWeapon]) ? p.startWeapon : 'pistol';
+    p.weapon = startW; p.mag = WEAPONS[startW].mag; p.reserve = {};
+    // a shop weapon needs ammunition to be worth carrying: three magazines
+    if (startW !== 'pistol' && WEAPONS[startW].reserve !== Infinity) p.reserve[startW] = WEAPONS[startW].mag * 3;
     if (p.mods && p.mods.rockets) p.reserve.rocket = p.mods.rockets;
     p.grenades = 2 + (p.mods ? p.mods.grenadeBonus : 0);
     p.throws = { frag: 2 + (p.mods ? p.mods.grenadeBonus : 0), gas: 1, flash: 1, incend: 1, charge: 1 };
@@ -4537,6 +4656,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var list = opts.players || [];
     for (var i = 0; i < list.length; i++) {
       var p = makePlayer(i, list[i].name || ('P' + (i + 1)), list[i].team || 0, list[i].bot, list[i].castId);
+      // a weapon chosen in the shop is the weapon this player starts with, and
+      // keeps on every respawn
+      if (list[i].weapon && WEAPONS[list[i].weapon]) p.startWeapon = list[i].weapon;
       p.armor = p.armorMax; // everyone starts armoured
       s.players.push(p);
       spawnPlayer(p, map, s);
@@ -4906,7 +5028,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
                ? globalThis.META.dmgMulWeapon(w.id) : 1),
         owner: p.id, team: p.team, kind: w.kind || 'bullet',
         knock: p.mods ? p.mods.knockback : 0, slow: p.mods ? p.mods.slow : false,
-        life: w.life || (w.kind === 'rocket' ? 4 : 1.6), w: w, tracer: w.tracer, trail: []
+        life: w.life || (w.kind === 'rocket' ? 4 : 1.6), w: w, tracer: w.tracer, trail: [],
+        pierce: w.pierce || 0, shieldPierce: !!w.shieldPierce
       });
     }
     // small self kick
@@ -5288,6 +5411,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var nx = pr.x + pr.vx * dt, ny = pr.y + pr.vy * dt;
       // terrain
       var th = rayHit(solids, pr.x, pr.y, nx, ny);
+      if (th < 1 && pr.pierce > 0) {
+        // a piercing round goes through the wall instead of stopping at it: it
+        // spends one pierce per wall and keeps its damage, which is the promise
+        // the gold tag makes on the card
+        pr.pierce--;
+        pr.pierced = (pr.pierced || 0) + 1;
+        th = 1;
+      }
       if (th < 1) {
         var hx = pr.x + (nx - pr.x) * th, hy = pr.y + (ny - pr.y) * th;
         if (pr.kind === 'rocket' || pr.kind === 'shell') explode(s, hx, hy, pr.w);
@@ -5310,6 +5441,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         var ix = pr.x + (nx - pr.x) * bestT, iy = pr.y + (ny - pr.y) * bestT;
         if (pr.kind === 'rocket' || pr.kind === 'shell') {
           explode(s, ix, iy, pr.w);
+        } else if ((hitP.shield || 0) > 0 && !pr.shieldPierce) {
+          // the shield eats the round. خارق للدروع is the build that goes
+          // through it, which is what its tag promises
+          hitP.shield = Math.max(0, hitP.shield - pr.dmg);
+          hitP.shieldHit = { t: s.time, x: ix, y: iy };
+          burst(s, ix, iy, 5, '#8fd3ff', 180, 0.26, 2.4);
+          s.events.push({ t: s.time, type: 'shieldBlock', by: pr.owner, on: hitP.id });
         } else {
           damage(s, hitP, pr.dmg, getPlayer(s, pr.owner), 'gun');
           if (pr.knock) {
@@ -5392,7 +5530,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   function spawnHealthBox(s) {
     var live = 0;
     for (var i = 0; i < s.pickups.length; i++) {
-      if (s.pickups[i].kind === 'health' && !s.pickups[i].taken) live++;
+      if ((s.pickups[i].kind === 'health' || s.pickups[i].kind === 'shield') && !s.pickups[i].taken) live++;
     }
     if (live >= HEALTH_MAX) return;
     var spots = s.pickups.filter(function (q) { return q.kind !== 'health'; });
@@ -5401,8 +5539,11 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var free = spots.filter(function (q) { return q.taken; });
     var pool = free.length ? free : spots;
     var pick = pool[Math.floor(Math.random() * pool.length)];
+    // every other box is a shield: the map offers both, so a piercing build has
+    // something to be good against
+    s.shieldTurn = !s.shieldTurn;
     s.pickups.push({
-      x: pick.x, y: pick.y, kind: 'health', taken: false, at: 0,
+      x: pick.x, y: pick.y, kind: s.shieldTurn ? 'shield' : 'health', taken: false, at: 0,
       bob: Math.random() * 6.28, temp: true
     });
   }
@@ -5424,7 +5565,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         var p = s.players[j];
         if (!p.alive) continue;
         if (Math.abs((p.x + p.w / 2) - pk.x) < 34 && Math.abs((p.y + p.h / 2) - pk.y) < 40) {
-          if (pk.kind === 'health') {
+          if (pk.kind === 'shield') {
+            // a shield is its own pool: it takes the rounds a wall would have
+            if ((p.shield || 0) >= (p.shieldMax || 60)) continue;
+            p.shield = Math.min(p.shieldMax || 60, (p.shield || 0) + 40);
+            p.shieldFlash = { t: s.time };
+          } else if (pk.kind === 'health') {
             if (p.hp >= p.maxHp) continue;
             var gained = Math.min(p.maxHp, p.hp + 45) - p.hp;
             p.hp = Math.min(p.maxHp, p.hp + gained);
@@ -5741,6 +5887,170 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     shotClear: shotClear, pointBlocked: pointBlocked, explode: explode,
     JET_MAX: JET_MAX, PW: PW, PH: PH,
     burst: burst, smoke: smoke, dust: dust, floorUnder: floorUnder
+  };
+})();
+
+</script>
+<script>
+/* ==== src/arsenal.js ==== */
+/* The armoury: one thousand weapons from ten families.
+ *
+ * The number is Kamal's: he asked for a thousand. A thousand rows of the same
+ * gun is a slot machine, not a collection, so every weapon here is a real
+ * combination of three things a player can name and see:
+ *
+ *   family  - what the gun is (ten of them, each drawn differently)
+ *   mark    - how this one is built: barrel, magazine, and what that does to
+ *             damage, rate and range
+ *   finish  - what it is made of: steel, carbon, brass, titanium...
+ *
+ * 10 x 10 x 10 = 1000. The bars on the card are the family's own numbers with
+ * the mark's and finish's changes applied, so two weapons never show the same
+ * three bars unless they are the same weapon, and the name on the card is the
+ * family and the finish, with the mark written under it.
+ *
+ * The same numbers are written into SIM.WEAPONS, so a weapon is not a sticker:
+ * if a player carries one it fires with the damage, rate, spread and magazine
+ * the card promised.
+ */
+(function () {
+  var FAMS = [
+    { id: 'pistol',  ar: 'مسدس',        en: 'Pistol',   dmg: 44, rate: 62, range: 50 },
+    { id: 'smg',     ar: 'رشاش صغير',   en: 'SMG',      dmg: 40, rate: 92, range: 44 },
+    { id: 'rifle',   ar: 'بندقية',      en: 'Rifle',    dmg: 62, rate: 70, range: 66 },
+    { id: 'shotgun', ar: 'شوزن',        en: 'Shotgun',  dmg: 84, rate: 40, range: 28 },
+    { id: 'sniper',  ar: 'قناصة',       en: 'Sniper',   dmg: 92, rate: 24, range: 94 },
+    { id: 'lmg',     ar: 'رشاش تقيل',   en: 'LMG',      dmg: 58, rate: 84, range: 62 },
+    { id: 'minigun', ar: 'ميني جن',     en: 'Minigun',  dmg: 52, rate: 96, range: 58 },
+    { id: 'flame',   ar: 'قاذف لهب',    en: 'Flamer',   dmg: 78, rate: 66, range: 22 },
+    { id: 'burst',   ar: 'بندقية رشقة', en: 'Burst',    dmg: 56, rate: 58, range: 72 },
+    { id: 'br',      ar: 'بندقية قتال', en: 'Battle',   dmg: 68, rate: 52, range: 80 }
+  ];
+
+  /* a mark is how this one is built. The Arabic is what a player reads under
+     the name; the numbers are what it does to the family's own bars. */
+  var MARKS = [
+    { id: 'std',   ar: 'عادي',           en: 'standard',   dmg: 0,  rate: 0,   range: 0,  mag: 1.00, spread: 1.00 },
+    /* two of the ten builds are the piercing ones. They trade rate for it, so a
+       piercing gun is never also the fastest thing in the family. */
+    { id: 'ap',    ar: 'خارق للحيطان',   en: 'wall-piercing', dmg: 7, rate: -12, range: 4, mag: 0.85, spread: 0.95, pierce: 2 },
+    { id: 'apx',   ar: 'خارق للدروع',    en: 'shield-piercing', dmg: 4, rate: -9, range: 8, mag: 0.80, spread: 0.88, pierce: 1, shield: true },
+    { id: 'long',  ar: 'سبطانة طويلة',   en: 'long barrel', dmg: 6,  rate: -8,  range: 10, mag: 1.00, spread: 0.82 },
+    { id: 'short', ar: 'سبطانة قصيرة',   en: 'short barrel',dmg: -4, rate: 8,   range: -8, mag: 1.00, spread: 1.18 },
+    { id: 'heavy', ar: 'سبطانة تقيلة',   en: 'heavy barrel',dmg: 9,  rate: -10, range: 4,  mag: 1.00, spread: 0.90 },
+    { id: 'light', ar: 'جسم خفيف',       en: 'light body',  dmg: -5, rate: 10,  range: 2,  mag: 1.00, spread: 1.08 },
+    { id: 'drum',  ar: 'مخزن طبلة',      en: 'drum mag',    dmg: -2, rate: -4,  range: 0,  mag: 1.85, spread: 1.00 },
+    { id: 'match', ar: 'مباراة',         en: 'match grade', dmg: 3,  rate: -2,  range: 8,  mag: 1.00, spread: 0.74 },
+    { id: 'loud',  ar: 'عالٍ',           en: 'loud',        dmg: 8,  rate: 2,   range: -6, mag: 1.00, spread: 1.12 }
+  ];
+
+  /* a finish is what it is made of: a small change in every direction and the
+     colour the card draws it in. */
+  var FINISH = [
+    { id: 'steel', ar: 'صلب',      en: 'steel',    dmg: 0,  rate: 0,  range: 0,  col: '#8e99a6' },
+    { id: 'carbon',ar: 'كربون',    en: 'carbon',   dmg: -1, rate: 3,  range: 1,  col: '#3d434c' },
+    { id: 'brass', ar: 'نحاس',     en: 'brass',    dmg: 2,  rate: -1, range: 0,  col: '#b98b3f' },
+    { id: 'titan', ar: 'تيتانيوم', en: 'titanium', dmg: 1,  rate: 2,  range: 2,  col: '#9fb3c4' },
+    { id: 'chrome',ar: 'كروم',     en: 'chrome',   dmg: 0,  rate: 1,  range: 3,  col: '#c9d6e2' },
+    { id: 'wood',  ar: 'خشب',      en: 'wood',     dmg: 3,  rate: -2, range: 1,  col: '#8a5a33' },
+    { id: 'matt',  ar: 'مطفي',     en: 'matte',    dmg: 1,  rate: 0,  range: 2,  col: '#4a5560' },
+    { id: 'camo',  ar: 'مموّه',    en: 'camo',     dmg: 2,  rate: 1,  range: -1, col: '#6f7d54' },
+    { id: 'gold',  ar: 'دهبي',     en: 'gold',     dmg: 4,  rate: -2, range: 1,  col: '#d8a93f' },
+    { id: 'black', ar: 'أسود',     en: 'black',    dmg: 2,  rate: 2,  range: 0,  col: '#22262c' },
+    /* two more finishes take the shelf past a thousand. Finishes are the axis
+       to widen because a finish is the change a player sees first - the colour
+       of the gun on the card - and it does not move the balance the way a new
+       build or a new family would. */
+    { id: 'nickel',ar: 'نيكل',     en: 'nickel',   dmg: 1,  rate: 1,  range: 3,  col: '#b8c2cc' },
+    { id: 'ceram', ar: 'سيراميك',  en: 'ceramic',  dmg: 3,  rate: 2,  range: -1, col: '#d9d2c4' }
+  ];
+
+  var TIER_AR = ['عادي', 'نادر', 'ملحمي', 'أسطوري', 'خرافي'];
+  var TIER_PRICE = [180, 420, 850, 1500, 2400];
+
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+  function build() {
+    var list = [];
+    for (var f = 0; f < FAMS.length; f++) {
+      var fam = FAMS[f];
+      for (var m = 0; m < MARKS.length; m++) {
+        var mk = MARKS[m];
+        for (var k = 0; k < FINISH.length; k++) {
+          var fi = FINISH[k];
+          var dmg = clamp(fam.dmg + mk.dmg + fi.dmg, 14, 99);
+          var rate = clamp(fam.rate + mk.rate + fi.rate, 12, 99);
+          var range = clamp(fam.range + mk.range + fi.range, 12, 99);
+          var total = dmg + rate + range;
+          // the tier is the whole weapon, not one number: a slow heavy hitter and
+          // a fast light one can land on the same tier, which is the point
+          var tier = total >= 236 ? 4 : total >= 222 ? 3 : total >= 206 ? 2 : total >= 190 ? 1 : 0;
+          var id = 'w' + f + 'm' + m + 'k' + k;
+          list.push({
+            id: id, fam: fam.id,
+            pierce: mk.pierce || 0, shieldPierce: !!mk.shield, famAr: fam.ar, famEn: fam.en,
+            markAr: mk.ar, markEn: mk.en, finishAr: fi.ar, finishEn: fi.en,
+            name: fam.ar + ' ' + fi.ar, nameEn: fam.en + ' ' + fi.en,
+            dmg: dmg, rate: rate, range: range, total: total, tier: tier,
+            col: fi.col,
+            // piercing is the top of the price curve: it costs three tiers of
+            // price plus a fixed premium, so it is a goal and not pocket change
+            price: (mk.pierce ? TIER_PRICE[tier] * 3 + 1500 : TIER_PRICE[tier]) + f * 20,
+            magMul: mk.mag, spreadMul: mk.spread,
+            dmgMul: dmg / fam.dmg, rateMul: fam.rate / rate, rangeMul: range / fam.range
+          });
+        }
+      }
+    }
+    return list;
+  }
+
+  var LIST = build();
+  var BY = {};
+  for (var i = 0; i < LIST.length; i++) BY[LIST[i].id] = LIST[i];
+
+  /* the same weapon in the simulator's hands. One clone per weapon, built from
+     its family's own stats, so a gun fires with the numbers on its card. */
+  function register() {
+    var W = globalThis.SIM && globalThis.SIM.WEAPONS;
+    if (!W) return 0;
+    var n = 0;
+    for (var j = 0; j < LIST.length; j++) {
+      var it = LIST[j];
+      var base = W[it.fam];
+      if (!base) continue;
+      var v = {};
+      for (var p in base) if (Object.prototype.hasOwnProperty.call(base, p)) v[p] = base[p];
+      v.id = it.id;
+      v.family = it.fam;
+      v.dmg = Math.max(1, Math.round(base.dmg * it.dmgMul));
+      v.interval = Math.max(0.04, +(base.interval * it.rateMul).toFixed(3));
+      v.spread = Math.max(0.002, +(base.spread * it.spreadMul * (1 / it.rangeMul) ).toFixed(4));
+      v.mag = Math.max(1, Math.round(base.mag * it.magMul));
+      if (base.reserve !== Infinity) v.reserve = Math.max(1, Math.round(base.reserve * it.magMul));
+      v.tint = it.col;
+      v.pierce = it.pierce || 0;
+      v.shieldPierce = !!it.shieldPierce;
+      W[it.id] = v;
+      n++;
+    }
+    return n;
+  }
+
+  // one clone per weapon in the simulator, so the card's numbers are the gun's
+  register();
+
+  globalThis.ARSENAL = {
+    list: LIST, byId: BY, count: LIST.length,
+    fams: FAMS, marks: MARKS, finishes: FINISH,
+    tierName: function (t) { return TIER_AR[t] || TIER_AR[0]; },
+    register: register,
+    byFamily: function (fam) { return fam ? LIST.filter(function (w) { return w.fam === fam; }) : LIST; },
+    search: function (q) {
+      q = (q || '').trim();
+      if (!q) return LIST;
+      return LIST.filter(function (w) { return w.name.indexOf(q) >= 0 || w.famAr.indexOf(q) >= 0; });
+    }
   };
 })();
 
@@ -12210,6 +12520,25 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       }
       ART.drawFighter(ctx, pl, look, t, { band: band, teamIdx: teamIdx });
       ctx.globalAlpha = 1;
+      // a shield you can see: an arc in front of the fighter, brighter the more
+      // of it is left, so the player knows a normal round will not land
+      if (pl.alive && (pl.shield || 0) > 0) {
+        var scx = pl.x + pl.w / 2, scy = pl.y + pl.h * 0.52;
+        var frac = Math.max(0.15, Math.min(1, pl.shield / (pl.shieldMax || 60)));
+        ctx.save();
+        ctx.strokeStyle = 'rgba(143,211,255,' + (0.35 + 0.5 * frac).toFixed(2) + ')';
+        ctx.lineWidth = 2 + 2 * frac;
+        ctx.beginPath();
+        var a0 = pl.face > 0 ? -0.9 : Math.PI - 0.9, a1 = pl.face > 0 ? 0.9 : Math.PI + 0.9;
+        ctx.arc(scx, scy, pl.w * 0.95, a0, a1);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(200,235,255,' + (0.2 + 0.35 * frac).toFixed(2) + ')';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(scx, scy, pl.w * 0.95 + 3, a0, a1);
+        ctx.stroke();
+        ctx.restore();
+      }
       // team colour across the chest, drawn by the world renderer so it shows
       // whichever body painter the cast uses: you read friend or enemy at a glance
       if (pl.alive && !globalThis.__CAPBARE) {
@@ -17973,6 +18302,22 @@ module.exports = QRCode;
   // a level, capped at 12, so a long-playing account cannot run away with it.
   function levelOf(pts) { return Math.min(12, 1 + Math.floor((pts || 0) / 25)); }
 
+  /* The card grows with the fighter. Five steps across the twelve levels, each
+     one a change a player can see without reading a number: the frame turns
+     from grey to bronze to steel to gold, an aura appears behind the bust, and
+     a level badge sits on the corner. The face is never touched, so a level 12
+     card is still the same man. */
+  var CARD_STEPS = [
+    { frame: 'rgba(255,255,255,0.16)', w: 1.0, aura: null,               glow: 0.00 },
+    { frame: '#b0793f',                w: 1.5, aura: 'rgba(176,121,63,0.34)', glow: 0.10 },
+    { frame: '#9fb3c4',                w: 1.9, aura: 'rgba(159,179,196,0.42)', glow: 0.18 },
+    { frame: '#ffcf5b',                w: 2.4, aura: 'rgba(255,207,91,0.50)', glow: 0.26 },
+    { frame: '#ffe9a8',                w: 2.8, aura: 'rgba(255,233,168,0.62)', glow: 0.34 }
+  ];
+  function cardStep(level) {
+    return Math.max(0, Math.min(4, Math.floor((Math.max(1, level) - 1) / 2)));
+  }
+
   function updatePickTags() {
     var w = document.getElementById('wpnTag');
     var c = document.getElementById('castTag');
@@ -18182,6 +18527,13 @@ module.exports = QRCode;
     // #proof draws two cards at the same size, the highest total and the
     // lowest, so bar alignment can be judged without card size in the way
     var proof = location.hash === '#proof';
+    // #levels draws one fighter at five levels side by side: the progression
+    // picture, taken from the same drawing code the deck uses
+    var levelSheet = location.hash === '#levels';
+    var proofLevel = 0;
+    if (levelSheet) {
+      order = [0, 0, 0, 0, 0];
+    }
     if (proof) {
       var hi2 = 0, lo2 = 0;
       for (var pi = 0; pi < DECK.stats.length; pi++) {
@@ -18194,9 +18546,10 @@ module.exports = QRCode;
     for (var oi = 0; oi < order.length; oi++) {
       var idx = order[oi];
       var st = DECK.stats[idx];
-      var off = proof ? (oi === 0 ? -0.52 : 0.52) : wrapOff(idx);
-      var sel = proof ? false : (off === 0);
-      var sc = proof ? 1 : (sel ? 1 : 0.86);
+      if (levelSheet) proofLevel = [1, 3, 5, 7, 9][oi];
+      var off = proof ? (oi === 0 ? -0.52 : 0.52) : levelSheet ? (oi - 2) * 1.02 : wrapOff(idx);
+      var sel = (proof || levelSheet) ? false : (off === 0);
+      var sc = levelSheet ? 0.96 : (proof ? 1 : (sel ? 1 : 0.86));
       var x = cx + off * (cardW + gap);
       var y = cy + (proof ? 0 : (sel ? 0 : cardH * 0.055));
       var w2 = cardW * sc, h2 = cardH * sc;
@@ -18209,11 +18562,22 @@ module.exports = QRCode;
       c2.clip();
 
       // card ground
+      var lvlNow = (proofLevel || levelOf(SHOP && SHOP.progress ? SHOP.progress(st.cast.id) : 0));
+      var stepDef = CARD_STEPS[cardStep(lvlNow)];
       var bg = c2.createLinearGradient(0, -h2 / 2, 0, h2 / 2);
       bg.addColorStop(0, sel ? '#2b3444' : '#1a212b');
       bg.addColorStop(1, sel ? '#141a22' : '#0f141a');
       c2.fillStyle = bg;
       c2.fillRect(-w2 / 2, -h2 / 2, w2, h2);
+      // the aura: a soft light behind the bust that grows with the level, drawn
+      // before the portrait so the face stays clean
+      if (stepDef.aura) {
+        var ag = c2.createRadialGradient(0, -h2 * 0.02, w2 * 0.04, 0, -h2 * 0.02, w2 * 0.62);
+        ag.addColorStop(0, stepDef.aura);
+        ag.addColorStop(1, 'rgba(0,0,0,0)');
+        c2.fillStyle = ag;
+        c2.fillRect(-w2 / 2, -h2 / 2, w2, h2);
+      }
 
       // portrait: the hero bust, drawn for the card at card resolution.
       // The band stops behind the footer scrim so the chest fades into the panel
@@ -18310,9 +18674,28 @@ module.exports = QRCode;
 
       // frame: bright gold on the chosen card
       roundRectPath(c2, -w2 / 2, -h2 / 2, w2, h2, Math.min(16, w2 * 0.09));
-      c2.lineWidth = sel ? Math.max(2, w2 * 0.018) : Math.max(1, w2 * 0.008);
-      c2.strokeStyle = sel ? '#ffcf5b' : 'rgba(255,255,255,0.14)';
+      c2.lineWidth = Math.max(sel ? 2 : 1, w2 * 0.008 * stepDef.w);
+      c2.strokeStyle = sel ? '#ffcf5b' : stepDef.frame;
       c2.stroke();
+      // a colour band at the foot: at thumbnail size this is what tells a level 1
+      // card from a level 9 one before any frame is read
+      if (cardStep(lvlNow) > 0) {
+        c2.fillStyle = stepDef.frame;
+        c2.globalAlpha = 0.85;
+        c2.fillRect(-w2 / 2, h2 / 2 - Math.max(2, h2 * 0.022), w2, Math.max(2, h2 * 0.022));
+        c2.globalAlpha = 1;
+      }
+      // level badge, top corner: the number the look is telling you
+      var bs2 = Math.round(h2 * 0.115);
+      c2.fillStyle = sel ? '#ffcf5b' : 'rgba(0,0,0,0.55)';
+      c2.beginPath();
+      c2.arc(-w2 / 2 + bs2 * 0.85, -h2 / 2 + bs2 * 0.85, bs2 * 0.72, 0, 6.3);
+      c2.fill();
+      c2.fillStyle = sel ? '#20180a' : (cardStep(lvlNow) ? '#ffe6b8' : 'rgba(255,255,255,0.7)');
+      c2.font = '800 ' + Math.round(bs2 * 0.95) + 'px system-ui, sans-serif';
+      c2.textAlign = 'center';
+      c2.fillText(String(lvlNow), -w2 / 2 + bs2 * 0.85, -h2 / 2 + bs2 * 0.85 + bs2 * 0.34);
+      c2.textAlign = 'left';
       c2.restore();
     }
   }
@@ -18442,9 +18825,12 @@ module.exports = QRCode;
   function startMatch() {
     SFX.resume();
     var mine = CAST.get(S.opts.castId);
+    // the weapon he bought is the weapon he spawns with
+    var eqW = (globalThis.SHOP && SHOP.equippedWeapon) ? SHOP.equippedWeapon() : null;
     var players = [{
       name: mine.name[S.opts.lang] || mine.name.ar,
-      castId: mine.id, team: 0, bot: false
+      castId: mine.id, team: 0, bot: false,
+      weapon: eqW ? eqW.id : null
     }];
     var pool = CAST.LIST.filter(function (c) { return c.id !== mine.id; });
     // shuffle
