@@ -15648,7 +15648,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
   // called every frame with the frame time and the time since the match started
   function qualitySample(ms, sinceMatchStart) {
     if (!auto.on) return;
-    if (sinceMatchStart < 1000) { auto.win.length = 0; auto.sinceMatch = sinceMatchStart; return; }
+    if (sinceMatchStart < 1000) { auto.win.length = 0; auto.bad = 0; auto.good = 0; auto.probation = null; auto.sinceMatch = sinceMatchStart; return; }
     auto.sinceMatch = sinceMatchStart;
     if (ms > 200) return;                       // a hitch is not a frame
     auto.win.push(ms);
@@ -15657,22 +15657,51 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     var med = w[Math.floor(w.length / 2)];
     auto.win.length = 0;
     var now = sinceMatchStart;
-    var movedNow = false;
-    if (med > 20 && auto.idx < LADDER.length - 1) {
-      auto.idx++; auto.last = now; movedNow = true;
+
+    // a climb that is on probation: keep it if the next few seconds hold,
+    // otherwise go straight back and wait before trying again
+    if (auto.probation) {
+      if (now - auto.probation.at >= 3000) {
+        if (med > 20) {
+          auto.idx = auto.probation.from;
+          auto.probation = null;
+          auto.cooldown = now + 30000;
+          auto.win.length = 0;
+          QUALITY.dprCap = LADDER[auto.idx];
+          if (globalThis.RENDER && RENDER.onQuality) RENDER.onQuality(QUALITY.tier);
+        } else {
+          auto.probation = null;
+        }
+        auto.report = { med: med, stop: LADDER[auto.idx], moved: true, at: Date.now() };
+        return;
+      }
+      return;                                   // do not step while on probation
+    }
+
+    // stepping DOWN takes three windows in a row over budget: one bad second
+    // is a transient, not a slow device
+    auto.bad = med > 20 ? (auto.bad || 0) + 1 : 0;
+    if (auto.bad >= 3 && auto.idx < LADDER.length - 1) {
+      auto.idx++; auto.bad = 0; auto.good = 0; auto.last = now;
+      auto.win.length = 0; auto.cooldown = now + 30000;   // no bouncing back up straight away
       QUALITY.dprCap = LADDER[auto.idx];
-      // remember where it landed: the second launch starts there instead of
-      // climbing back to max and repeating the whole descent
-      try { localStorage.setItem('alexmilitia.dprstop.v1', String(auto.idx)); } catch (e) {}
       if (globalThis.RENDER && RENDER.onQuality) RENDER.onQuality(QUALITY.tier);
-    } else if (med < 12 && auto.idx > 0 && auto.ups < LADDER.length && now - auto.last > 6000) {
-      auto.idx--; auto.ups++; auto.last = now; movedNow = true;
+      auto.report = { med: med, stop: LADDER[auto.idx], moved: true, at: Date.now() };
+      return;
+    }
+
+    // stepping UP needs reachable evidence: a median a 60 Hz screen can
+    // actually deliver, held for about ten seconds
+    auto.good = med <= 17.5 ? (auto.good || 0) + 1 : 0;
+    if (auto.good >= 6 && auto.idx > 0 && now > (auto.cooldown || 0) && now - auto.last > 10000) {
+      auto.good = 0; auto.last = now;
+      auto.probation = { from: auto.idx, at: now };
+      auto.win.length = 0;                                // the next window measures the NEW stop
+      auto.idx--;
       QUALITY.dprCap = LADDER[auto.idx];
       if (globalThis.RENDER && RENDER.onQuality) RENDER.onQuality(QUALITY.tier);
     }
-    // the readout: what it measured, and the stop it is rendering at NOW - the
-    // tier it settled on, not the one it started at. Recorded after the move.
-    auto.report = { med: med, stop: LADDER[auto.idx], moved: movedNow, at: Date.now() };
+    auto.report = { med: med, stop: LADDER[auto.idx], moved: false, at: Date.now() };
   }
 
   function loadQuality() {
@@ -15682,17 +15711,11 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     QUALITY.tier = n; QUALITY.dprCap = t.dprCap; QUALITY.glows = t.glows;
     // the automatic ladder owns the resolution: it starts one stop below the
     // top (or where it last settled) and steps from there
-    try {
-      var st = localStorage.getItem('alexmilitia.dprstop.v1');
-      if (st !== null) auto.idx = Math.max(0, Math.min(LADDER.length - 1, parseInt(st, 10) || 0));
-    } catch (e) {}
+    // nothing is persisted downward: every launch starts at the default stop
+    // and climbs if the device can take it. A bad second yesterday must not
+    // leave the game blurry for ever.
     if (auto.on) QUALITY.dprCap = LADDER[auto.idx];
     QUALITY.vignette = t.vignette; QUALITY.surfaceLight = t.surfaceLight; QUALITY.parallax = t.parallax;
-    // start at the stop the phone settled on last time, not at the top
-    try {
-      var st = parseInt(localStorage.getItem('alexmilitia.dprstop.v1'), 10);
-      if (!isNaN(st) && st > 0 && st < LADDER.length) { auto.idx = st; QUALITY.dprCap = LADDER[st]; }
-    } catch (e) {}
     return n;
   }
 
@@ -23434,8 +23457,11 @@ module.exports = QRCode;
       if (!frame._paint || ts - frame._paint > 500) {
         frame._paint = ts;
         var st = fpsStats();
+        var q = (globalThis.RENDER && RENDER.QUALITY) || {};
+        var au = (globalThis.RENDER && RENDER.qualityAuto) ? RENDER.qualityAuto() : {};
         if (st) FPSBOX.textContent = 'p50 ' + st.p50 + ' ms  ' + Math.round(1000 / st.p50) + ' fps\n' +
-          'p95 ' + st.p95 + ' ms\nworst ' + st.worst + ' ms';
+          'p95 ' + st.p95 + ' ms\nworst ' + st.worst + ' ms\n' +
+          'ratio ' + (q.dprCap || '?') + '  stop ' + (au.idx === undefined ? '?' : (au.idx + 1) + '/' + (globalThis.RENDER.LADDER ? RENDER.LADDER.length : '?'));
       }
     }
     S.last = now;
