@@ -22,7 +22,7 @@
   .rtc-status.err { color: #ff8a7a; opacity: 1; }
   #rotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
     background: #0d1014; color: #ffd166; z-index: 60; text-align: center; font: 700 18px/1.4 inherit; }
-  @media (orientation: portrait) { body.inmatch #rotate { display: flex; } }
+  @media (orientation: portrait) { #rotate { display: flex !important; } }
   .codes { margin: 8px 0 2px; }
   .coderow { display: flex; align-items: center; justify-content: space-between; gap: 8px;
     font-size: 13px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
@@ -82,7 +82,7 @@
   #mapChips .chip{white-space:nowrap;flex:0 0 auto}
   .deckpos{text-align:center;font:700 12px system-ui,sans-serif;letter-spacing:.02em;color:rgba(255,255,255,.52);min-width:90px}
   .deckhead{font-size:12px;font-weight:700;letter-spacing:.02em;color:rgba(255,255,255,.62);text-align:center;margin:2px 0 6px}
-  .deckwrap{width:100%;max-width:760px;height:min(64vh,330px);position:relative;margin:0 auto 10px}
+  .deckwrap{width:100%;max-width:760px;height:min(52vh,300px);position:relative;margin:0 auto 8px}
   .wpnrow{display:flex;gap:8px;justify-content:center;align-items:center;margin:0 auto 6px;flex-wrap:wrap}
   .wpntag{font:700 12px system-ui,sans-serif;color:#ffe6b8;background:rgba(20,26,33,.92);
     border:1px solid rgba(255,209,102,.4);border-radius:999px;padding:5px 12px;white-space:nowrap}
@@ -92,7 +92,7 @@
     display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
     -webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.45)}
   .deckarrow:active{background:rgba(255,209,102,.22);transform:scale(.94)}
-  #scr-guide{justify-content:center}
+  #scr-guide{justify-content:flex-start;padding-top:8px}
   .rotatehint{display:none;text-align:center;font:700 12px system-ui,sans-serif;color:#ffd166;
     background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.35);border-radius:10px;
     padding:6px 10px;margin:0 auto 8px;max-width:420px}
@@ -138,6 +138,21 @@
   table.res th,table.res td{padding:7px 8px;border-bottom:1px solid #232b34;text-align:start}
   table.res th{color:var(--dim);font-weight:600;font-size:12px}
   table.res tr.me td{color:#ffe6a8;font-weight:700}
+  /* six fighters on a 390 px-tall phone: the table used to run off the bottom
+     and the player's own line was the one cut off. Tighten the rows and let the
+     body scroll, so the table always fits the screen it is on. */
+  @media (max-height:460px){
+    /* a short phone: the six-row table used to run off the bottom with the
+       player's own line cut off. Rows shrink and the list itself is trimmed to
+       what fits (top four plus your own line) in main.js, so nothing is ever
+       sliced in half by the buttons. */
+    table.res{font-size:12px;margin-top:2px;line-height:1.15}
+    table.res th,table.res td{padding:1px 6px}
+    #scr-over .over-title{font-size:24px;margin:0}
+    #scr-over .over-sub{font-size:12px;margin:2px 0 0}
+    #scr-over .menu{margin-top:6px;gap:6px}
+    #scr-over .menu .btn{padding:8px 10px}
+  }
   .over-title{font-size:clamp(22px,6vw,34px);font-weight:800;color:var(--gold);text-align:center}
   .over-sub{color:var(--dim);text-align:center;margin-top:4px}
   .lbl{font-size:12px;color:var(--dim);margin:0 0 6px}
@@ -163,7 +178,18 @@
     .card h3{font-size:13px;margin-bottom:7px}
     .chip{padding:7px 11px;font-size:13px}
     .cast{max-height:30vh}
-    .deckwrap{height:min(calc(100vh - 288px),260px);min-height:104px}
+    /* the four stats moved out of the cards and into one block under the strip,
+       so the short-phone layout gives the deck a little less and the block a
+       little more; the swipe hint goes, the arrows and the counter stay */
+    .deckwrap{height:min(calc(100vh - 300px),260px);min-height:84px}
+    .deckarrow{width:40px;height:40px;flex:0 0 40px;font-size:20px}
+    #scr-setup .deckhint{display:none}
+    .deckstats{margin:0 auto 4px}
+    .deckstats .st{padding:2px 6px}
+    .deckstats .st b{font-size:16px}
+    .deckstats .st span{font-size:10px}
+    .wpnrow{margin:0 auto 4px}
+
     .deckhead{font-size:11px;margin:0 0 2px}
     .deckpos{font-size:11px}
     #scr-setup .menu{margin-top:8px;flex:0 0 auto;padding-bottom:6px}
@@ -178,6 +204,7 @@
     #scr-setup .optstrip .card:nth-child(3){width:min(136px,17vw);min-width:0}
     #scr-setup .optstrip .card:nth-child(4){width:min(150px,18vw);min-width:0}
     #scr-setup .optstrip .chip{white-space:nowrap;flex:0 0 auto;padding:5px 9px;font-size:11.5px}
+
     #scr-setup .optstrip .chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0}
     #scr-setup .optstrip .chips::-webkit-scrollbar{display:none}
     /* a row that scrolls fades at both edges, so a chip at the edge reads as
@@ -190,18 +217,14 @@
     .over-title{font-size:clamp(18px,4.6vw,26px)}
     #scr-over .menu{margin-top:6px}
     .foot{font-size:10px}
-    #scr-setup{padding-bottom:66px}
+    /* the fixed button bar is 46 px tall here; 66 px of reserved space below
+       the cards only created a scroll nobody could use */
+    #scr-setup{padding-bottom:48px}
     #scr-setup .menu{position:fixed;bottom:0;inset-inline:0;
       flex-direction:row;justify-content:center;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:10px;z-index:5;
       background:linear-gradient(to top,rgba(8,10,13,0.99) 62%,rgba(8,10,13,0.92) 82%,rgba(8,10,13,0))}
     #scr-setup .menu .btn{max-width:240px;flex:1}
   }
-  @media (orientation:portrait){
-    #rotate{display:flex}
-  }
-  #rotate{display:none;position:fixed;inset:0;background:#0b0e12;z-index:20;align-items:center;justify-content:center;
-    flex-direction:column;gap:10px;color:var(--dim);font-size:15px;text-align:center;padding:24px}
-  #rotate .ic{font-size:44px}
 
   #scr-shop { flex-direction: column; justify-content: flex-start; gap: 6px; padding-top: 8px; overflow: hidden; }
   #scr-shop:not(.on) { display: none; }
@@ -215,6 +238,7 @@
   .shgrid { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 5px;
             width: 100%; overflow-y: auto; flex: 1 1 auto; min-height: 0; padding: 2px; }
   .shgrid .shitem { width: 128px; }
+  .shwpic { display: block; margin: 2px auto 2px; width: 104px; height: 46px; }
   .shitem.compact { padding: 3px 6px; gap: 1px; min-height: 0; }
   .shitem.compact .shname { font-size: 10px; line-height: 1.1; }
   .shitem.compact .shbuy { padding: 1px 6px; font-size: 10px; }
@@ -245,13 +269,13 @@
   /* ---- packs: the shelf, the reveal, the launch ad ---- */
   .shpacks { display: none; flex-direction: column; gap: 8px; width: 100%; flex: 1 1 auto; min-height: 0;
              overflow-y: auto; padding: 2px 2px 6px; }
-  .shpacks.on { display: flex; justify-content: center; padding-bottom: 6px; }
+  .shpacks.on { display: flex; justify-content: flex-start; padding: 10px 2px 6px; }
   .shgrid.hidden { display: none; }
   .shpackrow { display: flex; gap: 10px; justify-content: center; align-items: stretch; flex: 0 0 auto; }
   .shpack { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: 3px; min-height: 0;
+            gap: 1px; min-height: 0;
             background: linear-gradient(180deg, #232d3b, #12171f); border: 1px solid rgba(255,255,255,.10);
-            border-radius: 14px; padding: 6px 12px 8px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+            border-radius: 14px; padding: 2px 12px 4px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
   .shpack.ten { border-color: rgba(255,207,91,.42); box-shadow: 0 6px 22px rgba(255,180,60,.14), 0 6px 18px rgba(0,0,0,.4); }
   .shcrate { display: block; }
   .shpackname { font: 800 13px system-ui, sans-serif; color: #fff; }
@@ -295,15 +319,15 @@
   .shdrop.r4 { box-shadow: 0 0 18px rgba(255,107,157,.34); }
   .shdex { font: 700 8.5px system-ui, sans-serif; color: #8fd3a6; }
   .shbuy.wide { padding: 8px 26px; }
-  .promoad { display: none; align-items: center; gap: 10px; width: min(360px, 88vw); cursor: pointer;
-             background: linear-gradient(90deg, rgba(255,207,91,.20), rgba(255,155,61,.07));
-             border: 1px solid rgba(255,207,91,.55); border-radius: 14px; padding: 6px 10px;
-             box-shadow: 0 6px 20px rgba(255,180,60,.16); margin: 0 auto 8px; }
+  .promoad { display: none; align-items: center; gap: 8px; width: min(340px, 86vw); cursor: pointer;
+             background: rgba(255,207,91,.06);
+             border: 1px solid rgba(255,207,91,.22); border-radius: 12px; padding: 5px 10px;
+             margin: 10px auto 0; opacity: .92; }
   .promoad.on { display: flex; animation: shpromo .5s ease-out; }
   @keyframes shpromo { from { opacity: 0; transform: translateY(-8px) } to { opacity: 1; transform: none } }
   .promotxt { display: flex; flex-direction: column; gap: 1px; flex: 1; }
-  .promotitle { font: 800 13px system-ui, sans-serif; color: #ffcf5b; }
-  .promosub { font: 700 11px system-ui, sans-serif; color: #e6eef7; }
+  .promotitle { font: 700 12px system-ui, sans-serif; color: #e8c877; }
+  .promosub { font: 600 10.5px system-ui, sans-serif; color: #b9c4d1; }
   .promox { font: 800 16px system-ui, sans-serif; color: #8d97a4; background: none; border: 0; padding: 0 4px; }
 
   /* ---- profile ---- */
@@ -378,16 +402,57 @@
 
   /* the home screen has to fit a 390 px tall phone with the watermark clear of
      the last control, not on top of it */
+  /* the credit line belongs at the end of the settings column, in the flow. It
+     was position:absolute and landed on top of the controls card, and there are
+     two of them so they also sat on each other. */
+  #scr-settings .foot { position: static; margin-top: 6px; }
+  #scr-settings #buildId { margin-top: 2px; }
   #scr-home { padding-bottom: 34px; overflow-y: auto; }
   #scr-home .menu { padding-bottom: 4px; }
   #scr-home .menu { gap: 6px; }
   @media (max-height: 430px) {
-    #scr-home .menu .btn { padding: 7px 12px; font-size: 14px; }
-    #scr-home .brand h1 { font-size: 30px; }
+    /* five buttons now fit on a landscape phone, and the fifth pushed SETTINGS
+       off the bottom of a 375 px screen. The fold is the thing that decides
+       whether he can play at all, so the home column tightens before anything
+       else does. test/fold.mjs holds it at five viewports. */
+    #scr-home { padding-bottom: 6px; }
+    #scr-home .menu { gap: 4px; }
+    #scr-home .menu .btn { padding: 5px 10px; font-size: 13px; }
+    #scr-home .brand { margin-bottom: 2px; }
+    #scr-home .brand h1 { font-size: 26px; }
     #scr-home .promoad { margin-bottom: 2px; padding: 3px 8px; }
     #scr-home .promoad .shcrate { width: 40px !important; height: 40px !important; }
     .qpill { padding: 5px 10px; font-size: 11.5px; }
   }
+  #qrOverlay { position: fixed; inset: 0; background: #05070a; display: none; z-index: 200;
+               flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; }
+  #qrOverlay.open { display: flex; }
+  #qrCanvas { border-radius: 10px; max-width: 100%; }
+  #qrOverlay .qrhint { color: #cfd8e3; font-size: 14px; text-align: center; max-width: 340px; }
+  .rticlead { margin: 2px 0 8px; color: #cfd8e3; }
+  /* an empty status box is not a message: it only pushed the real ones down */
+  #netBox:empty, #rosterBox:empty, #lobbyHint:empty, #rtcStatus:empty { display: none; }
+  @media (orientation:landscape) and (max-height:560px){
+    #scr-net textarea.code { min-height: 0; height: 44px; }
+    #scr-net .card { padding: 8px 10px; }
+    #scr-net #lobbyHint { margin: 2px 0; }
+    #scr-net .rtc .row { gap: 6px; }
+    #scr-net .rtc-status { font-size: 11px; line-height: 1.35; }
+    #scr-net .rticlead { margin: 0 0 6px; }
+    #scr-net .menu .btn { padding: 7px 12px; }
+    #scr-net .rtc { gap: 4px; }
+  }
+  .rtc .iosnote { opacity: .82; }
+  .shodds { margin-top: 8px; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+  .shoddstitle { font-weight: 700; font-size: 12px; color: #ffcf5b; margin-bottom: 2px; }
+  .shoddsline { font-size: 11px; opacity: .82; line-height: 1.3; }
+  .shoddstiers { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .shoddstier { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.07); }
+  .deckstats { display: flex; gap: 6px; justify-content: center; align-items: stretch; padding: 0 10px; margin: 0 auto 8px; }
+  .deckstats .st { flex: 1 1 0; max-width: 120px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
+                   border-radius: 10px; padding: 4px 6px; text-align: center; }
+  .deckstats .st b { display: block; font: 800 18px/1.1 system-ui, sans-serif; color: #ffcf5b; }
+  .deckstats .st span { display: block; font: 600 11px/1.2 system-ui, sans-serif; color: #b9c4d0; margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -408,13 +473,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     <div class="menu">
       <button class="btn primary" id="btn-solo" data-i="solo">لعب فردي</button>
       <button class="btn" id="btn-online" data-i="online">مع الشلّة</button>
-      <div class="promoad" id="promoAd"></div>
       <button class="btn" id="btn-shop" data-i="shop">المتجر</button>
       <button class="btn ghost" id="btn-profile" data-i="profile">ملفي</button>
       <button class="btn ghost qpill" id="btn-quality">جرافيك: أقصى</button>
       <button class="btn ghost" id="btn-settings" data-i="settings">الإعدادات</button>
     </div>
-    <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
+    <!-- the launch offer sits BELOW the menu, not inside it: an upsell between
+         "play" and "shop" split the nav in half and outshouted the play button -->
+    <div class="promoad" id="promoAd"></div>
   </section>
 
   <!-- SETUP -->
@@ -426,6 +492,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <div class="deckpos" id="deckPos"></div>
       <button class="deckarrow" id="deckNext" aria-label="المقاتل التالي">›</button>
     </div>
+    <div class="deckstats" id="deckStats"></div>
     <div class="rotatehint" data-i="rotateBefore">اللعب بالعرض · لف الموبايل قبل ما تبدأ</div>
     <div class="deckhint" id="deckHint" data-i="deckHint">اسحب الكروت أو دوس على السهم لتغيير المقاتل</div>
     <div class="wpnrow"><span class="wpntag" id="wpnTag">السلاح: مسدس</span><span class="wpntag" id="castTag">المقاتل: كمال</span></div>
@@ -565,7 +632,6 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <button class="btn" id="btn-intro" data-i="introReplay">شوف المقدمة تاني</button>
       <button class="btn primary" id="btn-back2" data-i="back">رجوع</button>
     </div>
-    <div class="foot"><b>kamal ibrahim kamal</b> · <span data-i="version">نسخة تجريبية</span></div>
     <div class="foot" id="buildId">build 0.9.32</div>
   </section>
 
@@ -573,11 +639,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   <section class="screen" id="scr-pause">
     <div class="over-title" id="pauseTitle">وقفة</div>
     <div class="menu">
-      <button class="btn primary" id="btn-resume" data-i="back">رجوع</button>
+      <button class="btn primary" id="btn-resume" data-i="resume">كمّل</button>
       <button class="btn" id="btn-restart" data-i="again">تاني</button>
       <button class="btn ghost" id="btn-quit" data-i="menu">القائمة</button>
     </div>
-    <div class="qread" id="qRead"></div>
   </section>
 
   <!-- MATCH OVER -->
@@ -601,16 +666,21 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       <p class="hint" id="lobbyHint" data-i="lobbyHint"></p>
 
       <div class="rtc">
-        <div class="rtc-title" data-i="diffNet">شبكات مختلفة</div>
+        <p class="hint rticlead" data-i="rtcLead">موبايل يعمل كود، والتاني يدخله. مفيش سيرفر ومفيش نت مطلوب.</p>
         <div class="row">
           <button class="btn small" id="btn-rtc-host" data-i="makeCode">اعمل أكواد</button>
           <button class="btn small ghost" id="btn-rtc-guest" data-i="useCode">ادخل بكود</button>
         </div>
+        <input id="rtcMyIp" class="code" dir="ltr" style="display:none" inputmode="decimal" autocomplete="off">
         <div id="rtcCodes" class="codes"></div>
         <div class="rtc-title" style="font-size:12px;opacity:.75;margin:10px 0 0" data-i="pasteLabel">حط هنا الكود اللي صاحبك بعتلك</div>
         <textarea id="rtcCode" class="code" spellcheck="false" autocomplete="off" placeholder="الصق الكود هنا"></textarea>
-        <div class="row">
+        <div class="row" id="rtcCopyRow" style="display:none">
           <button class="btn small ghost" id="btn-rtc-copy" data-i="copy">انسخ</button>
+          <button class="btn small ghost" id="btn-rtc-qr" data-i="qrMine">اعرض كودي QR</button>
+        </div>
+        <div class="rtc-status iosnote" data-i="qrIosNote">آيفون: انسخ الكود من الكاميرا والصقه فوق. أندرويد: اللينك بيفتح اللعبة.</div>
+        <div class="row" style="display:none">
           <button class="btn small ghost" id="btn-rtc-share" data-i="share">ابعت واتساب</button>
           <button class="btn small ghost" id="btn-rtc-paste" data-i="paste">الصق</button>
         </div>
@@ -619,21 +689,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
           <div class="rtc-title" data-i="fixTitle">لو مش راضي يتوصل</div>
           <p class="hint" data-i="fixHint"></p>
           <div class="row">
-            <input class="ip" id="rtcHostIp" placeholder="172.20.10.1" autocomplete="off" inputmode="decimal">
+            <input class="ip" id="rtcHostIp" dir="ltr" placeholder="172.20.10.1" autocomplete="off" inputmode="decimal">
             <button class="btn small" id="btn-rtc-fix" data-i="tryIp">جرب بالعنوان</button>
           </div>
         </div>
       </div>
 
-      <details class="lan">
-        <summary data-i="sameNetServer">نفس الشبكة (بسيرفر على لابتوب)</summary>
-        <p class="hint" data-i="lanHint"></p>
-        <input class="ip" id="ipInput" placeholder="192.168.1.5:8080" autocomplete="off">
-        <div class="row" style="margin-top:10px">
-          <button class="btn small" id="btn-join" data-i="join">ادخل غرفة</button>
-          <button class="btn small ghost" id="btn-host" data-i="host">اعمل غرفة</button>
-        </div>
-      </details>
     </div>
     <div class="menu">
       <button class="btn ghost" id="btn-back3" data-i="back">رجوع</button>
@@ -642,14 +703,48 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
 </div>
 <div class="toast" id="toast"></div>
+
+<!-- CHAT: in-match, between players, over the same link the match runs on -->
+<div id="chat">
+  <button id="chatBtn" aria-label="دردشة"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-7.6l-4.4 3.6v-3.6H4A1.5 1.5 0 0 1 2.5 15V6A1.5 1.5 0 0 1 4 4.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="8.2" cy="10.5" r="1.15" fill="currentColor"/><circle cx="12" cy="10.5" r="1.15" fill="currentColor"/><circle cx="15.8" cy="10.5" r="1.15" fill="currentColor"/></svg></button>
+  <div id="chatPanel">
+    <div id="chatLog"></div>
+    <div id="chatRow">
+      <input id="chatInput" type="text" maxlength="120" autocomplete="off" dir="auto" placeholder="اكتب…" />
+      <button id="chatSend" aria-label="ابعت">↵</button>
+    </div>
+  </div>
+</div>
+<style>
+  /* The chat sits over the game but only while a match is running, and it must
+     not eat the joystick: the button is a 44 px target in the top-left corner
+     and the panel only exists while it is open. */
+  #chat { position: fixed; right: 10px; left: auto; top: 92px; align-items: flex-end; z-index: 40; display: none;
+          font: 600 13px/1.35 system-ui, sans-serif; }
+  body.inmatch #chat { display: block; }
+  #chatBtn { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; padding: 0; color: #eef4fb; border: 1px solid rgba(255,255,255,.22);
+             background: rgba(10,14,20,.55); color: #fff; font-size: 18px; }
+  #chatPanel { display: none; width: min(260px, 54vw); max-height: 128px; overflow-y: auto; margin-top: 6px; background: rgba(8,11,16,.82);
+               border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 8px; }
+  #chat.open #chatPanel { display: block; }
+  #chatLog { max-height: 132px; overflow-y: auto; margin-bottom: 6px; }
+  #chatLog .m { margin: 2px 0; color: #e9eef5; word-break: break-word; }
+  #chatLog .m b { color: #ffcf5b; font-weight: 700; }
+  #chatLog .m.sys { color: #9aa6b2; }
+  #chatRow { display: flex; gap: 6px; }
+  #chatInput { flex: 1 1 auto; min-width: 0; padding: 7px 9px; border-radius: 9px; border: 1px solid rgba(255,255,255,.2);
+               background: rgba(0,0,0,.35); color: #fff; font: inherit; }
+  #chatSend { width: 40px; border-radius: 9px; border: 1px solid rgba(255,255,255,.2);
+              background: rgba(255,207,91,.18); color: #ffcf5b; font-size: 16px; }
+</style>
+<div id="qrOverlay"><canvas id="qrCanvas"></canvas><div class="qrhint" data-i="qrHint">قرّب كاميرا الموبايل التاني من الكود</div></div>
 <div id="ladder-readout"></div>
 <div id="rotate">
   <div>
-    <div style="font-size:44px;line-height:1">📱</div>
+    <div style="line-height:1"><svg viewBox="0 0 24 40" width="34" height="56" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="37" rx="4" fill="none" stroke="#fff" stroke-width="2"/><rect x="7" y="4.6" width="10" height="1.8" rx="0.9" fill="#fff"/><circle cx="12" cy="34.6" r="1.5" fill="#fff"/></svg></div>
     <div style="margin-top:10px" data-i="rotateHint">لف الموبايل بالعرض</div>
   </div>
 </div>
-<div id="rotate"><div class="ic">⟳</div><div data-i="rotate">لف الموبايل بالعرض</div></div>
 
 <script>
 /* ==== src/i18n.js ==== */
@@ -721,7 +816,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     autoFireOn: { ar: 'تنشين + ضرب', en: 'Aim + fire', ru: 'Прицел + огонь' },
     autoFireOff: { ar: 'زرار بس', en: 'Button only', ru: 'Только кнопка' },
     rotateBefore: { ar: 'اللعب بالعرض · لف الموبايل قبل ما تبدأ', en: 'Play in landscape: turn your phone before you start', ru: 'Играйте горизонтально: поверните телефон до старта' },
-    warmup: { ar: 'البوتات مش بتضربك — باقي', en: 'Bots cannot hit you for', ru: 'Боты не могут вас ранить ещё' },
+    warmup: { ar: 'تسخين — مفيش ضرر عليك، باقي', en: 'Warmup - no damage for', ru: 'Разминка - урона нет ещё' },
+    secAbbr: { ar: 'ثانية', en: 's', ru: 'с' },
     hp: { ar: 'صحة', en: 'HP', ru: 'ЗД' },
     reloading: { ar: 'بيغير', en: 'Reloading', ru: 'Перезарядка' },
     grenades: { ar: 'قنابل', en: 'Grenades', ru: 'Гранаты' },
@@ -738,12 +834,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     winner: { ar: 'كسب', en: 'Winner', ru: 'Победитель' },
     teamWins: { ar: 'الفرق كسبان', en: 'Team wins', ru: 'Победа команды' },
     draw: { ar: 'تعادل', en: 'Draw', ru: 'Ничья' },
+    resume: { ar: 'كمّل', en: 'Resume', ru: 'Продолжить' },
     again: { ar: 'تاني', en: 'Again', ru: 'Ещё раз' },
     menu: { ar: 'القائمة', en: 'Menu', ru: 'Меню' },
     kills: { ar: 'قتل', en: 'Kills', ru: 'Убийств' },
     deaths: { ar: 'موت', en: 'Deaths', ru: 'Смертей' },
+    damage: { ar: 'ضرر', en: 'Damage', ru: 'Урон' },
+    assists: { ar: 'مساعدات', en: 'Assists', ru: 'Помощь' },
+    creditsEarned: { ar: 'كريدت الماتش', en: 'Match credits', ru: 'Кредиты за матч' },
     timeLeft: { ar: 'الوقت', en: 'Time', ru: 'Время' },
     roomCode: { ar: 'كود الغرفة', en: 'Room', ru: 'Комната' },
+    rtcLead: { ar: 'موبايل يعمل كود، والتاني يدخله. مفيش سيرفر ومفيش نت مطلوب.', en: 'One phone makes a code, the other enters it. No server, no internet needed.', ru: 'Один телефон создаёт код, второй его вводит.' },
     connectTo: { ar: 'افتح العنوان ده من أي موبايل على نفس الشبكة', en: 'Open this address from any phone on the same network', ru: 'Открой этот адрес с любого телефона в той же сети' },
     emptySlot: { ar: 'فاضي', en: 'Empty', ru: 'Пусто' },
     hostTag: { ar: 'الهوست', en: 'Host', ru: 'Хост' },
@@ -763,7 +864,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     guideGo: { ar: 'يلا نلعب', en: "Let's play", ru: 'Играем' },
     guide1: { ar: 'إيدك الشمال على الشاشة تمشي بيها، وإيدك اليمين تنشّن بيها. الاتنين في نفس الوقت عادي.', en: 'Your left thumb on the screen moves, your right thumb aims. Both at the same time is fine.', ru: 'Левый палец по экрану — движение, правый — прицел. Одновременно можно.' },
     guide2: { ar: 'زر ↑ طيران: دوس تطير، سيب تنزل. لو خبطت السقف بتوقف مكانك، مش بتموت.', en: 'The ↑ button is the jetpack: hold to fly, release to drop. Hitting the ceiling stops you, it does not kill you.', ru: 'Кнопка ↑ — ранец: держи, чтобы лететь, отпусти — падаешь. Потолок останавливает, но не убивает.' },
-    guide3: { ar: 'زر ◎ تحت إيدك اليمين بتضرب بيه. ق = قنبلة، ⇆ = تغيير القنبلة، ⟳ = تلقيم، ⇄ = تغيير السلاح.', en: 'The ◎ button under your right thumb fires. ق = grenade, ⇆ = next grenade, ⟳ = reload, ⇄ = switch weapon.', ru: 'Кнопка ◎ под правым пальцем — огонь. ق — граната, ⇆ — другая граната, ⟳ — перезарядка, ⇄ — другое оружие.' },
+    guide3: { ar: 'زر ◎ تحت إيدك اليمين بتضرب بيه. ق = قنبلة: دوسة ترمي، ودوسة مطولة تغيّر نوعها. ⟳ = تلقيم، ⇄ = تغيير السلاح.', en: 'The ◎ button under your right thumb fires. ق = grenade, ⇆ = next grenade, ⟳ = reload, ⇄ = switch weapon.', ru: 'Кнопка ◎ под правым пальцем — огонь. ق — граната, ⇆ — другая граната, ⟳ — перезарядка, ⇄ — другое оружие.' },
     guide4: { ar: 'الرصاص بيطلع من المسدس وبيتبع اتجاه تنشينك، فوجّه بإيدك اليمين على اللي قصادك.', en: 'Bullets leave the gun and follow your aim, so point your right thumb at the target.', ru: 'Пули вылетают из оружия и летят по прицелу — направляй правый палец на цель.' },
     guide5: { ar: 'اكسب: أول واحد يوصل للنقاط، أو الأعلى نقاط لما الوقت يخلص.', en: 'To win: first to the score limit, or the highest score when time runs out.', ru: 'Победа: первый до лимита очков или больше всех к концу времени.' },
     hintMove: { ar: 'شمال تمشي · يمين تنشّن · ◎ اضرب · ↑ طيران (أو اسحب لفوق)', en: 'Left moves · right aims · ◎ fires · ↑ flies (or push the stick up)', ru: 'Слева — идти · справа — прицел · ◎ — огонь · ↑ — летать (или стик вверх)' },
@@ -777,7 +878,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     st_power: { ar: 'قوة', en: 'Power', ru: 'Сила' },
     st_acc: { ar: 'دقة', en: 'Accuracy', ru: 'Точность' },
     st_skill: { ar: 'مهارة', en: 'Skill', ru: 'Сноровка' },
+    st_rating: { ar: 'التقييم', en: 'Rating', ru: 'Рейтинг' },
     youWon: { ar: 'كسبت', en: 'You won', ru: 'Вы победили' },
+    youLost: { ar: 'خسرت', en: 'You lost', ru: 'Вы проиграли' },
     rotateHint: { ar: 'لف الموبايل بالعرض', en: 'Turn the phone sideways', ru: 'Поверните телефон' },
     pasteLabel: { ar: 'حط هنا الكود اللي صاحبك بعتلك', en: 'Put the code your friend sent you here', ru: 'Вставьте сюда код от друга' },
     codeFull: { ar: 'الكود كامل في الصندوق - انسخه من هناك', en: 'The full code is in the box - copy it from there', ru: 'Полный код в поле - скопируйте оттуда' },
@@ -791,6 +894,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     yourAddr: { ar: 'عنوانك', en: 'Your address', ru: 'Ваш адрес' },
     playerN: { ar: 'لاعب', en: 'Player', ru: 'Игрок' },
     copyCode: { ar: 'انسخ الكود', en: 'Copy code', ru: 'Копировать' },
+    qrShow: { ar: 'اعرض QR', en: 'Show QR', ru: 'Показать QR' },
+    qrHint: { ar: 'صوّر الكود بكاميرا الموبايل التاني — اللينك بيفتح اللعبة لوحده.', en: 'Scan the code with the other phone camera - the link opens the game by itself.', ru: 'Наведите камеру другого телефона на код - ссылка откроет игру.' },
+    qrTooLong: { ar: 'الكود طويل أوي على QR — انسخه ولزقه زي العادة.', en: 'This code is too long for a QR - copy and paste it as usual.', ru: 'Код слишком длинный для QR.' },
+    qrMine: { ar: 'اعرض كودي QR', en: 'Show my code as QR', ru: 'Мой код как QR' },
+    shOddsTitle: { ar: 'اللي جوه الباكدج', en: 'What is in a pack', ru: 'Что внутри' },
+    shOddsBody: { ar: 'كل فتحة بتطلع حاجة واحدة. مفيش تكرار: اللي معاك مش بيطلع تاني.', en: 'One item per opening. No duplicates: what you own cannot drop again.', ru: 'Один предмет за открытие, без повторов.' },
+    qrIosNote: { ar: 'آيفون: الكاميرا هتفتح سفاري، واللعبة المتسطبة ليها ذاكرة لوحدها. انسخ الكود من الكاميرا، افتح اللعبة، والصقه فوق. أندرويد: اللينك بيفتح اللعبة على طول.', en: 'iPhone: the camera opens Safari, and the installed app keeps its own storage. Copy the code from the camera, open the game and paste it above. Android: the link opens the game directly.', ru: 'iPhone: скопируйте код из камеры и вставьте его выше.' },
     copied: { ar: 'اتنسخ', en: 'Copied', ru: 'Скопировано' },
     copyManual: { ar: 'انسخه من الصندوق بإيدك', en: 'Copy it from the box by hand', ru: 'Скопируйте вручную' },
     needCode: { ar: 'الصق الكود الأول', en: 'Paste the code first', ru: 'Сначала вставьте код' },
@@ -818,6 +928,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     credit: { ar: 'kamal ibrahim kamal', en: 'kamal ibrahim kamal', ru: 'kamal ibrahim kamal' },
     version: { ar: 'نسخة تجريبية', en: 'Preview build', ru: 'Предпросмотр' },
     pickups: { ar: 'أسلحة', en: 'Weapons', ru: 'Оружие' },
+    qLabel: { ar: 'جرافيك', en: 'Graphics', ru: 'Графика' },
     w_pistol: { ar: 'مسدس', en: 'Pistol', ru: 'Пистолет' },
     w_smg: { ar: 'رشاش صغير', en: 'SMG', ru: 'ПП' },
     w_rifle: { ar: 'بندقية', en: 'Rifle', ru: 'Автомат' },
@@ -828,6 +939,19 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     w_br: { ar: 'بندقية قتال', en: 'Battle rifle', ru: 'Боевая винтовка' },
     w_lmg: { ar: 'رشاش ثقيل', en: 'LMG', ru: 'Пулемёт' },
     w_gl: { ar: 'قاذف قنابل', en: 'Grenade launcher', ru: 'Гранатомёт' },
+    /* These four were missing and the HUD fell back to the raw key, so a guest
+       in a networked match saw "w_minigun" on his own screen - an internal asset
+       id, in the game, on a phone. Found by rendering a client frame, not by
+       grepping for placeholders. */
+    w_minigun: { ar: 'رشاش دوّار', en: 'Minigun', ru: 'Миниган' },
+    w_flame: { ar: 'قاذف لهب', en: 'Flamethrower', ru: 'Огнемёт' },
+    w_melee: { ar: 'سكين', en: 'Knife', ru: 'Нож' },
+    w_slipper: { ar: 'شبشب', en: 'Slipper', ru: 'Тапок' },
+    w_frag: { ar: 'قنبلة', en: 'Frag', ru: 'Граната' },
+    w_gas: { ar: 'غاز', en: 'Gas', ru: 'Газ' },
+    w_flash: { ar: 'وميض', en: 'Flash', ru: 'Вспышка' },
+    w_incend: { ar: 'حارق', en: 'Incendiary', ru: 'Зажигательная' },
+    w_charge: { ar: 'شحنة', en: 'Charge', ru: 'Заряд' },
     p_health: { ar: 'صحة', en: 'Health', ru: 'Аптечка' },
     p_grenade: { ar: 'قنابل', en: 'Grenades', ru: 'Гранаты' },
     name: { ar: 'الاسم', en: 'Name', ru: 'Имя' },
@@ -840,11 +964,27 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   var lang = 'ar';
 
-  function t(key) {
+  /* A missing key must never reach a screen. It used to return the key itself,
+     which is how "w_minigun" ended up drawn on a guest's HUD: a fallback that
+     only fires when a key is missing is invisible to a grep and to any test that
+     only looks at keys that exist. Now an unknown key returns a neutral dash and
+     is recorded, so a harness can assert the list is empty. */
+  var MISSING = [];
+  function t(key, fallback) {
     var e = S[key];
-    if (!e) return key;
-    return e[lang] || e.ar || e.en || key;
+    if (!e) {
+      // a caller may pass its own words as a second argument (the shop does for
+      // the quality label). Those are real Arabic, not an internal id, so they
+      // are a legitimate answer - but the missing key is still recorded.
+      if (MISSING.indexOf(key) < 0) MISSING.push(key);
+      globalThis.__i18nMissing = MISSING;
+      return fallback || '\u2014';
+    }
+    var v = e[lang] || e.ar || e.en;
+    if (!v) { if (MISSING.indexOf(key) < 0) MISSING.push(key); globalThis.__i18nMissing = MISSING; return '\u2014'; }
+    return v;
   }
+  function missing() { return MISSING.slice(); }
   function setLang(l) { if (S.title[l]) lang = l; }
   function getLang() { return lang; }
 
@@ -924,7 +1064,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   };
   for (var sk in SHOPKEYS) if (!S[sk]) S[sk] = SHOPKEYS[sk];
 
-  globalThis.I18N = { t: t, setLang: setLang, getLang: getLang, ALL: S };
+  globalThis.I18N = { t: t, setLang: setLang, getLang: getLang, ALL: S, missing: missing };
 })();
 
 </script>
@@ -944,8 +1084,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
        400 of them pack-exclusive) and 25 designs in each cosmetic category
        (helmets, outfits, faces) with 5 pack-exclusive in each.
 
-   Anything here that is not in that list is marked GAP and is a placeholder
-   for a ruling, not a decision.
+   Everything below the list is decided and the reasoning sits next to the
+   number. There are no placeholders left in this file: the upgrade effect and
+   the rank thresholds were the last two, and they are ruled here.
    ============================================================ */
 (function () {
   'use strict';
@@ -1204,9 +1345,16 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   function dismissPromo() { sessionPromo = false; }
 
   /* ---------------- upgrades ----------------
-     Five levels, settled cost curve 100 / 180 / 280 / 400.
-     GAP: the per-level effect is not in the handoff. Placeholder: +3% damage
-     per level, marked so a ruling can replace it. */
+     Five levels, settled cost curve 100 / 180 / 280 / 400. The effect is
+     decided here: +3% damage per level, with level 1 as the base, so four
+     purchases take a family to +15% and a maxed family costs 960 credits.
+
+     Why 3%: it is the smallest step that still compounds into a kill. At the
+     rifle's damage a 15% edge takes a five-shot kill to four, which a player
+     feels, while a maxed starting rifle still loses to a rarer weapon - the
+     upgrade must not turn the collection into a formality. Five families at
+     960 each is 4,800 credits, roughly a hundred matches: a long goal that is
+     reachable, not a wall. */
   /* An upgrade belongs to a weapon FAMILY, not to an item: 2000 items is not a
      collection, it is a slot machine, and a player will not level a rifle he
      replaces tomorrow. Five families, five levels each, settled curve
@@ -1244,8 +1392,15 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   }
 
   /* ---------------- ranks ----------------
-     GAP: ten ranks are settled, the thresholds are not. Placeholder: rank n at
-     10 * n completed matches. */
+     Ten ranks, decided here: rank n at 10 * n completed matches, so a rank per
+     100 matches at the top and the colonel at 100.
+
+     Why ten matches a rank: it is the same unit the economy already uses - ten
+     qualifying matches make a gift day - so a player climbs one rank per gift
+     day and the two systems reinforce each other instead of telling him two
+     different stories about how far along he is. Counting completed matches
+     rather than wins means a bad night still moves him, which matters in a game
+     where five of the six fighters are bots. */
   var RANK_AR = ['مجند', 'جندي', 'عريف', 'رقيب', 'رقيب أول', 'ملازم', 'نقيب', 'رائد', 'مقدم', 'عقيد'];
   function rank() { load(); return Math.max(0, Math.min(9, Math.floor(st.matches / 10))); }
 
@@ -1495,6 +1650,20 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   function itemCard(kind, id, name, price, b) {
     var card = el('div', 'shitem' + (owns(kind, id) ? ' own' : '') + (kind === 'character' ? ' compact' : ''));
     var art = el('div', 'shart');
+    /* THE WEAPON ITSELF, at the top of its own card. The card used to be a name
+       and three stat bars, so the shop showed a price list of weapons nobody
+       could see - the audit's first P0. The drawing is the same one the fighter
+       carries, so what is in the shop is what is in his hands. */
+    if (kind === 'weapon' && b) {
+      // the family's own gun, drawn by the same code that puts it in a fighter's
+      // hands; the launcher has no anatomy family yet, so it keeps the old icon
+      var GUN_ID = { rifle: 'rifle', smg: 'smg', shotgun: 'shotgun', sniper: 'sniper', lmg: 'lmg', pistol: 'pistol' };
+      var gunId = GUN_ID[b.fam] || (globalThis.GUNART && GUNART.familyOf(id) ? id : null);
+      var pic = (gunId && globalThis.GUNART) ? GUNART.icon(gunId, 104, 46) : null;
+      if (!pic) { pic = icon(b, 64); }
+      pic.className = 'shwpic';
+      art.appendChild(pic);
+    }
     art.appendChild(el('span', 'shname', name));
     if (b) art.appendChild(bars(b));
     card.appendChild(art);
@@ -1784,6 +1953,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var box = document.getElementById('shPacks');
     if (!box) return;
     box.innerHTML = '';
+    // centred content in a column that is taller than its box clips the top,
+    // so the first card lost its name and art. Start at the top, every time.
+    box.scrollTop = 0;
     var s = META.stats();
 
     if (s.giftPending) {
@@ -1799,11 +1971,28 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       box.appendChild(gift);
     }
 
+    // what is inside, and at what odds. The economy is settled; this only
+    // states it, so nobody has to guess what a credit buys.
+    var odds = el('div', 'shodds');
+    odds.appendChild(el('div', 'shoddstitle', t('shOddsTitle', 'اللي جوه الباكدج')));
+    odds.appendChild(el('div', 'shoddsline', t('shOddsBody', 'كل فتحة بتطلع حاجة واحدة. مفيش تكرار: اللي معاك مش بيطلع تاني.')));
+    var tiers = el('div', 'shoddstiers');
+    META.RAR.forEach(function (r) {
+      // the percent sign takes the line's direction and jumps in front of the
+      // number in Arabic; isolate it so it reads 60%
+      tiers.appendChild(el('span', 'shoddstier', t('rar_' + r.k, r.ar) + ' ' + iso(r.p + '%')));
+    });
+    odds.appendChild(tiers);
+    box.appendChild(odds);
+
     var row = el('div', 'shpackrow');
     [[1, META.PRICE, t('shOne', 'فتحة واحدة'), false],
      [10, META.PRICE10, t('shTen', 'عشر فتحات'), true]].forEach(function (p) {
       var card = el('div', 'shpack' + (p[3] ? ' ten' : ''));
-      card.appendChild(crate(p[3] ? 62 : 50, p[3]));
+      // a short phone has to hold the cards, the odds and the save row at
+      // once; the crate gives up a few pixels before either of the other two
+      var cs = (typeof innerHeight === 'number' && innerHeight < 460) ? (p[3] ? 46 : 38) : (p[3] ? 62 : 50);
+      card.appendChild(crate(cs, p[3]));
       card.appendChild(el('div', 'shpackname', p[2]));
       card.appendChild(el('div', 'shpackprice', p[1] + ' ' + t('shCredits', 'كريدت')));
       if (p[3]) card.appendChild(el('div', 'shpacktag', t('shBest', 'أوفر')));
@@ -2013,7 +2202,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var f = src.length ? src.slice().sort(function (a, b) { return a - b; }) : [];
     var med = f.length ? f[Math.floor(f.length / 2)] : 0;
     var tierName = q.tier === 'medium' ? 'متوسط' : q.tier === 'low' ? 'خفيف' : 'أقصى';
-    el2.textContent = t('qLabel', 'جرافيك') + ': ' + tierName + ' · dpr ' + (q.dprCap || 2) + ' · ' + (med ? med.toFixed(1) + ' ms' : '—');
+    // the tier name is a player setting; dpr and milliseconds are ours
+    el2.textContent = globalThis.__AMDBG
+      ? t('qLabel', 'جرافيك') + ': ' + tierName + ' · dpr ' + (q.dprCap || 2) + ' · ' + (med ? med.toFixed(1) + ' ms' : '—')
+      : t('qLabel', 'جرافيك') + ': ' + tierName;
   }
 
   function qualityCycle() {
@@ -3662,26 +3854,49 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   // fraction of the body length from the back, and the vertical span the
   // drawing covers above (negative) and below the bore line
   var FAMILY = {
+    PISTOL:  { len: 30, thick: 20, grip: 0.30, gripY: 0.10, cal: 1.000, calL: 1.000, span: [-0.70, 1.45] },
     AR:      { len: 66, thick: 16, grip: 0.16, gripY: 0.30, cal: 0.889, calL: 0.985, span: [-0.74, 1.06] },
-    SMG:     { len: 48, thick: 14, grip: 0.18, gripY: 1.85, cal: 0.871, calL: 0.98, span: [-0.74, 1.24] },
-    SHOTGUN: { len: 56, thick: 18, grip: 0.16, gripY: 0.70, cal: 1.093, calL: 0.985, span: [-0.74, 1.00] },
-    SNIPER:  { len: 94, thick: 14, grip: 0.14, gripY: 0.82, cal: 0.736, calL: 1.00, span: [-0.74, 0.66] },
-    LMG:     { len: 80, thick: 18, grip: 0.14, gripY: 1.95, cal: 0.807, calL: 0.988, span: [-0.80, 1.26] }
+    SMG:     { len: 44, thick: 17, grip: 0.18, gripY: 1.85, cal: 0.871, calL: 0.98, span: [-0.74, 1.24] },
+    SHOTGUN: { len: 58, thick: 23, grip: 0.16, gripY: 0.70, cal: 1.093, calL: 0.985, span: [-0.74, 1.00] },
+    SNIPER:  { len: 100, thick: 12, grip: 0.14, gripY: 0.82, cal: 0.736, calL: 1.00, span: [-0.74, 0.66] },
+    LMG:     { len: 82, thick: 21, grip: 0.14, gripY: 1.95, cal: 0.807, calL: 0.988, span: [-0.80, 1.26] },
+    LAUNCHER:{ len: 74, thick: 26, grip: 0.20, gripY: 0.95, cal: 0.980, calL: 0.980, span: [-0.95, 1.30] },
+    FLAME:   { len: 56, thick: 15, grip: 0.22, gripY: 1.55, cal: 0.900, calL: 1.000, span: [-0.80, 1.95] }
   };
 
   // every weapon that is a long gun, by its actual gameplay role
   var OF_WEAPON = {
     rifle: 'AR', burst: 'AR', br: 'AR',
-    smg: 'SMG', pistol: 'SMG',
+    smg: 'SMG', pistol: 'PISTOL',
     shotgun: 'SHOTGUN',
     sniper: 'SNIPER',
-    lmg: 'LMG', minigun: 'LMG'
+    lmg: 'LMG', minigun: 'LMG',
+    gl: 'LAUNCHER', rocket: 'LAUNCHER', launcher: 'LAUNCHER',
+    flame: 'FLAME', flamer: 'FLAME'
   };
 
   // materials: two metal tones and a polymer, separated in luminance so the
   // difference survives rasterising at 1x (verdict 48 section 3)
-  var METAL = '#7d8792', METAL_HI = '#d2dae4', METAL_DK = '#4a525c';
-  var POLY = '#24282e', POLY_HI = '#3a4048';
+  /* Materials are per family, not per drawing. Six silhouettes in the same grey
+     read as six grey sticks at phone size - main's note on the first pass. Steel,
+     blued steel, wood, matte, gunmetal and olive are six different colours in the
+     same shape language, so a family is identifiable by colour as well as line. */
+  var MATS = {
+    AR:       { metal: '#7d8792', hi: '#d2dae4', dk: '#4a525c', poly: '#24282e' },
+    SMG:      { metal: '#5a6b82', hi: '#b9cbe0', dk: '#33404f', poly: '#1f2733' },
+    SHOTGUN:  { metal: '#8a7a5e', hi: '#e0cfa6', dk: '#4a3c26', poly: '#7a4f28' },
+    SNIPER:   { metal: '#5c6470', hi: '#c8d2de', dk: '#2a3038', poly: '#181c22' },
+    LMG:      { metal: '#6f7a6a', hi: '#c6d0bd', dk: '#3d463a', poly: '#2c3a2c' },
+    LAUNCHER: { metal: '#6b7455', hi: '#c3cdaa', dk: '#3a412c', poly: '#4a5a3a' },
+    FLAME:    { metal: '#9a6238', hi: '#e0a86a', dk: '#4d2c18', poly: '#2a2a2e' },
+    PISTOL:   { metal: '#59606b', hi: '#c2cad6', dk: '#282d34', poly: '#3a414b' }
+  };
+  var METAL = MATS.AR.metal, METAL_HI = MATS.AR.hi, METAL_DK = MATS.AR.dk;
+  var POLY = MATS.AR.poly, POLY_HI = '#3a4048';
+  function setMat(fam) {
+    var m = MATS[fam] || MATS.AR;
+    METAL = m.metal; METAL_HI = m.hi; METAL_DK = m.dk; POLY = m.poly;
+  }
 
   function familyOf(id) { return OF_WEAPON[id] || null; }
 
@@ -3816,6 +4031,32 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   }
 
   var DRAW = {
+    /* PISTOL: the one family that is defined by being SHORT and TALL. A slide
+       across the top, a frame under it, a grip raked back with the magazine in
+       it, and a trigger guard - and it is half the length of a rifle, which is
+       the read at gameplay size. */
+    PISTOL: function (ctx, L, T, o, sk) {
+      var t = T;
+      ctx.save();
+      ctx.lineWidth = o; ctx.lineJoin = 'round';
+      // slide
+      part(ctx, function () { box(ctx, 0.06 * L, -0.46 * t, 0.92 * L, 0.52 * t, 0.06 * t); }, METAL, o);
+      part(ctx, function () { box(ctx, 0.10 * L, -0.42 * t, 0.80 * L, 0.10 * t, 0.03 * t); }, METAL_HI, o * 0.3);
+      // frame under the slide, short, ending at the trigger guard
+      part(ctx, function () { box(ctx, 0.06 * L, 0.06 * t, 0.58 * L, 0.26 * t, 0.04 * t); }, METAL_DK, o * 0.9);
+      // grip, raked back, with the magazine inside it
+      part(ctx, function () { box(ctx, 0.12 * L, 0.30 * t, 0.30 * L, 1.05 * t, 0.06 * t); }, POLY, o);
+      // trigger guard
+      ctx.beginPath();
+      ctx.moveTo(0.46 * L, 0.30 * t);
+      ctx.quadraticCurveTo(0.62 * L, 0.44 * t, 0.50 * L, 0.66 * t);
+      ctx.lineWidth = Math.max(1, t * 0.10); ctx.strokeStyle = '#100e0c'; ctx.stroke();
+      // muzzle: a dark block at the front of the slide
+      part(ctx, function () { box(ctx, 0.92 * L, -0.40 * t, 0.10 * L, 0.40 * t, 0.03 * t); }, METAL_DK, o * 0.8);
+      // rear sight notch
+      part(ctx, function () { box(ctx, 0.14 * L, -0.66 * t, 0.10 * L, 0.20 * t, 0.02 * t); }, METAL_DK, o * 0.6);
+      ctx.restore();
+    },
     // AR: handguard and a curved magazine ahead of the grip
     AR: function (ctx, L, T, o, sk) {
       var t = T;
@@ -3860,6 +4101,36 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
           part(c, function () { box(c, 0.72 * L, 0.14 * tt, 0.06 * L, 0.74 * tt, 0.03 * tt); }, METAL_DK, oo * 0.7);
         } });
     },
+    // LAUNCHER: a fat tube, a flared muzzle, a top grip and a box under it.
+    // Wide and short is the whole read at gameplay size - nothing about it can
+    // be mistaken for a rifle.
+    LAUNCHER: function (ctx, L, T, o, sk) {
+      var t = T;
+      anatomy(ctx, L, T, o, { stockEnd: 0.10, recvEnd: 0.66, muzzleAt: 0.94, stockK: sk,
+        extra: function (c, LL, TT, oo) {
+          var tt = TT;
+          part(c, function () { box(c, 0.62 * L, -0.30 * tt, 0.34 * L, 0.62 * tt, 0.10 * tt); }, METAL_DK, oo * 0.9);
+          part(c, function () { box(c, 0.30 * L, 0.46 * tt, 0.22 * L, 0.80 * tt, 0.06 * tt); }, POLY, oo * 0.9);
+          part(c, function () { box(c, 0.44 * L, -0.86 * tt, 0.16 * L, 0.56 * tt, 0.05 * tt); }, METAL_DK, oo * 0.8);
+        } });
+    },
+    // FLAME: a thin nozzle over a fat round fuel tank. The tank is the read:
+    // a wide circle under a narrow tube cannot be mistaken for a launcher tube
+    // or a rifle magazine at gameplay size.
+    FLAME: function (ctx, L, T, o, sk) {
+      var t = T;
+      anatomy(ctx, L, T, o, { stockEnd: 0.06, recvEnd: 0.50, muzzleAt: 0.97, stockK: sk,
+        extra: function (c, LL, TT, oo) {
+          var tt = TT;
+          // fuel tank: a fat drum slung under the receiver
+          part(c, function () { box(c, 0.30 * L, 0.78 * tt, 0.44 * L, 1.62 * tt, 0.40 * tt); }, METAL, oo * 0.95);
+          part(c, function () { box(c, 0.32 * L, 0.86 * tt, 0.10 * L, 1.50 * tt, 0.10 * tt); }, METAL_HI, oo * 0.5);
+          // feed hose from tank to the nozzle
+          part(c, function () { box(c, 0.56 * L, 0.34 * tt, 0.16 * L, 0.22 * tt, 0.06 * tt); }, METAL_DK, oo * 0.8);
+          // pilot light at the tip
+          part(c, function () { box(c, 0.90 * L, -0.10 * tt, 0.07 * L, 0.22 * tt, 0.05 * tt); }, '#ffb03a', oo * 0.7);
+        } });
+    },
     // LMG: box magazine, heavy shrouded barrel, carry handle
     LMG: function (ctx, L, T, o, sk) {
       var t = T;
@@ -3876,6 +4147,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   function draw(ctx, id, H, out, recoil, aim) {
     var fam = familyOf(id);
     if (!fam) return false;
+    setMat(fam);
     var b = body(fam, H);
     ctx.save();
     ctx.translate(-(recoil || 0) * H * 0.05, 0);
@@ -3889,8 +4161,44 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     return true;
   }
 
+  /* The same drawing, fitted into a box, for the shop. Measuring the drawn
+     pixels and scaling to the box is what stops a weapon being drawn at a size
+     that only works in one place: the card and the fighter's hands call the same
+     code, so what a player buys is what he carries. */
+  function icon(id, w, h, opts) {
+    opts = opts || {};
+    var fam = familyOf(id);
+    if (!fam) return null;
+    var T = 480, H = 60, OUT = 1.4;
+    var tmp = document.createElement('canvas');
+    tmp.width = T; tmp.height = T;
+    var c = tmp.getContext('2d');
+    c.save();
+    c.translate(T * 0.18, T * 0.5);
+    c.scale(2.2, 2.2);
+    draw(c, id, H, OUT, 0, 0);
+    c.restore();
+    var d = c.getImageData(0, 0, T, T).data;
+    var x0 = T, y0 = T, x1 = 0, y1 = 0;
+    for (var y = 0; y < T; y++) for (var x = 0; x < T; x++) {
+      if (d[(y * T + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 <= x0 || y1 <= y0) return null;
+    var bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    var out = document.createElement('canvas');
+    out.width = Math.round(w * dpr); out.height = Math.round(h * dpr);
+    out.style.width = w + 'px'; out.style.height = h + 'px';
+    var o = out.getContext('2d');
+    o.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var k = Math.min((w - 4) / bw, (h - 4) / bh);
+    o.imageSmoothingEnabled = true;
+    o.drawImage(tmp, x0, y0, bw, bh, (w - bw * k) / 2, (h - bh * k) / 2, bw * k, bh * k);
+    return out;
+  }
+
   globalThis.GUNART = {
-    FAMILY: FAMILY, OF_WEAPON: OF_WEAPON, familyOf: familyOf, draw: draw,
+    FAMILY: FAMILY, OF_WEAPON: OF_WEAPON, familyOf: familyOf, draw: draw, icon: icon,
     muzzleOffset: muzzleOffset, muzzleLocal: muzzleLocal, mount: mount, PX: PX
   };
 })();
@@ -4188,6 +4496,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     p.blindUntil = 0;
     p.reloading = false; p.reloadEnd = 0; p.nextFire = 0;
     p.invuln = 2.0; p.streak = 0; p.spawn = s.time;
+    p.hitBy = [];
     p.armor = p.armorMax || 0; p.armorBroken = 0;
   }
 
@@ -4350,14 +4659,52 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // opening: for the first 8 seconds a bot cannot hurt a human player. Bots
     // still move, fly and track him, so the round is alive, not paused.
     if (s.time < WARMUP_LIMIT && from && from.bot && !p.bot) return;
+    /* One bot can only take so much off a human in a window. The old code tried
+       to keep a new player alive by making bots miss at close range, which
+       turned point blank into the safest place on the map. The danger is capped
+       here instead: aim is honest at every range, and no single bot can remove
+       more than 60 of a player's health in any three seconds. Five bots can
+       still kill him - one bot standing on his chest cannot delete him. */
+    if (from && from.bot && !p.bot && amount > 0) {
+      var win = from._capWin || (from._capWin = []);
+      var sum = 0, keep = [];
+      for (var wi = 0; wi < win.length; wi++) {
+        if (s.time - win[wi].t < 3) { sum += win[wi].a; keep.push(win[wi]); }
+      }
+      from._capWin = keep;
+      var room = 60 - sum;
+      if (room <= 0) return;
+      if (amount > room) amount = room;
+      keep.push({ t: s.time, a: amount });
+    }
     // (takenMul is folded into the armour pool size, not applied twice)
+    var dealt = Math.max(0, Math.min(amount, p.hp));
     p.hp -= amount;
+    // who did what, for the results screen: damage credited to the shooter and
+    // the last few seconds of attackers kept for assists
+    if (from && from !== p) {
+      from.dmg = (from.dmg || 0) + dealt;
+      p.hitBy = p.hitBy || [];
+      var known = false;
+      for (var hi = 0; hi < p.hitBy.length; hi++) if (p.hitBy[hi].id === from.id) { p.hitBy[hi].t = s.time; known = true; }
+      if (!known) p.hitBy.push({ id: from.id, t: s.time, from: from });
+    }
     p.hurt = 0.25;
     if (from && from !== p) p.lastHitBy = from.id;
     if (p.hp <= 0) {
       p.hp = 0; p.alive = false; p.deaths++;
       p.respawnAt = s.time + 3.0;
       p.streak = 0;
+      // assists: everyone who hit him in the last five seconds and did not land
+      // the kill gets one, which is what makes the second man on a target worth
+      // something on the results screen
+      if (p.hitBy) {
+        for (var ai = 0; ai < p.hitBy.length; ai++) {
+          var a = p.hitBy[ai];
+          if (a.from && a.from !== from && a.from !== p && s.time - a.t <= 5) a.from.assists = (a.from.assists || 0) + 1;
+        }
+        p.hitBy.length = 0;
+      }
       if (from && from !== p) {
         from.kills++; from.streak++;
         if (from.mods && from.mods.snatch) { from.mag = WEAPONS[from.weapon].mag; }
@@ -5129,12 +5476,62 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var solids = s.map.solids;
     p.botTimer = (p.botTimer || 0) - dt;
     var target = null, bestD = 1e9;
-    for (var i = 0; i < s.players.length; i++) {
-      var o = s.players[i];
-      if (!o.alive || o.id === p.id) continue;
-      if (s.mode === 'team' && o.team === p.team) continue;
-      var d = Math.hypot(o.x - p.x, o.y - p.y);
-      if (d < bestD) { bestD = d; target = o; }
+    var pcx = p.x + p.w / 2, pcy = p.y + p.h / 2;
+    /* Nearest enemy made the human background noise: five bots spent a whole
+       match trading kills with each other while the player stood in the open and
+       was fired at on twelve frames out of sixty. The rule now matches what a
+       player expects: a human you can see and reach is who you go for. A bot
+       already in your face still wins, so nobody ignores the one shooting him. */
+    var humanT = null, humanD = 1e9, closeBot = null, closeD = 1e9;
+    for (var h = 0; h < s.players.length; h++) {
+      var q = s.players[h];
+      if (!q.alive || q.id === p.id) continue;
+      if (s.mode === 'team' && q.team === p.team) continue;
+      var qd = Math.hypot(q.x - p.x, q.y - p.y);
+      if (!q.bot) { if (qd < humanD) { humanD = qd; humanT = q; } }
+      else if (qd < closeD) { closeD = qd; closeBot = q; }
+    }
+    /* What a bot WANTS is the human, not the nearest body. Five bots killing
+       each other eighteen times in three minutes is a scrum with a spectator;
+       the fix is the intention, not the damage, because blunting bot-on-bot
+       damage blunts them against the player too.
+       - a human in sight inside 1100 px, or within 500 px regardless of sight,
+         is the target;
+       - another bot only wins the job if it is right on top of him (300 px) or
+         no human is alive at all;
+       - with no human target the bot hunts: it walks toward the nearest human
+         even without line of sight instead of settling for a bot duel. */
+    /* stickiness: once a bot has picked the human, it keeps him for six seconds
+       unless he dies. Without it a bot that loses sight for a moment settles for
+       whoever crosses its path, and the match turns back into a bot duel. */
+    var locked = null;
+    if (p.lockId !== undefined && p.lockId !== null && p.lockT > s.time) {
+      var lk = getPlayer(s, p.lockId);
+      if (lk && lk.alive && lk.id !== p.id && !(s.mode === 'team' && lk.team === p.team)) {
+        locked = lk;
+        target = lk; bestD = Math.hypot(lk.x - p.x, lk.y - p.y);
+      }
+    }
+    var humanClose = humanT && (humanD < 500 ||
+      (humanD < 1100 && hasLOS(solids, pcx, pcy, humanT.x + humanT.w / 2, humanT.y + humanT.h / 2)));
+    if (locked) {
+      /* already decided, above */
+    } else if (humanClose && !(closeBot && closeD < 300)) {
+      target = humanT; bestD = humanD;
+      if (!humanT.bot) { p.lockId = humanT.id; p.lockT = s.time + 6; }
+    } else if (closeBot && closeD < 300) {
+      target = closeBot; bestD = closeD;
+    } else if (humanT) {
+      target = humanT; bestD = humanD;             // hunt, sight or not
+      if (!humanT.bot) { p.lockId = humanT.id; p.lockT = s.time + 6; }
+    } else {
+      for (var i = 0; i < s.players.length; i++) {
+        var o = s.players[i];
+        if (!o.alive || o.id === p.id) continue;
+        if (s.mode === 'team' && o.team === p.team) continue;
+        var d = Math.hypot(o.x - p.x, o.y - p.y);
+        if (d < bestD) { bestD = d; target = o; }
+      }
     }
     var inp = p.input;
     inp.mx = 0; inp.fire = false; inp.jet = false; inp.reload = false;
@@ -5158,7 +5555,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var wantAim = Math.atan2(py - cy, px - cx);
     // a bot that lands almost every shot at close range deletes a new player in
     // three seconds. The error is larger up close, where a human is worst too.
-    var err = 0.05 + 0.13 * (1 - clamp(bestD / 900, 0, 1));
+    /* Spread is angular, so the same cone is a small miss up close and a big one
+       at range. This used to be the other way round - a bot at point blank was
+       the least accurate thing in the game, and standing inside one made you
+       untouchable. Close range is now the accurate one; the danger is held down
+       by the reaction delay, the burst gap and the damage cap in damage(). */
+    var err = 0.035 + 0.17 * clamp(bestD / 900, 0, 1);
     if (p.botSkill !== undefined) err *= (1.6 - p.botSkill);
     p.botErr = p.botErr === undefined ? rnd(-1, 1) : lerp(p.botErr, rnd(-1, 1), dt * 1.5);
     if (p.blindUntil > s.time) err *= 3.5;
@@ -5199,11 +5601,22 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       p.burstT = (p.burstT || 0) - dt;
       if (p.burstT <= 0) {
         p.burstOn = !p.burstOn;
-        p.burstT = p.burstOn ? rnd(0.30, 0.55) : rnd(0.55, 1.05);
+        // closer means shorter bursts and longer gaps: the fight at point blank
+        // is won by the player's reactions, not by the bot's fire rate
+        // close range: a longer burst and a short gap, so a bot on your chest is
+        // dangerous. The danger ceiling is the damage cap in damage(), not a
+        // timid trigger.
+        var nearK = clamp(1 - bestD / 320, 0, 1);
+        p.burstT = p.burstOn ? rnd(0.30, 0.55) * (1 + 0.45 * nearK) : rnd(0.55, 1.05) * (1 + 0.25 * nearK);
       }
       // opening: from 5 s the bots visibly track and close in, and from 8 s
       // they open fire. Before that they fly and reposition only.
-      if (aimOk && p.burstOn && s.time >= WARMUP_LIMIT) inp.fire = true;
+      /* a human needs a moment to react to a target appearing, and the bot gets
+         the same. Without it a bot that turns a corner fires on the first frame
+         it can see you, which reads as cheating rather than as skill. */
+      if (p.reactTo !== target.id) { p.reactTo = target.id; p.reactAt = s.time + rnd(0.18, 0.34); }
+      var reacted = s.time >= (p.reactAt || 0);
+      if (aimOk && p.burstOn && reacted && s.time >= WARMUP_LIMIT) inp.fire = true;
       if (p.mag <= 0) inp.reload = true;
       if (p.mag <= 0 && (p.reserve[p.weapon] || 0) <= 0) inp.swap = true;
     } else if (p.mag < WEAPONS[p.weapon].mag * 0.3) {
@@ -5313,7 +5726,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       p: s.players.map(function (p) {
         return [Math.round(p.x), Math.round(p.y), Math.round(p.vx), Math.round(p.vy),
           Math.round(p.hp), p.alive ? 1 : 0, +p.aim.toFixed(2), p.weapon, p.mag,
-          +p.jet.toFixed(0), p.reloading ? 1 : 0, p.grenades];
+          +p.jet.toFixed(0), p.reloading ? 1 : 0, p.grenades, p.kills | 0, p.deaths | 0];
       }),
       pr: s.projectiles.map(function (r) { return [Math.round(r.x), Math.round(r.y), r.kind === 'rocket' ? 1 : r.kind === 'grenade' ? 2 : 0, r.team]; }),
       hz: s.hazards.map(function (h) { return [Math.round(h.x), Math.round(h.y), Math.round(h.r), h.kind === 'gas' ? 0 : 1, Math.max(0, h.until - s.time)]; })
@@ -9339,12 +9752,25 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   var OUT = '#141110';          // one ink for every outline
 
   function shade(hex, amt) {
-    var c = String(hex).replace('#', '');
-    if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
-    var r = Math.max(0, Math.min(255, parseInt(c.slice(0, 2), 16) + amt));
-    var g = Math.max(0, Math.min(255, parseInt(c.slice(2, 4), 16) + amt));
-    var b = Math.max(0, Math.min(255, parseInt(c.slice(4, 6), 16) + amt));
-    return 'rgb(' + r + ',' + g + ',' + b + ')';
+    // hex in, hex out, and an rgb() string in is accepted too: this function is
+    // fed its own output in places, and the old version parsed 'rgb(12,34,56)'
+    // as hex, which produced NaN colours and killed the frame. One format for
+    // the whole chain.
+    var c = String(hex).trim();
+    var m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(c);
+    var r, g, b;
+    if (m) { r = +m[1]; g = +m[2]; b = +m[3]; }
+    else {
+      c = c.replace('#', '');
+      if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+      if (c.length !== 6) return String(hex);
+      r = parseInt(c.slice(0, 2), 16); g = parseInt(c.slice(2, 4), 16); b = parseInt(c.slice(4, 6), 16);
+    }
+    r = Math.max(0, Math.min(255, r + amt));
+    g = Math.max(0, Math.min(255, g + amt));
+    b = Math.max(0, Math.min(255, b + amt));
+    var h = function (n) { return ('0' + n.toString(16)).slice(-2); };
+    return '#' + h(r) + h(g) + h(b);
   }
 
   /* ---------------- shape helpers ---------------- */
@@ -10202,12 +10628,25 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   var OUT = '#150f0a';
 
   function shade(hex, amt) {
-    var c = String(hex).replace('#', '');
-    if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
-    var r = Math.max(0, Math.min(255, parseInt(c.slice(0, 2), 16) + amt));
-    var g = Math.max(0, Math.min(255, parseInt(c.slice(2, 4), 16) + amt));
-    var b = Math.max(0, Math.min(255, parseInt(c.slice(4, 6), 16) + amt));
-    return 'rgb(' + r + ',' + g + ',' + b + ')';
+    // hex in, hex out, and an rgb() string in is accepted too: this function is
+    // fed its own output in places, and the old version parsed 'rgb(12,34,56)'
+    // as hex, which produced NaN colours and killed the frame. One format for
+    // the whole chain.
+    var c = String(hex).trim();
+    var m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(c);
+    var r, g, b;
+    if (m) { r = +m[1]; g = +m[2]; b = +m[3]; }
+    else {
+      c = c.replace('#', '');
+      if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+      if (c.length !== 6) return String(hex);
+      r = parseInt(c.slice(0, 2), 16); g = parseInt(c.slice(2, 4), 16); b = parseInt(c.slice(4, 6), 16);
+    }
+    r = Math.max(0, Math.min(255, r + amt));
+    g = Math.max(0, Math.min(255, g + amt));
+    b = Math.max(0, Math.min(255, b + amt));
+    var h = function (n) { return ('0' + n.toString(16)).slice(-2); };
+    return '#' + h(r) + h(g) + h(b);
   }
 
   // three controlled palettes: nothing here is beige, so a fighter never melts
@@ -10605,7 +11044,36 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // up and the hand 0.34H along the aim, which is exactly where sim.js
     // muzzlePoint() fires from, so the barrel and the round still agree.
     var teamName = TEAM_PAL[teamIdx];
-    var cpal = (globalThis.CHAR && CHAR.PALETTES[teamName]) || PAL[look.palette] || PAL.olive;
+    /* step 2: the body colour is the character's own kit. This line used to
+       hand the skeleton the TEAM palette, so all twenty-six characters were
+       painted one soldier. No tint yet - the kit colour exactly as the cast
+       table defines it. */
+    var kitC = look.kit || look.shirt;
+    var cpal = (kitC && String(kitC).charAt(0) === '#')
+      ? { base: kitC, dark: shade(kitC, -34), light: shade(kitC, 34), pants: shade(kitC, -58),
+          boot: '#1b1d22', pack: shade(kitC, -46), trim: shade(kitC, 26) }
+      : ((globalThis.CHAR && CHAR.PALETTES[teamName]) || PAL[look.palette] || PAL.olive);
+    /* step 3: a light team tint on top of the kit, so friend and foe still sort
+       at a glance without turning everyone the same colour again. 22%, and the
+       band across the chest carries the team colour plainly either way. */
+    if (kitC && String(kitC).charAt(0) === '#') {
+      var tintPal = PAL[TEAM_PAL[teamIdx]] || null;
+      if (tintPal) {
+        var mix = function (a, b) {
+          var A = String(a).replace('#', ''), B = String(b).replace('#', '');
+          if (A.length !== 6 || B.length !== 6) return a;
+          var out = '#';
+          for (var i = 0; i < 6; i += 2) {
+            var v = Math.round(parseInt(A.slice(i, i + 2), 16) * 0.78 + parseInt(B.slice(i, i + 2), 16) * 0.22);
+            out += ('0' + Math.max(0, Math.min(255, v)).toString(16)).slice(-2);
+          }
+          return out;
+        };
+        cpal = { base: mix(cpal.base, tintPal.base), dark: mix(cpal.dark, tintPal.dark),
+          light: mix(cpal.light, tintPal.light), pants: cpal.pants, boot: cpal.boot,
+          pack: mix(cpal.pack, tintPal.pack), trim: cpal.trim };
+      }
+    }
     var S = CHAR.draw(ctx, {
       H: H,
       pal: cpal,
@@ -12334,14 +12802,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
           fire: { x: w - m - r * 0.20, y: h - m - r * 0.35, r: r * 1.15 },
           jet: { x: w - m - r * 2.60, y: h - m - r * 0.35, r: r * 0.9 },
           grenade: { x: w - m - r * 0.20, y: h - m - r * 2.55, r: r * 0.78 },
-          throwCycle: { x: w - m - r * 2.45, y: h - m - r * 2.30, r: r * 0.62 },
-          swap: { x: m + r * 0.15, y: h - m - r * 0.35, r: r * 0.72 },
-          reload: { x: m + r * 0.15, y: h - m - r * 2.10, r: r * 0.62 },
+          swap: { x: m + r * 0.15, y: h - m - r * 3.30, r: r * 0.72 },
+          reload: { x: m + r * 0.15, y: h - m - r * 4.40, r: r * 0.62 },
           pause: { x: w - 30, y: 30, r: 20 },
           score: { x: w - 78, y: 30, r: 20 }
         },
         stickR: r * 1.15,
-        stickL: r * 1.15
+        stickL: r * 1.15,
+        homeL: { x: m + r * 2.30, y: h - m - r * 1.35 }
       };
     }
     return {
@@ -12357,12 +12825,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         // button he can shoot from, not aim-only firing
         fire: { x: w - m - r * 0.15, y: h - m - r * 0.35, r: r },
         grenade: { x: w - m - r * 0.15, y: h - m - r * 2.30, r: r * 0.82 },
-        throwCycle: { x: w - m - r * 0.15, y: h - m - r * 2.30 - r * 1.55, r: r * 0.66 },
         pause: { x: w - 30, y: 30, r: 20 },
         score: { x: w - 78, y: 30, r: 20 }
       },
       stickR: r * 1.15,
-      stickL: r * 1.15
+      stickL: r * 1.15,
+      homeL: { x: m + r * 2.30, y: h - m - r * 1.35 }
     };
   }
 
@@ -12375,6 +12843,31 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     ctx.arcTo(x, y + h, x, y, r);
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
+  }
+
+  /* A joystick nobody can see is a button with a bad label. At rest the stick
+     sits under the left thumb as a faint base ring with a knob in the middle,
+     so the player can see where his thumb goes and what he is holding; the
+     moment he touches it, it moves to his thumb and lights up. */
+  function drawStickHome(ctx, home, baseR, color) {
+    if (!home) return;
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.arc(home.x, home.y, baseR, 0, 6.3); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(home.x, home.y, baseR * 0.34, 0, 6.3); ctx.fill();
+    // a plain knob. The plus that used to sit here read as an aim reticle
+    // ("shoot here") instead of something you push.
+    ctx.globalAlpha = 0.5;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(home.x, home.y, baseR * 0.34, 0, 6.3); ctx.stroke();
+    ctx.restore();
   }
 
   function drawStick(ctx, st, baseR, color) {
@@ -12447,6 +12940,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     ctx.save();
 
     // sticks
+    drawStickHome(ctx, L.homeL, L.stickL, '#8fd3ff');
     drawStick(ctx, input.stickL, L.stickL, '#8fd3ff');
     if (L.scheme !== 'pubg') drawStick(ctx, input.stickR, L.stickR, '#ffd166');
     else if (me) {
@@ -12478,7 +12972,6 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     drawButton(ctx, L.buttons.fire, '◎', !!input.buttons.fire, '#ff6b5e', I18N.t('fireBtn'));
     drawButton(ctx, L.buttons.grenade, THROW_ICON[sel] || 'ق', !!input.buttons.grenade, '#ff9a4d',
       me && me.throws ? String(me.throws[sel] || 0) : '');
-    drawButton(ctx, L.buttons.throwCycle, '⇆', !!input.buttons.throwCycle, '#c9a0ff');
 
     // top left: health + jet
     var bx = 18 * scale, by = 18 * scale;
@@ -12537,7 +13030,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // weapon-name indicator: when the weapon changes, the new name flashes in
     // the middle of the screen for a moment, then gets out of the way
     if (me) {
-      if (uiLastWeapon !== me.weapon) { uiLastWeapon = me.weapon; uiWeaponAt = s.time; }
+      if (uiLastWeapon !== me.weapon) {
+        // a weapon that CHANGES is worth a flash. The one a player spawns with is
+        // not a change, and flashing it at the start put a pill in the middle of
+        // the sky, over the spot a player is aiming at
+        uiWeaponAt = (uiLastWeapon === null) ? -99 : s.time;
+        uiLastWeapon = me.weapon;
+      }
       var wAge = s.time - (uiWeaponAt || 0);
       if (wAge >= 0 && wAge < 1.6) {
         var wa = wAge < 1.0 ? 1 : (1.6 - wAge) / 0.6;
@@ -12561,23 +13060,31 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // weapon + ammo bottom center. Numbers are drawn as separate pure-digit runs:
     // in an RTL page a mixed "12 / 90" string gets reordered by bidi.
     if (me) {
-      var wpn = SIM.WEAPONS[me.weapon];
-      var boxW = 150 * scale, boxH = 46 * scale, cy = h - 50 * scale;
-      ctx.fillStyle = 'rgba(0,0,0,0.42)';
-      roundRect(ctx, w / 2 - boxW / 2, h - 74 * scale, boxW, boxH, 9);
+      // the client's view players carry no ammo reserve (snapshots send mag
+      // only), so this used to throw on every frame of a networked match:
+      // undefined['minigun']. The HUD has to tolerate a player it did not build.
+      var wpn = SIM.WEAPONS[me.weapon] || SIM.WEAPONS.pistol;
+      var reserveOf = me.reserve || {};
+      // ammo lives with the fire control, not floating in the middle of the
+      // field: a slim pill tucked under the fire button, right-aligned to it
+      var boxW = 118 * scale, boxH = 24 * scale;
+      var boxX = w - 6 * scale - boxW, boxY = h - 14 * scale - boxH;
+      var cy = boxY + 17 * scale;
+      ctx.fillStyle = 'rgba(0,0,0,0.52)';
+      roundRect(ctx, boxX, boxY, boxW, boxH, 7);
       ctx.fill();
       ctx.textAlign = 'left';
       ctx.font = '800 ' + Math.round(17 * scale) + 'px system-ui, sans-serif';
       ctx.fillStyle = me.reloading ? '#ffd166' : '#fff';
       if (me.reloading) {
         ctx.textAlign = 'center';
-        ctx.fillText(I18N.t('reloading'), w / 2, cy);
+        ctx.fillText(I18N.t('reloading'), boxX + boxW / 2, cy);
       } else {
         var magStr = String(me.mag);
-        var resStr = wpn.reserve === Infinity ? '\u221E' : String(me.reserve[me.weapon] || 0);
+        var resStr = wpn.reserve === Infinity ? '\u221E' : String(reserveOf[me.weapon] || 0);
         var w1 = ctx.measureText(magStr).width, w2 = ctx.measureText(resStr).width;
         var gap = 13 * scale, slashW = 7 * scale;
-        var x0 = w / 2 - (w1 + gap * 2 + slashW + w2) / 2;
+        var x0 = boxX + (boxW - (w1 + gap * 2 + slashW + w2)) / 2;
         ctx.fillText(magStr, x0, cy);
         var sx = x0 + w1 + gap;
         ctx.strokeStyle = 'rgba(255,255,255,0.7)';
@@ -12588,10 +13095,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         ctx.stroke();
         ctx.fillText(resStr, sx + slashW + gap, cy);
       }
-      ctx.textAlign = 'center';
-      ctx.font = '700 ' + Math.round(12 * scale) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.font = '700 ' + Math.round(11 * scale) + 'px system-ui, sans-serif';
       ctx.fillStyle = 'rgba(255,255,255,0.82)';
-      ctx.fillText(I18N.t('w_' + me.weapon), w / 2, h - 36 * scale);
+      ctx.fillText(I18N.t('w_' + me.weapon), boxX - 8 * scale, cy);
       ctx.textAlign = 'left';
     }
 
@@ -12650,7 +13157,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var left = Math.max(1, Math.ceil(8 - s.time));
       ctx.globalAlpha = 0.92;
       ctx.font = '700 ' + Math.round(12 * scale) + 'px system-ui, sans-serif';
-      var wt = I18N.t('warmup') + ' ' + left;
+      var wt = I18N.t('warmup') + ' ' + left + ' ' + I18N.t('secAbbr');
       var ww2 = ctx.measureText(wt).width + 20 * scale;
       ctx.fillStyle = 'rgba(60,40,10,0.72)';
       roundRect(ctx, w / 2 - ww2 / 2, 80 * scale, ww2, 22 * scale, 7); ctx.fill();
@@ -12828,7 +13335,18 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         self.buttons[btn] = true;
         if (btn === 'pause' && self.onPause) self.onPause();
         if (btn === 'score' && self.onScore) self.onScore();
-        if (btn === 'grenade') self.buttons.grenadeEdge = true;
+        if (btn === 'grenade') {
+          // tap throws, hold changes the grenade type. The throw waits for the
+          // release, so a hold does not lob a grenade on the way to the menu.
+          self._grenadeCycled = false;
+          clearTimeout(self._grenadeTimer);
+          self._grenadeTimer = setTimeout(function () {
+            if (!self.buttons.grenade) return;
+            self._grenadeCycled = true;
+            self.buttons.grenade = false;
+            self.buttons.throwCycleEdge = true;
+          }, 280);
+        }
         if (btn === 'swap') self.buttons.swapEdge = true;
         if (btn === 'reload') self.buttons.reloadEdge = true;
         if (btn === 'throwCycle') self.buttons.throwCycleEdge = true;
@@ -12881,6 +13399,11 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var p = self._pos(e);
       if (e.pointerType === 'mouse') { self.mouse.down = false; return; }
       var id = e.pointerId;
+      if (self._btnPointer && self._btnPointer[id] === 'grenade') {
+        clearTimeout(self._grenadeTimer);
+        if (!self._grenadeCycled) self.buttons.grenadeEdge = true;
+        self._grenadeCycled = false;
+      }
       if (self._btnPointer && self._btnPointer[id]) {
         // release only the button THIS finger was holding. Clearing them all
         // meant letting go of the aim thumb also dropped the jetpack the other
@@ -13145,9 +13668,1331 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   globalThis.SFX = {
     resume: resume, shot: shot, boom: boom, hit: hit, reload: reload,
-    pickup: pickup, death: death, jetTick: jetTick, setEnabled: setEnabled
+    pickup: pickup, death: death, jetTick: jetTick, setEnabled: setEnabled,
+    // test hook: what the audio context is actually doing. A silent game on iOS
+    // is silent with no error anywhere, so the state has to be readable from
+    // outside - see test/audio.mjs.
+    state: function () { return ctx ? ctx.state : 'none'; },
+    clock: function () { return ctx ? +ctx.currentTime.toFixed(3) : -1; }
   };
 })();
+
+</script>
+<script>
+/* ==== src/qr.js ==== */
+/* QR encoder - Kazuhiko Arase, MIT licence (http://www.d-project.com/). Vendored
+   as one browser file so pairing can show a code without a network fetch. */
+(function (root) {
+  var __mods = {}, __cache = {};
+  function __req(name) {
+    if (__cache[name]) return __cache[name];
+    var m = { exports: {} }; __mods[name](m, m.exports, __req); __cache[name] = m.exports; return m.exports;
+  }
+  __mods['./QRMode'] = function (module, exports, require) {
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+  };
+  __mods['./QRErrorCorrectLevel'] = function (module, exports, require) {
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+  };
+  __mods['./QRMaskPattern'] = function (module, exports, require) {
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+  };
+  __mods['./QRMath'] = function (module, exports, require) {
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+  };
+  __mods['./QRPolynomial'] = function (module, exports, require) {
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+  };
+  __mods['./QRBitBuffer'] = function (module, exports, require) {
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+  };
+  __mods['./QR8bitByte'] = function (module, exports, require) {
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+  };
+  __mods['./QRRSBlock'] = function (module, exports, require) {
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+  };
+  __mods['./QRUtil'] = function (module, exports, require) {
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+  };
+  __mods['./index'] = function (module, exports, require) {
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+  };
+  root.QRCode = __req('./index');
+})(typeof window !== 'undefined' ? window : globalThis);
+/* ---- drawing helper ---------------------------------------------------
+   Turns a pairing code into modules and paints it. Auto-picks the smallest
+   version that fits, and returns null when the text will not fit at all, so
+   the caller can fall back to the paste box instead of drawing nothing. */
+(function (root) {
+  'use strict';
+  function matrix(text, ecLevel) {
+    var ec = (root.QRCode && root.QRCode.E_CORRECT_LEVEL) || {};
+    var lvl = ec[ecLevel || 'M'] || 0;
+    for (var t = 1; t <= 40; t++) {
+      try {
+        var q = new root.QRCode(t, lvl);
+        q.addData(text);
+        q.make();
+        return q;
+      } catch (e) { /* too small, try the next version */ }
+    }
+    return null;
+  }
+  function draw(ctx, text, x, y, px, opts) {
+    opts = opts || {};
+    var q = matrix(text, opts.ec);
+    if (!q) return null;
+    var n = q.getModuleCount();
+    var quiet = opts.quiet == null ? 4 : opts.quiet;
+    // Whole device pixels per module, and no rounding up: a fractional cell
+    // makes neighbouring modules overlap by a pixel and the code stops reading.
+    var cell = Math.max(1, Math.floor(px / (n + quiet * 2)));
+    var span = cell * (n + quiet * 2);
+    var ox = Math.round(x + (px - span) / 2) + quiet * cell;
+    var oy = Math.round(y + (px - span) / 2) + quiet * cell;
+    ctx.save();
+    // the light plate has to sit under the modules, quiet zone included: drawn
+    // at the canvas corner it leaves the last module column on a dark edge
+    ctx.fillStyle = opts.light || '#ffffff';
+    ctx.fillRect(ox - quiet * cell, oy - quiet * cell, span, span);
+    ctx.fillStyle = opts.dark || '#0b0e13';
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        if (!q.isDark(r, c)) continue;
+        ctx.fillRect(ox + c * cell, oy + r * cell, cell, cell);
+      }
+    }
+    ctx.restore();
+    return { modules: n, cell: cell, span: span };
+  }
+  root.AMQR = { matrix: matrix, draw: draw };
+})(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
 <script>
@@ -13239,7 +15084,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
      regenerate, so it is dropped here and rebuilt on arrival. */
   function toMini(sdp) {
     var lines = String(sdp).split(/\r?\n/);
-    var ufrag = '', pwd = '', fp = '', setup = '', mid = '', port = '', cands = [];
+    var ufrag = '', pwd = '', fp = '', setup = '', mid = '', port = '', cands = [], seen = {};
     for (var i = 0; i < lines.length; i++) {
       var l = lines[i];
       if (l.indexOf('a=ice-ufrag:') === 0) ufrag = l.slice(12);
@@ -13262,7 +15107,16 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
             if (f[k] === 'raddr') raddr = f[k + 1];
             if (f[k] === 'rport') rport = f[k + 1];
           }
-          cands.push([f[4], f[5], typ, raddr, rport].join(','));
+          // Keep the candidates a phone can plausibly use and drop the rest:
+          // IPv6 link-local never routes on a hotspot, relay needs a TURN server
+          // we do not run, and repeated pairs cost QR density for nothing.
+          var addr = String(f[4] || '');
+          if (addr.indexOf(':') >= 0) continue;            // IPv6
+          if (typ !== 'host' && typ !== 'srflx' && typ !== 'prflx') continue;
+          var key = addr + ',' + f[5];
+          if (seen[key]) continue;
+          seen[key] = 1;
+          cands.push([addr, f[5], typ, raddr, rport].join(','));
         }
       }
     }
@@ -13335,9 +15189,37 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       pc.addEventListener('icegatheringstatechange', function () {
         if (pc.iceGatheringState === 'complete') finish();
       });
+      /* A STUN lookup that cannot reach the internet does not fail, it hangs
+         until the browser gives up, and the player sits on "connecting". Once a
+         local (host) candidate exists the two phones can already reach each
+         other, so stop waiting for the internet ones 700 ms after the last
+         candidate arrives; the 3.5 s cap stays as the outer limit. */
+      var settle = null;
+      pc.addEventListener('icecandidate', function (e) {
+        if (!e.candidate) return;
+        if (/typ host/.test(e.candidate.candidate || '')) {
+          if (settle) clearTimeout(settle);
+          settle = setTimeout(finish, 700);
+        }
+      });
       // do not wait forever for the last candidate
       setTimeout(finish, 3500);
     });
+  }
+
+  /* Chrome hides a page's local address behind an mDNS name (a random
+     something.local), and two devices on a hotspot cannot always resolve each
+     other's names - so the offer carried no address the guest could reach. When
+     the host knows his own hotspot address he can type it, and it is swapped in
+     here, on the same port, before the code is made. Nothing else changes. */
+  function swapMdnsToIp(sdp, ip) {
+    ip = String(ip || '').trim();
+    if (!/^\d+\.\d+\.\d+\.\d+$/.test(ip)) return sdp;
+    return String(sdp).split(/\r?\n/).map(function (line) {
+      if (line.indexOf('a=candidate:') !== 0) return line;
+      if (!/\.local/.test(line)) return line;
+      return line.replace(/[0-9a-f-]+\.local/gi, ip);
+    }).join('\r\n');
   }
 
   // host: creates the channel and returns the code the guest has to paste
@@ -13361,7 +15243,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     api.offer = function () {
       return pc.createOffer().then(function (o) { return pc.setLocalDescription(o); })
         .then(function () { return waitIce(pc); })
-        .then(function () { return pack('o', pc.localDescription.sdp); });
+        .then(function () { return pack('o', swapMdnsToIp(pc.localDescription.sdp, opts.myIp)); });
     };
     api.accept = function (code) {
       return unpack(code).then(function (u) { return pc.setRemoteDescription({ type: 'answer', sdp: u.sdp }); });
@@ -13408,7 +15290,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
      code each. A friend pastes their code, sends back one short answer, and the
      host drops that answer into the matching connection by its slot digit. No
      server, and five links instead of the thirty a full mesh would need. */
-  function hostMany(n) {
+  function hostMany(n, opts) {
+    opts = opts || {};
     var api = { slots: [], onmessage: null, onstate: null };
     for (var i = 0; i < n; i++) (function (idx) {
       var pc = new RTCPeerConnection(ICE);
@@ -13425,7 +15308,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         return pc.createOffer()
           .then(function (o) { return pc.setLocalDescription(o); })
           .then(function () { return waitIce(pc); })
-          .then(function () { return pack('o', pc.localDescription.sdp, idx); });
+          .then(function () { return pack('o', swapMdnsToIp(pc.localDescription.sdp, opts.myIp), idx); });
       };
       api.slots.push(slot);
     })(i);
@@ -13476,7 +15359,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     return added;
   }
 
-  globalThis.NETRTC = { host: host, guest: guest, hostMany: hostMany, addHostAddress: addHostAddress, pack: pack, unpack: unpack, stripSdp: stripSdp, toMini: toMini, fromMini: fromMini };
+  globalThis.NETRTC = { host: host, guest: guest, hostMany: hostMany, swapMdnsToIp: swapMdnsToIp, addHostAddress: addHostAddress, pack: pack, unpack: unpack, stripSdp: stripSdp, toMini: toMini, fromMini: fromMini };
 })();
 
 </script>
@@ -13567,6 +15450,21 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         if (NET.onSnap) NET.onSnap(m);
       } else if (m.t === 'in' && NET.isHost) {
         if (NET.onInput) NET.onInput(m.id, m.in);
+      } else if (m.t === 'ping') {
+        // latency, measured rather than guessed: the guest stamps the clock, the
+        // host echoes it straight back, and the difference is the round trip
+        NET.send({ t: 'pong', ts: m.ts });
+      } else if (m.t === 'pong') {
+        NET.lastRTT = Math.round(performance.now() - m.ts);
+        if (NET.onRTT) NET.onRTT(NET.lastRTT);
+      } else if (m.t === 'end') {
+        // the host sends the result when the round is over; without this branch
+        // the guest's match ended and he was never shown a results screen
+        if (NET.onEnd) NET.onEnd(m);
+      } else if (m.t === 'chat') {
+        // chat is relayed by the host, so a message from one guest reaches the
+        // others and the host's own messages reach everyone the same way
+        if (NET.onChat) NET.onChat(m);
       } else if (m.t === 'full') {
         if (NET.onError) NET.onError('full');
       }
@@ -13664,8 +15562,22 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (NET.ws && NET.ws.readyState === 1) NET.ws.send(JSON.stringify(obj));
   };
 
+  /* The host reads {t:'in', id, in:{...}} - see the 'in' branch in onMessage and
+     onRemoteInput in main.js. This used to send the fields at the top level with
+     no id, so the host looked up players[undefined], found nothing, and returned
+     without a word: the client's own fighter never moved on anyone's screen.
+     Found by test/rtc2.mjs, which drives each side's stick and compares. */
   NET.sendInput = function (inp) {
-    NET.send({ t: 'in', mx: +inp.mx.toFixed(2), jet: !!inp.jet, fire: !!inp.fire, aim: +(inp.aim || 0).toFixed(3), swap: !!inp.swap, grenade: !!inp.grenade, reload: !!inp.reload });
+    NET.send({ t: 'in', id: NET.myId, in: {
+      mx: +inp.mx.toFixed(2), jet: !!inp.jet, fire: !!inp.fire, aim: +(inp.aim || 0).toFixed(3),
+      swap: !!inp.swap, grenade: !!inp.grenade, reload: !!inp.reload
+    } });
+  };
+
+  NET.ping = function () { NET.send({ t: 'ping', ts: performance.now() }); };
+
+  NET.sendChat = function (msg) {
+    NET.send({ t: 'chat', id: NET.myId, name: msg.name, text: msg.text });
   };
 
   NET.broadcastSnap = function (s) {
@@ -15963,7 +17875,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var scr = document.querySelectorAll('.screen');
     for (var i = 0; i < scr.length; i++) scr[i].classList.remove('on');
     var el = document.getElementById('scr-' + name);
-    if (el) el.classList.add('on');
+    if (el) {
+      el.classList.add('on');
+      // a screen opens at its top: centring a column taller than the box clips
+      // the first line, which is how the guide lost its heading
+      el.scrollTop = 0;
+    }
   }
 
   function startIntro() {
@@ -16068,11 +17985,31 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (w) w.textContent = I18N.t('weaponIs') + ': ' + I18N.t('w_pistol');
   }
 
+  // one readable block: the focused fighter's four numbers, at a size a thumb
+  // does not have to squint at
+  function renderDeckStats(st) {
+    var box = document.getElementById('deckStats');
+    if (!box || !st) return;
+    var rows = [
+      { k: 'rating', label: I18N.t('st_rating') },
+      { k: 'speed', label: I18N.t('st_speed') },
+      { k: 'power', label: I18N.t('st_power') },
+      { k: 'acc', label: I18N.t('st_acc') },
+      { k: 'skill', label: I18N.t('st_skill') }
+    ];
+    var html = '';
+    for (var i = 0; i < rows.length; i++) {
+      html += '<div class="st"><b>' + (st[rows[i].k] || 0) + '</b><span>' + rows[i].label + '</span></div>';
+    }
+    box.innerHTML = html;
+  }
+
   function selectDeckCard(i) {
     var st = DECK.stats[i];
     if (!st) return;
     DECK.idx = i;
     S.opts.castId = st.cast.id;
+    renderDeckStats(st);
     save();
     if (typeof updateDeckPos === 'function') updateDeckPos();
     if (typeof updatePickTags === 'function') updatePickTags();
@@ -16200,6 +18137,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       if (DECK.stats[i].cast.id === S.opts.castId) DECK.idx = i;
     }
     if (typeof updateDeckPos === 'function') updateDeckPos();
+    renderDeckStats(DECK.stats[DECK.idx] || DECK.stats[0]);
   }
 
   function roundRectPath(c2, x, y, w, h, r) {
@@ -16304,15 +18242,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
       // rating, top left in gold, with real margin off the corner and a soft
       // shadow so it reads even where the hair reaches it
-      c2.textAlign = 'left';
-      c2.font = '800 ' + Math.round(h2 * 0.108) + 'px system-ui, sans-serif';
-      c2.save();
-      c2.shadowColor = 'rgba(0,0,0,0.62)';
-      c2.shadowBlur = Math.max(3, h2 * 0.035);
-      c2.shadowOffsetY = Math.max(1, h2 * 0.008);
-      c2.fillStyle = sel ? '#ffcf5b' : 'rgba(255,207,91,0.80)';
-      c2.fillText(String(st.rating), -w2 / 2 + w2 * 0.085, -h2 / 2 + h2 * 0.155);
-      c2.restore();
+      // the rating used to sit here as a bare "100" on every card, which read
+      // like a level or a price and contradicted the level line under the strip.
+      // It lives in the stat block now, with its name on it.
 
       // name, bottom right, bold white, on its own band under the figure
       var nameY = h2 * 0.180;
@@ -16328,12 +18260,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       c2.fillText(nm, w2 / 2 - w2 * 0.07, nameY);
 
       // four stat rows: label right, bar fills left to right, value at the left end
-      var rows = [
-        { k: 'speed', label: I18N.t('st_speed') },
-        { k: 'power', label: I18N.t('st_power') },
-        { k: 'acc', label: I18N.t('st_acc') },
-        { k: 'skill', label: I18N.t('st_skill') }
-      ];
+      // the four stat rows used to be drawn inside every card at about five
+      // logical pixels tall, which nobody can read on a phone. They live in one
+      // block under the strip now, for the fighter in focus.
+      var rows = [];
       var rowY = h2 * 0.258;
       var rowH = h2 * 0.070;
       var pad = w2 * 0.055;
@@ -16569,12 +18499,15 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   function showOver() {
     var s = S.match;
     if (!s) return;
+    var paid = 0;
+    // the chat is for the fight: when the fight is over it gets out of the way
+    if (typeof chatOpen === 'function') chatOpen(false);
     // gold: won, lost or drawn, once per match
     if (typeof SHOP !== 'undefined' && SHOP && !s._paid) {
       s._paid = true;
       var ww = s.winner;
       var won = ww && !ww.tie && ((s.mode === 'team' && ww.team === s.players[0].team) || (s.mode !== 'team' && ww.player === S.localId));
-      SHOP.award(won ? 'win' : 'loss');
+      paid = SHOP.award(won ? 'win' : 'loss') || 0;
     }
     // the meta: a completed match with 90 s of active play counts towards the
     // gift day (ten of them). Active play is the match clock, which only runs
@@ -16583,6 +18516,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       s._meta = true;
       META.onMatchEnd({ completed: true, activeSec: s.time || 0 });
     }
+    // read the fighter's total BEFORE the award, so the line can say what he
+    // gained. It used to be read after, which printed "+0" on every match.
+    var ptsBefore = (typeof SHOP !== 'undefined' && SHOP && SHOP.progress) ? SHOP.progress(S.opts.castId) : 0;
     // the fighter you played moves up: played +1, win +4, mission +3, cap 300
     if (typeof SHOP !== 'undefined' && SHOP && !s._prog) {
       s._prog = true;
@@ -16591,7 +18527,6 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       if (won) SHOP.addProgress(cid, 'win');
       if (s.mode === 'mission') SHOP.addProgress(cid, 'mission');
     }
-    var ptsBefore = (typeof SHOP !== 'undefined' && SHOP && SHOP.progress) ? SHOP.progress(S.opts.castId) : 0;
     var title = document.getElementById('overTitle');
     var sub = document.getElementById('overSub');
     var tbl = document.getElementById('resTable');
@@ -16606,22 +18541,53 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       title.textContent = I18N.t('youWon');
       sub.textContent = '';
     } else {
-      title.textContent = I18N.t('matchOver');
+      /* a player who lost has to be told he lost. "خلصت" is the word for a bus
+         reaching its last stop, not for a defeat. The winner's name stays under
+         it so he also knows who beat him. */
+      title.textContent = I18N.t('youLost');
       sub.textContent = w ? (I18N.t('winner') + ': ' + w.name) : '';
     }
     var rows = s.players.slice().sort(function (a, b) { return b.kills - a.kills || a.deaths - b.deaths; });
-    var html = '<tr><th>' + I18N.t('name') + '</th><th>' + I18N.t('kills') + '</th><th>' + I18N.t('deaths') + '</th></tr>';
+    /* Six fighters do not fit on a 390 px-tall phone, and the row that fell off
+       the bottom was the player's own. On a short screen show the top four and
+       then his line, so the one row he is looking for is always on the screen. */
+    // trim only if the table genuinely cannot hold them: render everyone, then
+    // measure. A height guess dropped two players on a screen with room for six.
+    var trimmed = false;
+    /* The results screen used to be names and two numbers. A player who has just
+       fought wants to know what he did and what he got: kills, deaths, damage,
+       assists, and the credits the match paid him. */
+    var html = '<tr><th>' + I18N.t('name') + '</th><th>' + I18N.t('kills') + '</th><th>' + I18N.t('deaths') +
+      '</th><th>' + I18N.t('damage') + '</th><th>' + I18N.t('assists') + '</th></tr>';
     rows.forEach(function (p) {
-      html += '<tr class="' + (p.id === S.localId ? 'me' : '') + '"><td>' + p.name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td></tr>';
+      html += '<tr class="' + (p.id === S.localId ? 'me' : '') + '"><td>' + p.name + '</td><td>' + p.kills +
+        '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td><td>' + (p.assists || 0) + '</td></tr>';
     });
     tbl.innerHTML = html;
+    if (!trimmed && tbl.scrollHeight > tbl.clientHeight + 2 && rows.length > 5) {
+      trimmed = true;
+      var mineRow = rows.filter(function (p) { return p.id === S.localId; })[0];
+      var keep = rows.slice(0, 4);
+      if (mineRow && keep.indexOf(mineRow) === -1) keep.push(mineRow);
+      rows = keep;
+      html = '<tr><th>' + I18N.t('name') + '</th><th>' + I18N.t('kills') + '</th><th>' + I18N.t('deaths') +
+        '</th><th>' + I18N.t('damage') + '</th><th>' + I18N.t('assists') + '</th></tr>';
+      rows.forEach(function (p) {
+        html += '<tr class="' + (p.id === S.localId ? 'me' : '') + '"><td>' + p.name + '</td><td>' + p.kills +
+          '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td><td>' + (p.assists || 0) + '</td></tr>';
+      });
+      tbl.innerHTML = html;
+    }
     // what he gained: experience, and the level if it moved
     try {
       var ptsAfter = (typeof SHOP !== 'undefined' && SHOP && SHOP.progress) ? SHOP.progress(S.opts.castId) : 0;
       var gained = Math.max(0, ptsAfter - (typeof ptsBefore === 'number' ? ptsBefore : 0));
       var lv = levelOf(ptsAfter);
       var gainEl = document.getElementById('overSub');
-      if (gainEl) gainEl.textContent = '+' + gained + ' ' + I18N.t('xpGain') + ' · ' + I18N.t('level') + ' ' + lv;
+      if (gainEl) {
+        gainEl.textContent = '+' + gained + ' ' + I18N.t('xpGain') + ' · ' + I18N.t('level') + ' ' + lv +
+          (paid ? (' · +' + paid + ' ' + I18N.t('creditsEarned')) : '');
+      }
     } catch (e) {}
     show('over');
   }
@@ -16736,7 +18702,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       v.players.push({
         id: i, name: r ? r.name : '', castId: r ? r.cast : 'kamal', team: r ? (msg.mode === 'ffa' ? 0 : i % 2) : 0,
         x: 0, y: 0, vx: 0, vy: 0, w: 30, h: 56, aim: 0, hp: 100, maxHp: 100, alive: false,
-        jet: 100, jetOn: false, weapon: 'pistol', mag: 12, grenades: 2, reloading: false,
+        jet: 100, jetOn: false, weapon: 'pistol', mag: 12, reserve: {}, grenades: 2, reloading: false, kills: 0, deaths: 0,
         onGround: false, walkPhase: 0, hurt: 0, invuln: 0, recoil: 0, hidden: true
       });
     }
@@ -16774,6 +18740,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       p.tx = d[0]; p.ty = d[1]; p.tvx = d[2]; p.tvy = d[3];
       p.hp = d[4]; p.alive = !!d[5]; p.aim = d[6]; p.weapon = d[7]; p.mag = d[8];
       p.jet = d[9]; p.reloading = !!d[10]; p.grenades = d[11];
+      // kills and deaths travel with the snapshot so the guest's scoreboard is
+      // the host's scoreboard and not a local guess
+      p.kills = d[12] | 0; p.deaths = d[13] | 0;
       p.hidden = false;
       if (p.x === 0 && p.y === 0) { p.x = p.tx; p.y = p.ty; }
     }
@@ -16781,6 +18750,60 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       return { x: r[0], y: r[1], kind: PROJ_KIND[r[2]] || 'bullet', team: r[3], vx: 1, vy: 0, tracer: '#ffd27a', w: { len: 8 } };
     });
     S.net.snapAt = performance.now();
+  }
+
+  /* ---------------- in-match chat ----------------
+     Between players, over the same link the match runs on. The host relays, so a
+     guest's message reaches the host and every other guest. Nothing internal is
+     ever printed: the name is the player's own and the text is his own. */
+  function chatAppend(name, text, sys) {
+    var log = document.getElementById('chatLog');
+    if (!log) return;
+    var row = document.createElement('div');
+    row.className = 'm' + (sys ? ' sys' : '');
+    if (name && !sys) {
+      var b = document.createElement('b');
+      b.textContent = name + ': ';
+      row.appendChild(b);
+    }
+    row.appendChild(document.createTextNode(text));
+    log.appendChild(row);
+    while (log.children.length > 40) log.removeChild(log.firstChild);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function chatOpen(on) {
+    var box = document.getElementById('chat');
+    if (!box) return;
+    box.classList.toggle('open', on !== false);
+    if (on !== false) { var i = document.getElementById('chatInput'); if (i) { try { i.focus(); } catch (e) {} } }
+  }
+
+  function chatSendNow() {
+    var i = document.getElementById('chatInput');
+    if (!i) return false;
+    var text = (i.value || '').trim();
+    if (!text) return false;
+    i.value = '';
+    var who = myName();
+    // the sender shows his own message at once, and the network copy is
+    // suppressed when it comes back (see onChat) - that suppression is what
+    // stopped every message appearing twice on the guest's screen
+    chatAppend(who, text, false);
+    if (typeof NET !== 'undefined' && NET.connected) NET.sendChat({ name: who, text: text });
+    return true;
+  }
+
+  function onChat(m) {
+    if (!m || !m.text) return;
+    // our own message, relayed back by the host: we already showed it
+    if (typeof NET !== 'undefined' && m.id === NET.myId) return;
+    chatAppend(m.name || '', String(m.text).slice(0, 120), false);
+    // the host is the hub: forward a guest's message to the others, keeping the
+    // ORIGINAL sender's id so the sender can recognise his own echo
+    if (typeof NET !== 'undefined' && NET.isHost && NET.relayChat) {
+      NET.relayChat(m.name || '', String(m.text).slice(0, 120), m.id);
+    }
   }
 
   function onRemoteInput(id, inp) {
@@ -17205,9 +19228,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     INPUT.scheme = S.opts.scheme || 'pubg';
     INPUT.autoFire = !!S.opts.autoFire;
     INPUT.onScore = function () { S.showScores = !S.showScores; };
-    // Multiplayer is not in tonight's build: the room and code screens are
-    // unreachable until two real phones have connected. The code stays here.
-    var NET_SHIPPED = false;
+    /* Multiplayer is shipped. It was hidden behind this flag while the transport
+       had never been driven end to end; test/rtc2.mjs now runs two browsers
+       through the real WebRTC exchange, starts a match, and checks that each side
+       sees the other fighter move. What that cannot prove is two phones on two
+       different networks behind two different NATs - see the README. */
+    var NET_SHIPPED = true;
     if (!NET_SHIPPED) {
       var onlineBtn = document.getElementById('btn-online');
       if (onlineBtn) onlineBtn.style.display = 'none';
@@ -17220,6 +19246,36 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       }
     };
     INPUT.onAnyInput = function () { SFX.resume(); };
+    // tapping back into the fight puts the chat away: nothing that accepts
+    // typing stays open while the player is playing
+    canvas.addEventListener('pointerdown', function () {
+      var box = document.getElementById('chat');
+      if (box && box.classList.contains('open')) chatOpen(false);
+    });
+    if (document.getElementById('chatBtn')) {
+      document.getElementById('chatBtn').addEventListener('click', function () {
+        var box = document.getElementById('chat');
+        chatOpen(!(box && box.classList.contains('open')));
+      });
+      document.getElementById('chatSend').addEventListener('click', function () { chatSendNow(); });
+      document.getElementById('chatInput').addEventListener('keydown', function (e) {
+        e.stopPropagation();
+        if (e.key === 'Enter') { e.preventDefault(); chatSendNow(); }
+      });
+      NET.onChat = onChat;
+      NET.onEnd = function (msg) {
+        if (S.net.view) {
+          S.net.view.winner = msg.winner || null;
+          S.net.view.rows = msg.rows || [];
+          S.net.view.state = 'over';
+        }
+        showOver();
+      };
+      // the relay path, used by the host for every guest message
+      NET.relayChat = function (name, text, fromId) {
+        NET.send({ t: 'chat', id: (fromId === undefined ? NET.myId : fromId), name: name, text: text });
+      };
+    }
 
     applyLang();
 
@@ -17236,14 +19292,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
     document.getElementById('btn-solo').addEventListener('click', function () { show('setup'); });
     document.getElementById('btn-online').addEventListener('click', function () {
+      // No address on this screen. A browser page cannot open a port, so the
+      // only address it could print is its own URL - which the other phone can
+      // already open, and which reaches no room. The code exchange is the
+      // mechanism; a second one beside it only made the screen confusing.
       var box = document.getElementById('netBox');
-      var host = location.host || 'localhost:8080';
-      box.innerHTML = '<div style="font-size:13px;color:#9aa6b2">' + I18N.t('connectTo') + '</div>' +
-        '<div style="margin-top:6px"><code>http://' + host + '/</code></div>' +
-        '<div style="margin-top:8px;font-size:13px;color:#ffd166">' + I18N.t('roomCode') + ': <code>' +
-        (location.protocol === 'file:' ? '—' : 'SHALLA') + '</code></div>';
-      var ip = document.getElementById('ipInput');
-      if (ip && !ip.value) ip.value = location.host || '';
+      if (box) box.innerHTML = '';
       show('net');
     });
     document.getElementById('btn-settings').addEventListener('click', function () { show('settings'); });
@@ -17336,12 +19390,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       save(); syncChips();
       if (S.opts.sound) { SFX.resume(); SFX.pickup(); }
     });
-    document.getElementById('btn-join').addEventListener('click', function () {
-      var v = document.getElementById('ipInput').value.trim();
+    // the laptop-server panel left the online screen; these elements are gone
+    // with it, and reaching for them unguarded took the whole boot down
+    var bJoin = document.getElementById('btn-join');
+    if (bJoin) bJoin.addEventListener('click', function () {
+      var ipEl = document.getElementById('ipInput');
+      var v = ipEl ? ipEl.value.trim() : '';
       if (!v) v = location.host || 'localhost:8080';
       netJoin(v, false);
     });
-    document.getElementById('btn-host').addEventListener('click', function () {
+    var bHost = document.getElementById('btn-host');
+    if (bHost) bHost.addEventListener('click', function () {
       netJoin(location.host || 'localhost:8080', true);
     });
     // ---- no server: the host hands out one code per friend ----
@@ -17413,8 +19472,67 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         rtcSay(state === 'checking' ? I18N.t('netChecking') : I18N.t('netNoLink'), true);
       }, 10000);
     }
+    // ---- QR for pairing -------------------------------------------------
+    // A phone camera reads a QR far more reliably than a thumb copies a 900
+    // character code. Both sides can show one; the other side scans it with the
+    // normal camera app, which puts the text on the clipboard ready to paste.
+    function qrOverlay() { return document.getElementById('qrOverlay'); }
+    // A QR that carries a link opens the game with one tap instead of asking a
+    // thumb to copy 800 characters. The shell is cached by the service worker,
+    // so the link opens offline too; only the query string is new.
+    function pairURL(kind, code) {
+      var base = location.origin + location.pathname;
+      return base + '?' + kind + '=' + encodeURIComponent(String(code));
+    }
+    function showQR(text) {
+      var ov = qrOverlay(), cv = document.getElementById('qrCanvas');
+      if (!ov || !cv || !window.AMQR) return false;
+      var px = Math.floor(Math.min(window.innerWidth, window.innerHeight) * 0.82);
+      px = Math.max(180, Math.min(560, px));
+      var dpr = Math.min(3, window.devicePixelRatio || 1);
+      cv.width = px * dpr; cv.height = px * dpr;
+      cv.style.width = px + 'px'; cv.style.height = px + 'px';
+      var ctx = cv.getContext('2d');
+      // draw in device pixels: scaling a fractional module size blurs the edges
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      var r = window.AMQR.draw(ctx, String(text), 0, 0, px * dpr, { ec: 'M', quiet: 4 });
+      if (!r) { rtcSay(I18N.t('qrTooLong'), true); return false; }
+      ov.classList.add('open');
+      return true;
+    }
+    function hideQR() { var ov = qrOverlay(); if (ov) ov.classList.remove('open'); }
+    if (qrOverlay()) qrOverlay().addEventListener('click', hideQR);
+    var qrMineBtn = document.getElementById('btn-rtc-qr');
+    if (qrMineBtn) qrMineBtn.addEventListener('click', function () {
+      var v = rtcBox ? String(rtcBox.value || '').trim() : '';
+      if (!v) { rtcSay(I18N.t('pasteLabel'), true); return; }
+      showQR(pairURL('ans', v));
+    });
+
+    // ---- pairing handed over by a scanned link ---------------------------
+    // The host keeps its peer connections in its own tab, so an answer that
+    // arrives in a fresh tab (the camera opens one) is passed back to the tab
+    // that owns the slots over a BroadcastChannel instead of being lost.
+    var pairCh = null;
+    try { pairCh = new BroadcastChannel('am-pair'); } catch (e) { pairCh = null; }
+    if (pairCh) pairCh.onmessage = function (ev) {
+      var d = ev.data || {};
+      if (!d.ans || !rtcMany) return;
+      rtcMany.accept(String(d.ans)).then(function (slot) {
+        rtcSlots[slot] = 'wait';
+        if (rtcCodes) renderCodes(rtcCodes);
+        rtcSay(I18N.t('answerIn') + ' ' + (slot + 1));
+        rtcWaitStart();
+        pairCh.postMessage({ ok: true, slot: slot });
+      }).catch(function () { pairCh.postMessage({ ok: false }); });
+    };
+
     function renderCodes(codes) {
       if (!rtcCodesBox) return;
+      // the copy and QR buttons belong to the host who just made codes, not to
+      // a player who has not pressed anything yet
+      var copyRow = document.getElementById('rtcCopyRow');
+      if (copyRow) copyRow.style.display = codes && codes.length ? 'flex' : 'none';
       var html = '';
       for (var i = 0; i < codes.length; i++) {
         var st = rtcSlots[i] || 'code';
@@ -17422,10 +19540,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         html += '<div class="coderow" data-row="' + i + '"><div style="flex:1;min-width:0">' +
           '<div>' + I18N.t('playerN') + ' ' + (i + 1) + ' <span class="st ' + (st === 'in' ? 'in' : st === 'wait' ? 'wait' : '') + '">· ' + label + '</span></div>' +
           '<div class="cd">' + codes[i] + '</div></div>' +
-          '<button class="btn small ghost" data-code="' + i + '">' + I18N.t('copyCode') + '</button></div>';
+          '<button class="btn small ghost" data-code="' + i + '">' + I18N.t('copyCode') + '</button>' +
+          '<button class="btn small ghost" data-qr="' + i + '">' + I18N.t('qrShow') + '</button></div>';
       }
       rtcCodesBox.innerHTML = html;
       rtcCodesBox.onclick = function (e) {
+        var qb = e.target.closest('button[data-qr]');
+        if (qb && rtcCodes) {
+          var qi = parseInt(qb.getAttribute('data-qr'), 10);
+          if (!isNaN(qi) && rtcCodes[qi]) showQR(pairURL('join', rtcCodes[qi]));
+          return;
+        }
         var b = e.target.closest('button[data-code]');
         var row = e.target.closest('.coderow');
         if (!row || !rtcCodes) return;
@@ -17449,7 +19574,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         rtcMode = 'host';
         rtcWireNet(true);
         rtcSay(I18N.t('makingCodes'));
-        rtcMany = NETRTC.hostMany(5);
+        var myIpEl = document.getElementById('rtcMyIp');
+        var myIp = myIpEl ? (myIpEl.value || '').trim() : '';
+        rtcMany = NETRTC.hostMany(5, { myIp: myIp });
         NET.rtcHostMany(rtcMany, { name: myName(), cast: S.opts.castId });
         rtcLabel('pasteHost');
         rtcMany.codes().then(function (codes) {
@@ -17555,8 +19682,16 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   // started at.
   var ladderShownAt = 0, ladderLastKey = '';
   var TIER_AR = { max: 'أقصى', medium: 'متوسط', low: 'خفيف' };
+  // A frame counter, a resolution stop and a millisecond figure are for us, not
+  // for a player: they say "developer was here". Off unless the URL asks for it
+  // with ?dbg=1, which is how the harnesses still get the number.
+  var DBG = (function () {
+    try { return /[?&]dbg=1/.test(String(location.search || '')); } catch (e) { return false; }
+  })();
+  globalThis.__AMDBG = DBG;
   function showLadderReadout() {
     var el = document.getElementById('ladder-readout');
+    if (!DBG) { if (el) el.classList.remove('on'); return; }
     if (!el || !globalThis.RENDER || !RENDER.ladderReport) return;
     var r = RENDER.ladderReport();
     if (!r) return;
@@ -17586,6 +19721,31 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       };
     },
     startMatch: startMatch,
+    /* The harness owns the clock. A test that waits for real time on this box
+       waits for the rasteriser, and the round it is testing goes stale while it
+       waits: a 1.6 s end-of-round delay took ten seconds of wall clock here.
+       advance() steps the simulation by a fixed dt, pumps the events, and keeps
+       a host broadcasting, so a harness can run a whole round in one frame. */
+    advance: function (sec, step) {
+      var s2 = S.match;
+      if (!s2) return 0;
+      step = step || 1 / 60;
+      var n = Math.max(1, Math.round(sec / step));
+      for (var i = 0; i < n; i++) {
+        SIM.step(s2, step);
+        pumpEvents(s2);
+        // a host broadcasts at about 15 Hz, not once per step: 132 snapshots down
+        // a data channel in one call is what made the two-browser harness time out
+        if (S.net.mode === 'host' && (i % 4) === 0) NET.broadcastSnap(s2);
+      }
+      if (s2.state === 'over' && s2.overAt > 1.6) {
+        if (S.net.mode === 'host') {
+          NET.send({ t: 'end', winner: s2.winner, rows: s2.players.map(function (p) { return [p.name, p.kills, p.deaths]; }) });
+        }
+        showOver();
+      }
+      return n;
+    },
     setScreen: show,
     setOpts: function (o) { for (var k in o) S.opts[k] = o[k]; applyLang(); },
     input: function () { return INPUT; }
@@ -17680,6 +19840,38 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+    // a link from a scanned QR: ?join= makes this phone the guest, ?ans= hands an
+    // answer back to the host tab that is still running
+    (function pairFromURL() {
+      var q;
+      try { q = new URLSearchParams(location.search); } catch (e) { return; }
+      var join = q.get('join'), ans = q.get('ans');
+      if (!join && !ans) return;
+      setTimeout(function () {
+        var ob = document.getElementById('btn-online');
+        if (ob) ob.click();
+        setTimeout(function () {
+          var box = document.getElementById('rtcCode');
+          if (join) {
+            if (box) box.value = join;
+            var g = document.getElementById('btn-rtc-guest');
+            if (g) g.click();
+            return;
+          }
+          if (box) box.value = ans;
+          if (!pairCh) { rtcSay(I18N.t('pasteLabel')); return; }
+          var answered = false;
+          pairCh.onmessage = function (ev) {
+            var d = ev.data || {};
+            if (d.ok === true) { answered = true; rtcSay(I18N.t('answerIn')); }
+            if (d.ok === false) { answered = true; rtcSay(I18N.t('badCode'), true); }
+          };
+          pairCh.postMessage({ ans: ans });
+          setTimeout(function () { if (!answered) rtcSay(I18N.t('pasteLabel')); }, 1800);
+        }, 400);
+      }, 700);
+    })();
 
 </script>
 <script>
