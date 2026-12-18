@@ -1671,8 +1671,52 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   var st = null;
 
+  /* THE FOUR IDS THE GAME SHIPPED WITH ARE NOT MODELS ANY MORE.
+     The shelf has 152 real models; 'rifle', 'shotgun', 'sniper' and 'pistol'
+     resolve to nothing, so a save pointing at one showed مسدس on the pick
+     screen and spawned a pistol in the match. They are mapped once to the base
+     model of their family, and the save stops carrying them. A family with no
+     model to map to is left exactly as it is - the one thing worse than a stale
+     id is a migration that quietly hands him a different gun. */
+  var LEGACY_STARTER = ['rifle', 'shotgun', 'sniper', 'pistol'];
+  var _starter = null;
+  function baseModelOf(cls) {
+    var A = globalThis.ARSENAL;
+    if (!A || !A.list) return null;
+    var best = null;
+    for (var i = 0; i < A.list.length; i++) {
+      var w = A.list[i];
+      if (!w || w.cls !== cls) continue;
+      if (!best || (w.price || 0) < (best.price || 0)) best = w;
+    }
+    return best ? best.id : null;
+  }
+  function starterIds() {
+    if (_starter) return _starter;
+    var out = [];
+    for (var i = 0; i < LEGACY_STARTER.length; i++) {
+      var id = baseModelOf(LEGACY_STARTER[i]);
+      if (id && out.indexOf(id) < 0) out.push(id);
+    }
+    _starter = out;
+    return out;
+  }
+  function migrateStarter(s2) {
+    var map = {}, changed = false, i;
+    for (i = 0; i < LEGACY_STARTER.length; i++) {
+      var to = baseModelOf(LEGACY_STARTER[i]);
+      if (to) map[LEGACY_STARTER[i]] = to;
+    }
+    if (s2.eqWeapon && map[s2.eqWeapon]) { s2.eqWeapon = map[s2.eqWeapon]; changed = true; }
+    var owned = s2.owned.weapon || [];
+    for (i = 0; i < owned.length; i++) {
+      if (map[owned[i]]) { owned[i] = map[owned[i]]; changed = true; }
+    }
+    return changed;
+  }
+
   function fresh() {
-    return { gold: 0, wv: {}, wf: {}, owned: { weapon: STARTER_WEAPONS.slice(), character: [], skin: ['default'] },
+    return { gold: 0, wv: {}, wf: {}, owned: { weapon: starterIds(), character: [], skin: ['default'] },
       skin: 'default', day: '', streak: 0, wins: 0, played: 0, prog: {} };
   }
 
@@ -1722,17 +1766,26 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
           st.streak = o.streak | 0;
           st.wins = o.wins | 0;
           st.played = o.played | 0;
-          st.owned.weapon = (o.owned.weapon || []).concat(STARTER_WEAPONS).filter(uniq);
+          st.owned.weapon = (o.owned.weapon || []).slice();
+          /* the migration has to run before the starters are topped up and
+             before anything else reads the equipped id: it maps both the owned
+             list and what he is holding, and a save whose weapon was mapped
+             while the id he holds was not is a save that just lost his gun. */
+          st.eqWeapon = o.eqWeapon || null;
+          var migrated = migrateStarter(st);
+          st.owned.weapon = st.owned.weapon.concat(starterIds()).filter(uniq);
+          /* once, and only when something actually moved: the old ids become
+             the base model of their family, and the file is rewritten so they
+             do not come back on the next save. Written straight to storage, not
+             through save(), because paint() has no shop to paint yet. */
+          if (migrated) {
+            try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+          }
           st.owned.character = (o.owned.character || []).filter(uniq);
           st.owned.skin = (o.owned.skin || []).concat(['default']).filter(uniq);
           st.prog = (o.prog && typeof o.prog === 'object') ? o.prog : {};
           st.wv = (o.wv && typeof o.wv === 'object') ? o.wv : {};
           st.wf = (o.wf && typeof o.wf === 'object') ? o.wf : {};
-          /* the gun in his hands has to survive a relaunch. The save wrote it
-             and load never read it back, so every time the game opened he was
-             holding a pistol again: the shelf said مفتوح, the pick screen said
-             مسدس, and a 6150-credit weapon was his and not in his hands. */
-          st.eqWeapon = o.eqWeapon || null;
         }
       }
     } catch (e) {}
@@ -1768,7 +1821,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   function equipWeapon(id) {
     load();
     if (!id || st.owned.weapon.indexOf(id) < 0) return false;
-    st.eqWeapon = id; save(); return true;
+    setEquipped(id); return true;
+  }
+
+  /* the weapon changed: tell whoever is listening. The pick screen renders once
+     and does not re-render on return, so a buy followed by a walk back to it
+     left the old name on the label until the page was reloaded - and reloading
+     is not what a player does next. */
+  function setEquipped(id) {
+    st.eqWeapon = id;
+    save();
+    if (typeof globalThis.ON_EQUIP === 'function') { try { globalThis.ON_EQUIP(); } catch (e) {} }
   }
 
   function owns(kind, id) {
@@ -1820,7 +1883,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (globalThis.META) META.addCredits(-price); else st.gold -= price;
     st.owned[kind].push(id);
     // a bought weapon goes into his hands: the shop's job ends in the match
-    if (kind === 'weapon') st.eqWeapon = id;
+    if (kind === 'weapon') { setEquipped(id); return true; }
     save();
     return true;
   }
@@ -1839,8 +1902,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var o = JSON.parse(decodeURIComponent(escape(atob(txt.slice(4)))));
       st.gold = 0;
       if (globalThis.META) META.addCredits((o.g | 0) - META.stats().credits);
-      st.owned.weapon = (o.w || []).concat(STARTER_WEAPONS).filter(uniq);
+      st.owned.weapon = (o.w || []).concat(starterIds()).filter(uniq);
       if (o.eq) st.eqWeapon = o.eq;
+      migrateStarter(st);
       st.owned.character = (o.c || []).filter(uniq);
       st.owned.skin = (o.s || []).concat(['default']).filter(uniq);
       st.skin = o.k || 'default';
@@ -2087,6 +2151,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var qc = itemCard('weapon', QAHIR.id, t('wp_qahir', 'القاهر'), QAHIR.price, QAHIR);
       var qtag = el('div', 'wtag qahirtag', t('shQahirTag', 'تدمير'));
       qc.insertBefore(qtag, qc.firstChild);
+      // the first card on the shelf has to open, like the twelve behind it
+      qc.onclick = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); openDetail(qahirView()); };
       row.appendChild(qc);
     }
     list.slice(0, WSHOWN).forEach(function (w) {
@@ -2199,6 +2265,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var box = document.getElementById('wdetail');
     var item = DV.item;
     if (!box || !item) return;
+    if (item.legacy) { paintQahir(box, item); return; }
     var A = globalThis.ARSENAL;
     var cur = A.resolve(item, DV.variant, DV.finish);
     /* the stock build is the item's own version at its own finish. Comparing
@@ -2307,6 +2374,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     });
     b.appendChild(statsBox);
 
+    detailFooter(b, item);
+    box.appendChild(b);
+  }
+
+  /* the price and the one button, the same in every panel */
+  function detailFooter(b, item) {
     var foot = el('div', 'wdfoot');
     var owned = owns('weapon', item.id);
     foot.appendChild(el('span', 'shprice' + (owned ? ' own' : ''), owned ? t('shOwned', 'مفتوح') : (item.price + ' ' + t('shGold', 'كريدت'))));
@@ -2315,15 +2388,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       if (owns('weapon', item.id)) {
         st.wv = st.wv || {}; st.wf = st.wf || {};
         st.wv[item.id] = DV.variant; st.wf[item.id] = DV.finish;
-        st.eqWeapon = item.id;
-        save();
+        setEquipped(item.id);
         toastMsg(t('shEquipped', 'ماسكها دلوقتي'));
         paintDetail();
       } else if (buy('weapon', item.id)) {
         st.wv = st.wv || {}; st.wf = st.wf || {};
         st.wv[item.id] = DV.variant; st.wf[item.id] = DV.finish;
-        st.eqWeapon = item.id;
-        save();
+        setEquipped(item.id);
         toastMsg(t('shBought', 'تم الشراء'));
         paintDetail();
       } else {
@@ -2332,6 +2403,54 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     };
     foot.appendChild(act);
     b.appendChild(foot);
+  }
+
+  /* ============ القاهر: the panel for a weapon with one build ============
+     Every other panel is built out of shelf-model fields: named builds, a
+     colour list, a before-and-after. القاهر has none of those, so its card
+     opened nothing at all. Filling the same panel with empty slots would be a
+     lie about a weapon that comes one way; this one says only what is true -
+     the numbers the sim actually runs, and the one thing it does that the
+     launcher below it does not. */
+  function qahirView() {
+    return { id: QAHIR.id, name: t('wp_qahir', 'القاهر'), clsAr: QAHIR.clsAr, price: QAHIR.price, legacy: true };
+  }
+
+  function paintQahir(box, item) {
+    box.innerHTML = '';
+    var b = el('div', 'wdbox');
+    var x = el('button', 'wdclose', '×');
+    x.onclick = closeDetail;
+    b.appendChild(x);
+    b.appendChild(el('div', 'wdname', item.name));
+    b.appendChild(el('div', 'wdcls', item.clsAr));
+
+    var art = el('div', 'wdart');
+    var pic = globalThis.GUNART ? GUNART.cardPic(QAHIR, 320, 96, 1.15) : null;
+    if (pic) art.appendChild(pic);
+    b.appendChild(art);
+
+    // the numbers come from the sim's own entry, so the panel cannot promise
+    // something the match does not do. A field the sim does not carry is left
+    // out, not filled in.
+    var W = (globalThis.SIM && SIM.WEAPONS && SIM.WEAPONS[QAHIR.id]) || null;
+    var f = el('div', 'wdfields');
+    var rows = [];
+    if (W) {
+      rows.push('الضرر: <b>' + iso(W.dmg) + '</b> للطلقة');
+      rows.push('المخزن: <b>' + iso(W.mag) + '</b> طلقات');
+      if (W.interval) rows.push('معدل النار: <b>طلقة كل ' + iso(Math.round(W.interval * 10) / 10) + ' ثانية</b>');
+    }
+    rows.push('السعر: <b>' + iso(item.price) + ' ' + t('shGold', 'كريدت') + '</b>');
+    f.innerHTML = rows.map(function (r) { return '<span>' + r + '</span>'; }).join('');
+    b.appendChild(f);
+
+    /* one line on the difference, read off the two sim entries: القاهر's round
+       stops at the building it meets and puts it on the collapse clock, the
+       launcher's shell explodes where it lands and splashes around it. */
+    b.appendChild(el('div', 'wdnote', 'الطلقة بتخبط الحيطة فتحطّها على الأرض كلها؛ القاذف بينفجر في مكانه وبيضرب اللي حواليه.'));
+
+    detailFooter(b, item);
     box.appendChild(b);
   }
 
@@ -24351,8 +24470,16 @@ module.exports = QRCode;
     var eq = (globalThis.SHOP && SHOP.equippedWeapon) ? SHOP.equippedWeapon() : null;
     if (!eq) return null;
     if (LEGACY_SIM[eq.id]) return LEGACY_SIM[eq.id];
-    return CLS_SIM[eq.cls] || eq.sim || null;
+    if (CLS_SIM[eq.cls]) return CLS_SIM[eq.cls];
+    if (eq.sim) return eq.sim;
+    /* an id with no class and no family: if the sim runs it under its own name,
+       that name is the family. Nothing is assumed past this point. */
+    return (globalThis.SIM && SIM.WEAPONS && SIM.WEAPONS[eq.id]) ? eq.id : null;
   }
+
+  /* the shop tells us the moment the weapon changes, so the label cannot wait
+     for the pick screen to be built again */
+  globalThis.ON_EQUIP = function () { updatePickTags(); };
 
   function updatePickTags() {
     var w = document.getElementById('wpnTag');
