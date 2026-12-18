@@ -4149,16 +4149,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       R(2180, 920, 180, 22, 'platform'), R(1080, 660, 200, 22, 'platform'),
       R(1900, 620, 200, 22, 'platform')
     ],
-    /* The street spawns in front of the tall buildings are inside the buildings:
-       those boxes sit on the road and block the ground from 900 or 940 down to
-       1300, so there is no legal ground spot at x1820, x2200 or x2560, and the
-       alleys between them are 80 to 100 wide with no 60-unit clear run. The only
-       good ground there is the balcony, so three spawns stand on the balcony,
-       placed 60 above its top (a body is 60 tall) instead of being left inside
-       the ledge by the automatic fix. */
+    /* Every one of seyouf's street spawns was inside a building: the boxes sit
+       on the road and block the ground from 900 or 940 down to 1300, so there is
+       no legal street ground anywhere on this map, and the alleys between the
+       buildings are 80 to 100 wide against a 60-unit clear run. It runs ledge
+       and platform spawns instead, each with its feet on the surface. */
     spawns: [
-      { x: 220, y: 1300 }, { x: 620, y: 1300 }, { x: 1060, y: 1300 }, { x: 1440, y: 1300 },
-      { x: 1000, y: 700 }
+      { x: 240, y: 820 }, { x: 1000, y: 760 }, { x: 1500, y: 900 },
+      { x: 1700, y: 800 }, { x: 2500, y: 760 }
     ],
     pickups: [
       { x: 240, y: 960, kind: 'smg' }, { x: 640, y: 1040, kind: 'health' },
@@ -4353,7 +4351,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     spawns: [
       { x: 260, y: 1270 }, { x: 700, y: 1270 }, { x: 1040, y: 1270 }, { x: 1500, y: 1240 },
       { x: 1960, y: 1270 }, { x: 2320, y: 1270 }, { x: 2740, y: 1270 },
-      { x: 760, y: 860 }, { x: 1800, y: 720 }, { x: 1700, y: 1180 }
+      { x: 760, y: 860 }, { x: 1800, y: 720 }, { x: 1700, y: 1240 }
     ],
     pickups: [
       { x: 300, y: 990, kind: 'sniper' }, { x: 600, y: 1270, kind: 'health' },
@@ -4712,6 +4710,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   function fixSpawns(map) {
     var arena = arenaLocal(map);
+    /* What the map AUTHORED, kept before anything is moved. Without this the
+       spawn test reads the array after this function has already rewritten it,
+       which is a test that cannot fail: it measures the fix, not the spawn. */
+    map.spawnsAuthored = (map.spawns || []).map(function (sp) { return { x: sp.x, y: sp.y }; });
     var moved = 0, unfixable = [];
     (map.spawns || []).forEach(function (sp, idx) {
       if (!spawnOk(map, sp.x, sp.y, arena)) return;
@@ -8281,6 +8283,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     }
     // no line of sight and far away: climb
     if (!los && p.onGround && bestD > 260 && Math.random() < 0.05) inp.jet = true;
+
+    /* what this bot is actually going after, for the harness. It is the same
+       value the movement above used and it changes nothing: a bot with no
+       target, a bot hunting the human and a bot settling for another bot are
+       three different things and the distance to the NEAREST enemy is not the
+       distance to the one it chose. */
+    p.dbgTargetId = target ? target.id : null;
 
     // shoot
     if (los && bestD < 900) {
