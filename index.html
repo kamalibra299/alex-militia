@@ -4009,7 +4009,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       /* a rail at each quay edge over the harbour water. Both edges are one
          step wide at the water line, and a step into them fell past the death
          line, so the player could walk off and die with no warning. */
-      R(1188, 1252, 112, 10, 'rail'), R(1852, 1252, 162, 10, 'rail')
+      R(1188, 1252, 112, 10, 'rail', { rx0: 1048, rx1: 1200 }), R(1852, 1252, 162, 10, 'rail', { rx0: 1900, rx1: 2014 })
     ],
     spawns: [
       { x: 200, y: 1300 }, { x: 700, y: 1300 }, { x: 1000, y: 1300 },
@@ -4290,7 +4290,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       R(2020, 820, 180, 22, 'platform'), R(2500, 780, 180, 22, 'platform'),
       /* the sand ends at 2300 and the water is below it: a rail on the last
          stretch of beach, so walking east along the sand stops here. */
-      R(2188, 1242, 118, 10, 'rail')
+      R(2188, 1242, 118, 10, 'rail', { rx0: 2188, rx1: 2300 })
     ],
     spawns: [
       { x: 200, y: 1290 }, { x: 620, y: 1290 }, { x: 1060, y: 1290 }, { x: 1500, y: 1290 },
@@ -10622,27 +10622,44 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     }
   };
 
-  /* A quay rail: a bar at waist height with posts running down to the stone.
-     It is a solid, so a player or a bot walking along the edge is stopped by it
-     instead of stepping into the harbour. The posts hang below the solid, which
-     is only the bar: the bar is what the body hits. */
+  /* A quay rail: a top bar and a middle bar on posts, with an end post at each
+     end, drawn only over the ground it belongs to (rx0 to rx1) rather than over
+     the water. The solid is the top bar and is not changed by any of this. */
   EXTRA.rail = function (ctx, s) {
-    var postBottom = s.y + s.h + 44;
-    for (var px = s.x + 6; px < s.x + s.w - 4; px += 46) {
+    var x0 = (s.rx0 === undefined) ? s.x : s.rx0;
+    var x1 = (s.rx1 === undefined) ? s.x + s.w : s.rx1;
+    var topY = s.y, barH = s.h;
+    var midY = topY + 26, midH = 6;
+    var footY = topY + 44;
+    // posts, and a heavier post at each end
+    for (var px = x0 + 8; px < x1 - 6; px += 46) {
       ctx.fillStyle = '#3f372f';
-      ctx.fillRect(px, s.y + s.h, 7, postBottom - (s.y + s.h));
-      ctx.fillStyle = 'rgba(255,255,255,0.13)';
-      ctx.fillRect(px, s.y + s.h, 2, postBottom - (s.y + s.h));
+      ctx.fillRect(px, topY + barH, 7, footY - (topY + barH));
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(px, topY + barH, 2, footY - (topY + barH));
     }
-    var g = ctx.createLinearGradient(0, s.y, 0, s.y + s.h);
+    [x0 + 2, x1 - 11].forEach(function (px) {
+      ctx.fillStyle = '#332c26';
+      ctx.fillRect(px, topY, 9, footY - topY);
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fillRect(px, topY, 2, footY - topY);
+    });
+    // the middle bar, so there is a gap under the top one
+    var mg = ctx.createLinearGradient(0, midY, 0, midY + midH);
+    mg.addColorStop(0, '#7a6b58');
+    mg.addColorStop(1, '#463c33');
+    ctx.fillStyle = mg;
+    ctx.fillRect(x0, midY, x1 - x0, midH);
+    // the top bar
+    var g = ctx.createLinearGradient(0, topY, 0, topY + barH);
     g.addColorStop(0, '#8a7a66');
     g.addColorStop(1, '#4c4238');
     ctx.fillStyle = g;
-    ctx.fillRect(s.x, s.y, s.w, s.h);
+    ctx.fillRect(x0, topY, x1 - x0, barH);
     ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.fillRect(s.x, s.y, s.w, 2);
+    ctx.fillRect(x0, topY, x1 - x0, 2);
     ctx.fillStyle = 'rgba(0,0,0,0.30)';
-    ctx.fillRect(s.x, s.y + s.h - 2, s.w, 2);
+    ctx.fillRect(x0, topY + barH - 2, x1 - x0, 2);
   };
 
   ART.drawSolid = function (ctx, s, theme, t) {
