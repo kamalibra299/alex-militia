@@ -19289,6 +19289,12 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     this.scheme = 'pubg';   // set by main.js; the classic scheme keeps its stick angle
     this.aimDelta = 0;
     this.aimLast = null;
+    /* The fire thumb is a thumb too. On a phone the stick is under one thumb
+       and the fire button under the other, so the button thumb is the only one
+       left that can aim: dragging it turns the aim at the same 0.20 deg per px
+       as the aim stick, and a press that does not move leaves the aim alone. */
+    this.fireAim = null;
+    this.fireAimFresh = false;
     this.AIM_RAD_PER_PX = 0.20 * Math.PI / 180; // 0.20 deg per px, per the 18:00 spec
     this.fireHeld = false;
     this.usingMouse = false;
@@ -19342,6 +19348,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         if (btn === 'throwCycle') self.buttons.throwCycleEdge = true;
         self._btnPointer = self._btnPointer || {};
         self._btnPointer[id] = btn;
+        if (btn === 'fire') { self.fireAim = { id: id, lastX: p.x }; self.fireAimFresh = true; }
         try { c.setPointerCapture(id); } catch (err) {}
         e.preventDefault();
         return;
@@ -19369,6 +19376,11 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       var p = self._pos(e);
       if (e.pointerType === 'mouse') { self.mouse.x = p.x; self.mouse.y = p.y; return; }
       var id = e.pointerId;
+      if (self.fireAim && self.fireAim.id === id) {
+        // the finger holding the trigger turns the aim as it slides
+        self.aimDelta += (p.x - self.fireAim.lastX) * self.AIM_RAD_PER_PX;
+        self.fireAim.lastX = p.x;
+      }
       if (self._btnPointer && self._btnPointer[id]) return;
       var L = self.layoutFn(c.clientWidth, c.clientHeight);
       if (self.stickL.active && self.stickL.id === id) {
@@ -19394,6 +19406,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         if (!self._grenadeCycled) self.buttons.grenadeEdge = true;
         self._grenadeCycled = false;
       }
+      if (self.fireAim && self.fireAim.id === id) self.fireAim = null;
       if (self._btnPointer && self._btnPointer[id]) {
         // release only the button THIS finger was holding. Clearing them all
         // meant letting go of the aim thumb also dropped the jetpack the other
@@ -19473,12 +19486,25 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       // fighter already has so the barrel never jumps on touch down.
       if (this.stickR.fresh) { if (me) this.aimAngle = me.aim; this.stickR.fresh = false; }
       if (this.aimDelta) { this.aimAngle += this.aimDelta; this.aimDelta = 0; }
+      out.aim = this.aimAngle;
       hasAim = true;
       if (this.autoFire) out.fire = true;
+    } else if (this.buttons.fire) {
+      /* Firing with the button and nothing on the aim stick: the trigger thumb
+         aims. A press that never slides reports the aim the fighter already
+         has, so the barrel does not jump when he opens fire; a slide turns it.
+         Without this the button-only player could only ever shoot the one
+         direction his aim was left pointing in. */
+      if (this.aimDelta) {
+        if (this.fireAimFresh) { if (me) this.aimAngle = me.aim; this.fireAimFresh = false; }
+        this.aimAngle += this.aimDelta; this.aimDelta = 0;
+        out.aim = this.aimAngle;
+        hasAim = true;
+      }
+      /* a press that does not slide reports no aim at all, so the barrel does
+         not jump and the aim assist cannot nudge a shot he did not aim */
     }
-    if (hasAim) {
-      out.aim = this.aimAngle;
-    } else if (this.usingMouse && cam) {
+    if (!hasAim && this.usingMouse && cam) {
       // mouse aim in world space
       var wx = cam.x + (this.mouse.x / this.canvas.clientWidth) * cam.w;
       var wy = cam.y + (this.mouse.y / this.canvas.clientHeight) * cam.h;
