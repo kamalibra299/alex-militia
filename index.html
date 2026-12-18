@@ -6094,12 +6094,22 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
      at the top of the frame before the thumb could steer. Now the thrust pulls
      his vertical speed TOWARD a target instead of adding to it, so the climb
      ramps, tops out at a speed he can hold, and stops the moment he lets go. */
-  var JET_RISE = 265;      // the vertical speed the pack settles at, full ramp
-  var JET_RESP = 5.0;      // how fast it gets there, per second
-  var JET_DRAIN = 44;
-  var JET_REGEN = 36;
-  var JET_AIR_REGEN = 14;   // slower than the tank drains, so nobody hovers empty
-  var JET_COOL = 0.45;      // a beat off the button before the pack starts filling
+  /* FLIGHT, NOT A HOP. Three numbers made the pack feel broken on a phone:
+     a tank that emptied in 2.3 s, a refill that only started 0.45 s after the
+     button came up, and a launch lock that cleared at 15% - so a player who
+     kept his thumb down flew once, fell, and then bounced on the street on
+     whatever had dripped back in. The tank now holds a flight long enough to
+     cross a street, refills quickly once he is down, and will not lift him
+     again until it has enough in it to be a flight rather than a hop. */
+  var JET_RISE = 300;      // the vertical speed the pack settles at, full ramp
+  var JET_RESP = 10.0;     // how fast it gets there, per second
+  var JET_RAMP = 2.6;      // 0.38 s from the first push to the full climb
+  var JET_RAMP_FLOOR = 0.42; // a fresh push starts at 42%, not at a crawl
+  var JET_DRAIN = 26;      // a full tank is 3.8 s of thrust
+  var JET_REGEN = 60;      // on the ground: full again in 1.7 s
+  var JET_AIR_REGEN = 18;   // slower than the tank drains, so nobody hovers empty
+  var JET_COOL = 0.30;      // a beat off the button before the pack starts filling
+  var JET_LAUNCH_MIN = 0.35; // he will not leave the ground on less than this
   // the opening seconds: bots fly and track, but cannot damage a human player
   var WARMUP_LIMIT = 8;
   var JET_MAX = 100;
@@ -7106,25 +7116,24 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     p.jetOn = false;
     if (inp.jet) {
       if (p.onGround && !p.jetLock) {
-        // he crouches before he leaves the ground: 80 ms of loading, then the
-        // launch. Nothing about the jump itself changed - the arc, the speed
-        // and the height are the same - this is only the beat in front of it.
-        p.prep = (p.prep || 0) + dt;
-        if (p.prep >= 0.08) {
-          // a lift-off, not a cannon shot: the old instant 700 threw the fighter
-          // out of the frame before the player could steer
-          /* the lift-off is a step off the ground, not a cannon shot: the pack
-             does the climbing, and this only breaks contact */
-          p.vy = -JUMP * 0.22 * (p.mods ? p.mods.jumpMul : 1); p.onGround = false; p.jetLock = true;
-          p.jetRamp = 0; p.prep = 0; p.landT = 0;
-          burst(s, p.x + p.w / 2, p.y + p.h, 5, 'rgba(230,220,200,0.6)', 120, 0.3, 3);
-          s.events.push({ t: s.time, type: 'jump', by: p.id });
-        }
+        /* THE PRESS IS THE LAUNCH. The crouch used to gate it at 80 ms and to
+           reset the moment the button came up, so a thumb that taps - which is
+           what a thumb does - never left the ground at all: the only flight he
+           ever got was one long hold, and every tap after it was nothing. The
+           crouch still plays (p.prep), but the lift-off is gentle enough not to
+           need a delay in front of it: the pack does the climbing, this only
+           breaks contact with the street. */
+        p.prep = Math.max(p.prep || 0, 0.05);
+        p.vy = -JUMP * 0.30 * (p.mods ? p.mods.jumpMul : 1); p.onGround = false; p.jetLock = true;
+        p.jetRamp = 0; p.landT = 0;
+        burst(s, p.x + p.w / 2, p.y + p.h, 5, 'rgba(230,220,200,0.6)', 120, 0.3, 3);
+        s.events.push({ t: s.time, type: 'jump', by: p.id });
       } else if (!p.onGround && p.jet > 0) {
+        p.prep = 0;
         /* the ramp is the feel: 0.55 s to full, and the speed he settles at is
            held rather than overshot, so a climb is a thing he steers */
-        p.jetRamp = Math.min(1, (p.jetRamp || 0) + dt * 1.8);
-        var vt = -JET_RISE * (0.30 + 0.70 * p.jetRamp);
+        p.jetRamp = Math.min(1, (p.jetRamp || 0) + dt * JET_RAMP);
+        var vt = -JET_RISE * (JET_RAMP_FLOOR + (1 - JET_RAMP_FLOOR) * p.jetRamp);
         p.vy += (vt - p.vy) * Math.min(1, dt * JET_RESP);
         p.jet = Math.max(0, p.jet - JET_DRAIN * dt);
         p.jetOn = true;
@@ -7139,8 +7148,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     } else {
       p.jetLock = false;
       p.jetOn = false;
-      p.jetRamp = 0;
-      p.prep = 0;
+      /* the ramp and the crouch DECAY instead of resetting: a thumb taps the
+         pack, it does not hold it, and a ramp that went back to zero on every
+         release made every tap a fresh crawl - the hop he was complaining
+         about. Coming back to the button now resumes the climb he had. */
+      p.jetRamp = Math.max(0, (p.jetRamp || 0) - dt * 1.2);
+      p.prep = Math.max(0, (p.prep || 0) - dt * 0.5);
     }
     /* THE PACK REFILLS WHENEVER IT IS NOT FIRING, in the air as well as on the
        ground. On the ground only, a fighter who spent the tank fell, landed,
@@ -7162,7 +7175,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
          crouch runs once instead of every frame, and it used to clear only when
          the button was released. Held down, the fighter flew once and then
          stood there with the button lit. */
-      if (p.jetLock && p.jet > JET_MAX * 0.15) p.jetLock = false;
+      if (p.jetLock && p.jet > JET_MAX * JET_LAUNCH_MIN) p.jetLock = false;
     }
     if (p.mods && p.mods.regen && p.hurt <= 0) p.hp = Math.min(p.maxHp, p.hp + p.mods.regen * dt);
 
@@ -7207,13 +7220,23 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
        arm and the barrel follow it independently, because they are drawn from
        p.aim - but the shoulders and the head turn the way he runs, and only
        fall back to the aim when he is standing still. */
+    /* THE AIM TURNS HIM, AND THE GUN IS PART OF HIM. The body and the weapon
+       are drawn inside one mirror (render.drawFacing flips the whole fighter
+       about his own centre), so a body facing right with the aim pointing left
+       is not a cosmetic mismatch - the barrel would point one way and the round
+       would fly the other. Running used to win over the aim, which is why he
+       only ever looked one way while his gun turned: the face now follows the
+       aim, and only a straight-up or straight-down aim hands the choice to the
+       run (mirroring a vertical gun changes nothing, so there is no conflict
+       to lose there). */
+    var aimed = inp.aimExplicit !== false && inp.aim !== null && inp.aim !== undefined && !isNaN(inp.aim);
     var running = Math.abs(p.vx) > 40;
-    if (running) {
-      p.face = p.vx > 0 ? 1 : -1;
-      if (inp.aimExplicit !== false && inp.aim !== null && inp.aim !== undefined && !isNaN(inp.aim)) p.aim = inp.aim;
-    } else if (inp.aimExplicit !== false && inp.aim !== null && inp.aim !== undefined && !isNaN(inp.aim)) {
+    if (aimed) {
       p.aim = inp.aim;
       faceFor(p);
+      if (Math.abs(Math.cos(p.aim)) <= 0.12 && running) p.face = p.vx > 0 ? 1 : -1;
+    } else if (running) {
+      p.face = p.vx > 0 ? 1 : -1;
     } else if (inp.fire) {
       // firing from the fire button without aiming: the body turns to the
       // bullets, so the gun and the rounds never point opposite ways
