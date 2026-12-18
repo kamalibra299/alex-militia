@@ -4005,7 +4005,11 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       R(2740, 1060, 240, 240, 'building'),
       R(140, 920, 300, 24, 'ledge'), R(1980, 920, 280, 24, 'ledge'), R(2760, 920, 220, 24, 'ledge'),
       R(700, 900, 180, 22, 'platform'), R(2180, 900, 180, 22, 'platform'),
-      R(1400, 900, 200, 22, 'platform')
+      R(1400, 900, 200, 22, 'platform'),
+      /* a rail at each quay edge over the harbour water. Both edges are one
+         step wide at the water line, and a step into them fell past the death
+         line, so the player could walk off and die with no warning. */
+      R(1188, 1252, 112, 10, 'rail'), R(1852, 1252, 162, 10, 'rail')
     ],
     spawns: [
       { x: 200, y: 1300 }, { x: 700, y: 1300 }, { x: 1000, y: 1300 },
@@ -4283,7 +4287,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       R(2320, 1000, 180, 22, 'platform'), R(2680, 980, 200, 22, 'platform'),
       // palm platforms and beach huts
       R(700, 860, 170, 22, 'platform'), R(1450, 840, 170, 22, 'platform'),
-      R(2020, 820, 180, 22, 'platform'), R(2500, 780, 180, 22, 'platform')
+      R(2020, 820, 180, 22, 'platform'), R(2500, 780, 180, 22, 'platform'),
+      /* the sand ends at 2300 and the water is below it: a rail on the last
+         stretch of beach, so walking east along the sand stops here. */
+      R(2188, 1242, 118, 10, 'rail')
     ],
     spawns: [
       { x: 200, y: 1290 }, { x: 620, y: 1290 }, { x: 1060, y: 1290 }, { x: 1500, y: 1290 },
@@ -7989,6 +7996,20 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   /* ---------------- bot brain ---------------- */
   function botThink(s, p, dt) {
     var solids = s.map.solids;
+    /* Is the column a step in direction dd a void? A wall ahead is not a fall,
+       it is blocked and safe, so only open air with nothing to land on before
+       the death line counts. The scan is capped so a bot high in the sky does
+       not pay for a long probe. */
+    var voidAhead = function (dd) {
+      var vx2 = p.x + p.w / 2 + dd * (p.w * 0.85 + 26);
+      if (!boxFree(s.map, vx2 - 2, p.y + 6, 4, p.h - 12)) return false;
+      var feet = p.y + p.h;
+      var limit = Math.min(400, (s.arena ? s.arena.y1 : feet + 160) - feet);
+      for (var gy = 4; gy < limit; gy += 20) {
+        if (!boxFree(s.map, vx2 - 2, feet + gy, 4, 6)) return false;
+      }
+      return true;
+    };
     p.botTimer = (p.botTimer || 0) - dt;
     var target = null, bestD = 1e9;
     var pcx = p.x + p.w / 2, pcy = p.y + p.h / 2;
@@ -8154,15 +8175,6 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
              death line, below the map, dead. It checks the ground ahead now.
              A wall ahead is not a fall - it is blocked and safe - so only open
              air with nothing to land on before the death line counts as void. */
-          var voidAhead = function (dd) {
-            var vx2 = bcx + dd * (p.w * 0.85 + 26);
-            if (!boxFree(s.map, vx2 - 2, p.y + 6, 4, p.h - 12)) return false;   // wall: blocked, safe
-            var feet = p.y + p.h, limit = (s.arena ? s.arena.y1 : feet + 160) - feet;
-            for (var gy = 4; gy < limit; gy += 20) {
-              if (!boxFree(s.map, vx2 - 2, feet + gy, 4, 6)) return false;      // something to land on
-            }
-            return true;
-          };
           if (p.onGround && voidAhead(dir)) {
             if (!voidAhead(-dir)) {
               s.events.push({ t: +s.time.toFixed(2), type: 'bot-escape-void', id: p.id,
@@ -8239,8 +8251,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (!p.onGround && dy < -60 && p.jet > 8) inp.jet = true;
     if (p.onGround && dy < -110 && Math.random() < 0.08) inp.jet = true;
     if (p.onGround && Math.abs(p.vx) > 60 && dy > -60 && Math.random() < 0.01) inp.jet = true;
-    // stuck against a wall -> jet
-    if (p.onGround && Math.abs(p.vx) < 20 && inp.mx !== 0 && dy < 40 && Math.random() < 0.25) inp.jet = true;
+    // stuck against a wall -> jet, but not if the way he is holding leads over a
+    // void: pinned on a quay rail, that jet is what lifted bots over the rail and
+    // dropped them into the harbour
+    if (p.onGround && Math.abs(p.vx) < 20 && inp.mx !== 0 && dy < 40 && Math.random() < 0.25 && !voidAhead(inp.mx)) inp.jet = true;
 
     // do not step into a void (water or off the map) unless the target is below
     if (p.onGround && inp.mx !== 0 && dy > -160) {
@@ -8250,6 +8264,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         if (!boxFree(s.map, probeX - 2, p.y + p.h + 4 + g * 30, 4, 6)) { floor = true; break; }
       }
       if (!floor) inp.mx = 0;
+    }
+    /* In the air and falling over a void, steering further out is how bots
+       ended up in the harbour: they left the quay from a jet, not by walking.
+       Only when falling, and only when the other side is not also a void, so a
+       bot crossing a gap under power is not turned back mid-flight. */
+    if (!p.onGround && p.vy > 40 && inp.mx !== 0) {
+      if (voidAhead(inp.mx) && !voidAhead(-inp.mx)) inp.mx = -inp.mx;
     }
     // no line of sight and far away: climb
     if (!los && p.onGround && bestD > 260 && Math.random() < 0.05) inp.jet = true;
@@ -10599,6 +10620,29 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       }
       ctx.restore();
     }
+  };
+
+  /* A quay rail: a bar at waist height with posts running down to the stone.
+     It is a solid, so a player or a bot walking along the edge is stopped by it
+     instead of stepping into the harbour. The posts hang below the solid, which
+     is only the bar: the bar is what the body hits. */
+  EXTRA.rail = function (ctx, s) {
+    var postBottom = s.y + s.h + 44;
+    for (var px = s.x + 6; px < s.x + s.w - 4; px += 46) {
+      ctx.fillStyle = '#3f372f';
+      ctx.fillRect(px, s.y + s.h, 7, postBottom - (s.y + s.h));
+      ctx.fillStyle = 'rgba(255,255,255,0.13)';
+      ctx.fillRect(px, s.y + s.h, 2, postBottom - (s.y + s.h));
+    }
+    var g = ctx.createLinearGradient(0, s.y, 0, s.y + s.h);
+    g.addColorStop(0, '#8a7a66');
+    g.addColorStop(1, '#4c4238');
+    ctx.fillStyle = g;
+    ctx.fillRect(s.x, s.y, s.w, s.h);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(s.x, s.y, s.w, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    ctx.fillRect(s.x, s.y + s.h - 2, s.w, 2);
   };
 
   ART.drawSolid = function (ctx, s, theme, t) {
