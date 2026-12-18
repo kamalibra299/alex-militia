@@ -4149,14 +4149,16 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       R(2180, 920, 180, 22, 'platform'), R(1080, 660, 200, 22, 'platform'),
       R(1900, 620, 200, 22, 'platform')
     ],
-    /* Every one of seyouf's street spawns was inside a building: the boxes sit
-       on the road and block the ground from 900 or 940 down to 1300, so there is
-       no legal street ground anywhere on this map, and the alleys between the
-       buildings are 80 to 100 wide against a 60-unit clear run. It runs ledge
-       and platform spawns instead, each with its feet on the surface. */
+    /* seyouf has no legal street-level spawn: the buildings sit on the road and
+       run from 900 or 1040 down to 1300, and the gaps between them (80 to 100
+       wide) are pockets walled in on both sides. The flat building ROOFS are the
+       ground this map actually has, so the spawns stand on them: wide surfaces,
+       feet planted, room to run, and a bot that starts there starts standing up
+       instead of hanging off a 24-thick ledge. */
     spawns: [
-      { x: 240, y: 820 }, { x: 1000, y: 760 }, { x: 1500, y: 900 },
-      { x: 1700, y: 800 }, { x: 2500, y: 760 }
+      { x: 200, y: 960 }, { x: 600, y: 1040 }, { x: 1000, y: 900 },
+      { x: 1400, y: 1020 }, { x: 1750, y: 940 }, { x: 2150, y: 1040 },
+      { x: 2550, y: 900 }
     ],
     pickups: [
       { x: 240, y: 960, kind: 'smg' }, { x: 640, y: 1040, kind: 'health' },
@@ -6596,6 +6598,43 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     return minOpp === 1e9 ? 4000 : minOpp;
   }
 
+  /* An authored spawn point is where the map says a match starts, and cover.js
+     has already checked every one of them against the geometry that ships:
+     feet on a surface, a clear body, a way out. A bot that starts on one starts
+     standing up, which is the difference between it and a bot dropped into a
+     region that happens to be over a ledge. */
+  function authoredSpawn(p, map, s, a, reg, grp) {
+    var list = map.spawns || [];
+    if (!list.length) return null;
+    var rcx = (reg.x0 + reg.x1) / 2, rcy = (reg.y0 + reg.y1) / 2;
+    var anchor = s.spawnAnchor ? s.spawnAnchor[grp] : null;
+    var best = null, bestScore = -1e9;
+    for (var i = 0; i < list.length; i++) {
+      var sp = list[i];
+      var cx = sp.x + p.w / 2, cy = sp.y;
+      var sc = spawnOk(p, map, s, a, cx, cy);
+      if (sc < 0) continue;
+      var score = Math.min(sc, 3000);
+      if (anchor) {
+        /* A team starts as a cluster, not as a row. Once a teammate has taken a
+           point, the next one takes the nearest legal point to it, so the spread
+           is the map's own point spacing and not a number invented here. */
+        score -= Math.hypot(cx - anchor.x, cy - anchor.y);
+      } else {
+        // the first point of a team: its own region if the map has one there
+        if (cx >= reg.x0 && cx <= reg.x1 && cy >= reg.y0 && cy <= reg.y1) score += 2500;
+        score -= Math.hypot(cx - rcx, cy - rcy) * 0.5;
+      }
+      // two players in the same second should not share a point
+      if (sp.usedAt !== undefined && sp.usedAt <= s.time && s.time - sp.usedAt < 2.5) score -= 6000;
+      if (score > bestScore) { bestScore = score; best = { x: cx, y: cy, sp: sp }; }
+    }
+    if (!best) return null;
+    best.sp.usedAt = s.time;
+    if (s.spawnAnchor && !s.spawnAnchor[grp]) s.spawnAnchor[grp] = { x: best.x, y: best.y };
+    return { x: best.x, y: best.y + p.h / 2, usedAt: s.time };
+  }
+
   function pickSpawn(p, map, s) {
     var a = s.arena || { x0: 0, y0: 0, x1: map.world.w, y1: map.world.h };
     // free-for-all players may carry no team: spread them across the three
@@ -6604,6 +6643,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // are spread across the three regions by id instead of all landing in blue
     var team = (s.mode === 'team') ? (p.team || 0) : ((p.id || 0) % 3);
     var reg = spawnRegion(a, team);
+    var onPoint = authoredSpawn(p, map, s, a, reg, team);
+    if (onPoint) { if (s.spawnStats) s.spawnStats.authored++; return onPoint; }
+    if (s.spawnStats) s.spawnStats.region++;
     var best = null, bestScore = -1;
 
     // random tries first, then a grid of the region, so a crowded map still
@@ -6628,6 +6670,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var guard = 0;
       while (!boxFree(map, mx - p.w / 2, my - p.h, p.w, p.h) && guard++ < 40) my -= 10;
       best = { x: mx, y: my };
+      if (s.spawnStats) s.spawnStats.resort++;
     }
     return { x: best.x, y: best.y + p.h / 2, usedAt: s.time };
   }
@@ -6695,6 +6738,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       mode: (opts.mode === 'ffa' || !opts.mode) ? 'ffa' : 'team',
       players: [], projectiles: [], particles: [], pickups: [], feed: [], hazards: [],
       state: 'playing', winner: null, spawnCounter: 0,
+      // where players actually started: authored map points, or the region
+      // search as the fallback. Read by test/descend.mjs so a map that cannot
+      // fill a match from its own points says so instead of hiding in a total.
+      spawnStats: { authored: 0, region: 0, resort: 0 },
+      // one anchor per team: the first legal point a team takes, so its other
+      // players start near it instead of at the far end of the same row
+      spawnAnchor: {},
       shake: 0, overAt: 0, scoreToWin: opts.scoreToWin || 0, events: [],
       warplane: null, botlog: [],
       warNext: (opts.warplaneAt === null) ? null : (opts.warplaneAt !== undefined ? opts.warplaneAt : 30),
