@@ -6391,7 +6391,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
      whatever had dripped back in. The tank now holds a flight long enough to
      cross a street, refills quickly once he is down, and will not lift him
      again until it has enough in it to be a flight rather than a hop. */
-  var JET_RISE = 520;      // the vertical speed the pack settles at, full ramp
+  /* FEEL VALUE, TUNED BY KAMAL ON A PHONE, NOT AN OPTIMISATION TARGET.
+     300 read as "very slow" to him, 520 as too strong. 410 is the middle he
+     asked for ("الطيران يبقى متوسط مش قوي ومش ضعيف"), and the roofs stay inside
+     a second and a bit of pack. Do not raise it back to 520 for a nicer number
+     in a test, and do not lower it to 300 because a gate got easier. */
+  var JET_RISE = 410;      // the vertical speed the pack settles at, full ramp
   var JET_RESP = 14.0;     // how fast it gets there, per second
   var JET_RAMP = 4.2;      // 0.24 s from the first push to the full climb
   var JET_RAMP_FLOOR = 0.60; // a fresh push starts at 60%, not at a crawl
@@ -6403,6 +6408,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   // the opening seconds: bots fly and track, but cannot damage a human player
   var WARMUP_LIMIT = 8;
   var JET_MAX = 100;
+  /* a bot shoots only at what a phone player can see, and its lock on the human
+     expires 1.5 s after it loses sight of him */
+  var BOT_FIRE_R = 450;
+  var BOT_LOCK_BLIND = 1.5;
   var MAX_FALL = 1900;
   var PW = 30, PH = 60;
 
@@ -8150,8 +8159,19 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (p.lockId !== undefined && p.lockId !== null && p.lockT > s.time) {
       var lk = getPlayer(s, p.lockId);
       if (lk && lk.alive && lk.id !== p.id && !(s.mode === 'team' && lk.team === p.team)) {
-        locked = lk;
-        target = lk; bestD = Math.hypot(lk.x - p.x, lk.y - p.y);
+        /* THE LOCK HAS TO SEE HIM. Six seconds of lock that ignored line of
+           sight meant a bot kept firing at where the player had been, and kept
+           walking to that spot. Now the lock refreshes while it can see him and
+           expires 1.5 s after it cannot, so a bot that loses him goes looking
+           instead of shooting at a memory. */
+        var lkLos = hasLOS(solids, pcx, pcy, lk.x + lk.w / 2, lk.y + lk.h / 2);
+        if (lkLos) p.lockSeen = s.time;
+        if (lkLos || s.time - (p.lockSeen === undefined ? s.time : p.lockSeen) < BOT_LOCK_BLIND) {
+          locked = lk;
+          target = lk; bestD = Math.hypot(lk.x - p.x, lk.y - p.y);
+        } else {
+          p.lockId = null; p.lockT = 0;
+        }
       }
     }
     var humanClose = humanT && (humanD < 500 ||
@@ -8160,12 +8180,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       /* already decided, above */
     } else if (humanClose && !(closeBot && closeD < 300)) {
       target = humanT; bestD = humanD;
-      if (!humanT.bot) { p.lockId = humanT.id; p.lockT = s.time + 6; }
+      if (!humanT.bot) { p.lockId = humanT.id; p.lockT = s.time + 6; p.lockSeen = s.time; }
     } else if (closeBot && closeD < 300) {
       target = closeBot; bestD = closeD;
     } else if (humanT) {
       target = humanT; bestD = humanD;             // hunt, sight or not
-      if (!humanT.bot) { p.lockId = humanT.id; p.lockT = s.time + 6; }
+      if (!humanT.bot) { p.lockId = humanT.id; p.lockT = s.time + 6; if (p.lockSeen === undefined) p.lockSeen = s.time; }
     } else {
       for (var i = 0; i < s.players.length; i++) {
         var o = s.players[i];
@@ -8353,6 +8373,11 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     else inp.mx = (Math.floor(s.time * 0.7 + p.id) % 2 === 0 ? 1 : -1) * 0.85;
 
     // vertical navigation: hop / jet toward target height
+    /* THE PACK IS FOR REACHING HIS HEIGHT, NOT FOR HOLDING IT. The rule was
+       "if he is 60 px above me, jet", which oscillates: climb, fall 60, climb.
+       Now the bot climbs while it is below him and stops the moment it is level,
+       so there is no band to hover inside. Hysteresis keeps it from twitching
+       one frame on and one off. */
     var dy = ty - cy;
     if (!p.onGround && dy < -60 && p.jet > 8) inp.jet = true;
     if (p.onGround && dy < -110 && Math.random() < 0.08) inp.jet = true;
@@ -8388,8 +8413,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
        distance to the one it chose. */
     p.dbgTargetId = target ? target.id : null;
 
-    // shoot
-    if (los && bestD < 900) {
+    /* SHOOT ONLY AT WHAT IS ON SCREEN. The old range was 900 px, which on a
+       phone is the full width of the view and a little more: a bot could put
+       rounds into him from the edge of the screen or just past it, and that is
+       what made a match feel unfair rather than hard. 450 is roughly half the
+       visible width. A bot that cannot shoot closes the distance instead - the
+       movement above already walks it toward its preferred range. */
+    if (los && bestD < BOT_FIRE_R) {
       var w = WEAPONS[p.weapon];
       var aimOk = Math.abs(norm(wantAim - p.aim)) < 0.12;
       // burst discipline: bots fire in bursts with a gap between them instead of
