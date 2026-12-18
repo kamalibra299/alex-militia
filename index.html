@@ -1728,6 +1728,11 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
           st.prog = (o.prog && typeof o.prog === 'object') ? o.prog : {};
           st.wv = (o.wv && typeof o.wv === 'object') ? o.wv : {};
           st.wf = (o.wf && typeof o.wf === 'object') ? o.wf : {};
+          /* the gun in his hands has to survive a relaunch. The save wrote it
+             and load never read it back, so every time the game opened he was
+             holding a pistol again: the shelf said مفتوح, the pick screen said
+             مسدس, and a 6150-credit weapon was his and not in his hands. */
+          st.eqWeapon = o.eqWeapon || null;
         }
       }
     } catch (e) {}
@@ -1752,7 +1757,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // not the shelf's default: a variant that does not change the gun in his
     // hands is a label, and labels are what this rebuild is removing
     if (it && ARSENAL.resolve) return ARSENAL.resolve(it, (st.wv || {})[id], (st.wf || {})[id]);
-    return it;
+    if (it) return it;
+    /* القاهر is not one of the thousand: it has no shelf model, so it was
+       resolved against the shelf, came back null, and a bought القاهر left his
+       hands empty - the pick screen said مسدس and the match ran a pistol. A
+       weapon he paid 6150 for is returned as it is. */
+    for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i].id === id) return WEAPONS[i];
+    return null;
   }
   function equipWeapon(id) {
     load();
@@ -6557,6 +6568,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var p = makePlayer(i, list[i].name || ('P' + (i + 1)), list[i].team || 0, list[i].bot, list[i].castId);
       // a weapon chosen in the shop is the weapon this player starts with, and
       // keeps on every respawn
+      if (list[i].startWeapon && WEAPONS[list[i].startWeapon]) p.startWeapon = list[i].startWeapon;
       if (list[i].weapon && WEAPONS[list[i].weapon]) p.startWeapon = list[i].weapon;
       p.armor = p.armorMax; // everyone starts armoured
       s.players.push(p);
@@ -24330,9 +24342,15 @@ module.exports = QRCode;
      hands cannot disagree. */
   var CLS_SIM = { rifle: 'rifle', smg: 'smg', shotgun: 'shotgun', sniper: 'sniper',
     lmg: 'lmg', pistol: 'pistol', special: 'br' };
+  /* Three weapons on the shelf are not models from the thousand: the launcher,
+     the flamer and القاهر. They have no class, so the class table has nothing
+     to say about them and both the label and the match fell back to a pistol
+     while he was holding a rocket launcher. They are named here by id. */
+  var LEGACY_SIM = { launcher: 'gl', flamer: 'flame', qahir: 'qahir' };
   function equippedFamily() {
     var eq = (globalThis.SHOP && SHOP.equippedWeapon) ? SHOP.equippedWeapon() : null;
     if (!eq) return null;
+    if (LEGACY_SIM[eq.id]) return LEGACY_SIM[eq.id];
     return CLS_SIM[eq.cls] || eq.sim || null;
   }
 
@@ -24351,7 +24369,9 @@ module.exports = QRCode;
        word was hardcoded. It now names the family of the model he is holding. */
     if (w) {
       var fam = equippedFamily();
-      w.textContent = I18N.t('weaponIs') + ': ' + I18N.t(fam ? ('w_' + fam) : 'w_pistol');
+      /* القاهر has no class word of its own; the word for it is its name. */
+      var key = fam === 'qahir' ? 'wp_qahir' : (fam ? ('w_' + fam) : 'w_pistol');
+      w.textContent = I18N.t('weaponIs') + ': ' + I18N.t(key);
     }
   }
 
@@ -24895,12 +24915,18 @@ module.exports = QRCode;
        model's id is not a sim weapon, so the sim fell back to a pistol: he drew
        a rifle and the HUD said مسدس, and he shot pistol rounds out of it. The
        model decides the art; its class decides the family the sim runs. */
-    var startFam = eqW ? (CLS_SIM[eqW.cls] || (eqW.sim || 'rifle')) : null;
+    var startFam = eqW ? (equippedFamily() || 'rifle') : null;
+    /* the sim's weapon id is also the id its art is drawn from, and the launcher
+       and the flamer have no model of their own in the sim: their shelf id is
+       not a weapon the sim knows, so it fell through to a pistol while the
+       label named the launcher. A weapon the sim does not know is carried as
+       its family. */
+    var startArt = eqW ? ((globalThis.SIM && SIM.WEAPONS && SIM.WEAPONS[eqW.id]) ? eqW.id : startFam) : null;
     var players = [{
       name: mine.name[S.opts.lang] || mine.name.ar,
       castId: mine.id, team: 0, bot: false,
-      weapon: eqW ? eqW.id : null,
-      startWeapon: startFam
+      weapon: startArt,
+      startWeapon: startArt
     }];
     var pool = CAST.LIST.filter(function (c) { return c.id !== mine.id; });
     // shuffle
