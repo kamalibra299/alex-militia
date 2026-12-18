@@ -848,12 +848,23 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   /* ---- the opening film, the smoke that joins it to the game, the sting ---- */
   .vidgate { position: fixed; inset: 0; z-index: 70; display: none; background: #000; pointer-events: auto; }
   .vidgate.on { display: block; }
-  .vidfilm { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; display: block; }
+  /* THE WHOLE FRAME, ALWAYS. object-fit: cover filled the screen by cropping
+     the sides of a 1280x592 film on any taller viewport, which ate the start of
+     every Arabic card - the right edge, where the sentence begins - and ran the
+     sub-line off the bottom. The film is shown whole and letterboxed, and the
+     bars are the smoke tone the film itself ends on, so the band reads as part
+     of the picture instead of a black void. */
+  .vidfilm { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: rgb(66, 66, 61); display: block; }
   .vidsting { position: fixed; inset: 0; z-index: 60; opacity: 0; transition: opacity .18s linear; pointer-events: none; }
   .vidsting.on { opacity: 1; }
-  .vidskip { position: absolute; pointer-events: auto; left: 50%; transform: translateX(-50%);
-             bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 2;
-             min-width: 132px; min-height: 46px; padding: 0 22px; border: 0; border-radius: 23px;
+  /* THE SKIP SITS AT THE TOP. Every card in the film puts its sub-line along the
+     bottom of the frame, and the skip pill was parked dead centre over it - on a
+     phone it covered the words of «الجسور شغالة في ساعات ، مش يوم». The picture
+     owns the bottom of the screen; the control lives in the top corner. */
+  .vidskip { position: absolute; pointer-events: auto;
+             left: calc(14px + env(safe-area-inset-left, 0px));
+             top: calc(14px + env(safe-area-inset-top, 0px)); z-index: 2;
+             min-width: 96px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px;
              background: rgba(8,10,14,.62); color: #f2ece0; font: 700 16px/1 system-ui, sans-serif;
              letter-spacing: .2px; -webkit-tap-highlight-color: transparent; }
   .vidskip:active { background: rgba(255,207,91,.28); }
