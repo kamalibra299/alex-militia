@@ -4415,6 +4415,475 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
 </script>
 <script>
+/* ==== src/maps3.js ==== */
+/* ============================================================
+   ALEX MILITIA - the districts he named that were missing
+   العطارين، بحري، مساكن الأشغاب، مساكن طلعت مصطفى، ال٢١،
+   الزراعيين، أبو يوسف، السفن، العامرية
+   Ordered by how recognisable they are from the street, not by
+   alphabet: the two old dense ones first, then the western housing
+   districts, then the industrial edge.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  function R(x, y, w, h, type, extra) {
+    var o = { x: x, y: y, w: w, h: h, type: type || 'stone' };
+    if (extra) for (var k in extra) o[k] = extra[k];
+    return o;
+  }
+
+  /* ---------- 17. العطارين : the spice market lanes ----------
+     The densest of the old centre: two rows of shops with a lane between
+     them, awnings over the goods, a minaret above the roofline and laundry
+     across the gap. Low roofs so the lane and the roofs see each other -
+     kilo26 taught us what seven tall blocks in a row do to a match. */
+  ARENA.MAPS.push({
+    id: 'attarin',
+    theme: 'attarin',
+    name: { ar: 'العطارين', en: 'Attarin', ru: 'Аттарин' },
+    sub: { ar: 'سوق العطارة والحواري', en: 'The spice market lanes', ru: 'Рынок специй' },
+    world: { w: 2600, h: 1600 },
+    groundY: 1300,
+    solids: [
+      R(-200, 1300, 3000, 400, 'road'),
+      // the two shop rows, alternating heights so the lane is never a trench
+      R(80, 1040, 260, 260, 'building'), R(400, 1140, 240, 160, 'building'),
+      R(700, 1020, 260, 280, 'building'), R(1020, 1140, 240, 160, 'building'),
+      R(1320, 1040, 260, 260, 'building'), R(1640, 1140, 240, 160, 'building'),
+      R(1940, 1020, 260, 280, 'building'), R(2260, 1140, 240, 160, 'building'),
+      // upper floors set back over the shops, walkable
+      R(80, 900, 260, 24, 'ledge'), R(700, 880, 260, 24, 'ledge'),
+      R(1320, 900, 260, 24, 'ledge'), R(1940, 880, 260, 24, 'ledge'),
+      // awnings over the goods, one-way so you can drop onto them
+      R(380, 1210, 200, 16, 'awning', { oneWay: true, color: '#b03a2e' }),
+      R(1000, 1210, 200, 16, 'awning', { oneWay: true, color: '#1e8449' }),
+      R(1620, 1210, 200, 16, 'awning', { oneWay: true, color: '#b9770e' }),
+      // crates stacked to the upper floors, and a minaret gallery
+      R(560, 1080, 120, 20, 'platform'), R(1180, 1080, 120, 20, 'platform'),
+      R(1800, 1080, 120, 20, 'platform'),
+      R(1180, 700, 200, 22, 'platform')
+    ],
+    spawns: [
+      { x: 220, y: 1300 }, { x: 620, y: 1300 }, { x: 1000, y: 1300 }, { x: 1400, y: 1300 },
+      { x: 1780, y: 1300 }, { x: 2180, y: 1300 }, { x: 880, y: 900 }, { x: 1500, y: 900 }
+    ],
+    pickups: [
+      { x: 200, y: 1040, kind: 'smg' }, { x: 520, y: 1300, kind: 'health' },
+      { x: 820, y: 1020, kind: 'rifle' }, { x: 1140, y: 1300, kind: 'shotgun' },
+      { x: 1440, y: 1040, kind: 'health' }, { x: 1760, y: 1300, kind: 'sniper' },
+      { x: 2060, y: 1020, kind: 'grenade' }, { x: 620, y: 1080, kind: 'rocket' },
+      { x: 1240, y: 700, kind: 'health' }, { x: 1860, y: 1080, kind: 'grenade' }
+    ],
+    props: [
+      { t: 'stall', x: 460, y: 1300 }, { t: 'stall', x: 1080, y: 1300 }, { t: 'stall', x: 1700, y: 1300 },
+      { t: 'awning', x: 80, y: 1040, w: 260, color: '#b03a2e' },
+      { t: 'awning', x: 1320, y: 1040, w: 260, color: '#1e8449' },
+      { t: 'sign', x: 700, y: 990, text: { ar: 'عطارة', en: 'SPICES', ru: 'СПЕЦИИ' } },
+      { t: 'sign', x: 1500, y: 1010, text: { ar: 'العطارين', en: 'ATTARIN', ru: 'АТТАРИН' } },
+      { t: 'laundry', x: 900, y: 1020, w: 200 }, { t: 'laundry', x: 2100, y: 1020, w: 180 },
+      { t: 'hangingLamp', x: 600, y: 1150 }, { t: 'hangingLamp', x: 1600, y: 1150 },
+      { t: 'cart', x: 1300, y: 1300 }, { t: 'crate', x: 560, y: 1060 }, { t: 'crate', x: 1200, y: 1060 },
+      { t: 'mosque', x: 1180, y: 700 }
+    ]
+  });
+
+  /* ---------- 18. بحري : the harbour side ----------
+     Water on the east, the quay wall along it, fish stalls and nets on the
+     quay, cranes over the water, warehouses behind. The rail at the quay
+     edge is deliberate: a bot that jets over it is a bot in the harbour. */
+  ARENA.MAPS.push({
+    id: 'bahari',
+    theme: 'bahari',
+    name: { ar: 'بحري', en: 'Bahari', ru: 'Бахари' },
+    sub: { ar: 'الميناء وسوق السمك', en: 'The harbour and the fish market', ru: 'Порт и рыбный рынок' },
+    world: { w: 3200, h: 1620 },
+    groundY: 1300,
+    /* The quay is the floor and the water is the backdrop. The first version
+       put the water across two thirds of the frame with the fight on a deck in
+       the middle of it: three grey slabs and an empty sea. The harbour now sits
+       at the east edge, boats and cranes in it, and everything worth fighting
+       over is on the stone. */
+    water: [{ x: 2700, y: 1180, w: 700, h: 440 }],
+    solids: [
+      R(-200, 1300, 3100, 400, 'quay'),
+      // warehouses across the back of the quay
+      R(120, 1000, 320, 300, 'building'), R(560, 1120, 260, 180, 'building'),
+      R(940, 1020, 300, 280, 'building'), R(1360, 1120, 260, 180, 'building'),
+      R(1740, 1000, 320, 300, 'building'), R(2160, 1120, 260, 180, 'building'),
+      R(120, 860, 320, 24, 'ledge'), R(940, 880, 300, 24, 'ledge'), R(1740, 860, 320, 24, 'ledge'),
+      // fish stalls, one-way canopies, along the quay
+      R(460, 1210, 200, 16, 'awning', { oneWay: true, color: '#2e86c1' }),
+      R(1180, 1210, 200, 16, 'awning', { oneWay: true, color: '#2e86c1' }),
+      R(1900, 1210, 200, 16, 'awning', { oneWay: true, color: '#2e86c1' }),
+      // crane gantries over the quay and container stacks to fight over
+      R(2560, 1000, 220, 22, 'platform'), R(2380, 900, 200, 22, 'platform'),
+      R(700, 940, 180, 20, 'platform'), R(1500, 920, 180, 20, 'platform'),
+      // the quay edge: a rail on the last stretch, so nobody walks into the harbour
+      R(2620, 1252, 80, 10, 'rail', { rx0: 2620, rx1: 2700 })
+    ],
+    spawns: [
+      { x: 240, y: 1300 }, { x: 640, y: 1300 }, { x: 1080, y: 1300 }, { x: 1500, y: 1300 },
+      { x: 1900, y: 1300 }, { x: 2320, y: 1300 }, { x: 2600, y: 1300 }, { x: 1000, y: 880 }
+    ],
+    pickups: [
+      { x: 200, y: 1000, kind: 'rifle' }, { x: 560, y: 1300, kind: 'health' },
+      { x: 1000, y: 1020, kind: 'smg' }, { x: 1400, y: 1300, kind: 'shotgun' },
+      { x: 1800, y: 1000, kind: 'health' }, { x: 2200, y: 1300, kind: 'sniper' },
+      { x: 2600, y: 1000, kind: 'grenade' }, { x: 2440, y: 900, kind: 'rocket' },
+      { x: 760, y: 940, kind: 'health' }, { x: 1560, y: 920, kind: 'grenade' }
+    ],
+    props: [
+      { t: 'boat', x: 2760, y: 1180, s: 1.1 }, { t: 'boat', x: 2980, y: 1180, s: 0.95 },
+      { t: 'crane', x: 2300, y: 1300 },
+      { t: 'crane', x: 2720, y: 1180 }, { t: 'crane', x: 2900, y: 1180 },
+      { t: 'stall', x: 520, y: 1300 }, { t: 'stall', x: 1240, y: 1300 },
+      { t: 'stall', x: 1960, y: 1300 },
+      { t: 'bollard', x: 2600, y: 1300 }, { t: 'bollard', x: 2660, y: 1300 },
+      { t: 'crate', x: 900, y: 1300 }, { t: 'crate', x: 1700, y: 1300 },
+      { t: 'sign', x: 1180, y: 990, text: { ar: 'سوق السمك', en: 'FISH MARKET', ru: 'РЫБНЫЙ РЫНОК' } },
+      { t: 'flag', x: 2060, y: 1300 }, { t: 'barrier', x: 2140, y: 1300 }
+    ]
+  });
+
+  /* ---------- 19. مساكن الأشغاب : the housing blocks ----------
+     Five-storey blocks in rows with courtyards between them, laundry on
+     every balcony, dishes on every roof, a kiosk at the corner. The rows
+     alternate height so the courtyards connect. */
+  ARENA.MAPS.push({
+    id: 'ashgab',
+    theme: 'ashgab',
+    name: { ar: 'مساكن الأشغاب', en: 'Masaken El-Ashgab', ru: 'Масакин эль-Ашгаб' },
+    sub: { ar: 'عمارات وحواري', en: 'Blocks and courtyards', ru: 'Кварталы и дворы' },
+    world: { w: 3000, h: 1620 },
+    groundY: 1300,
+    solids: [
+      R(-200, 1300, 3400, 400, 'road'),
+      /* four blocks with streets between them rather than seven with lanes:
+         the mean path per bot over a minute was 1056 px against 4684 on
+         attarin, which is a map the bots cannot move on */
+      R(120, 1120, 380, 180, 'building'), R(760, 1180, 360, 120, 'building'),
+      R(1380, 1120, 380, 180, 'building'), R(2020, 1180, 360, 120, 'building'),
+      R(2620, 1120, 380, 180, 'building'),
+      R(120, 960, 380, 24, 'ledge'), R(1380, 960, 380, 24, 'ledge'), R(2620, 960, 380, 24, 'ledge'),
+      R(800, 1040, 260, 20, 'platform'), R(2060, 1040, 260, 20, 'platform'),
+      R(900, 800, 220, 20, 'platform'), R(1900, 800, 220, 20, 'platform'),
+      R(1080, 1240, 500, 14, 'wall', { oneWay: true })
+    ],
+    spawns: [
+      { x: 240, y: 1300 }, { x: 660, y: 1300 }, { x: 1060, y: 1300 }, { x: 1460, y: 1300 },
+      { x: 1860, y: 1300 }, { x: 2260, y: 1300 }, { x: 2660, y: 1300 }, { x: 1000, y: 880 }
+    ],
+    pickups: [
+      { x: 260, y: 1040, kind: 'smg' }, { x: 660, y: 1300, kind: 'health' },
+      { x: 1060, y: 1040, kind: 'rifle' }, { x: 1460, y: 1300, kind: 'shotgun' },
+      { x: 1860, y: 1040, kind: 'health' }, { x: 2260, y: 1300, kind: 'sniper' },
+      { x: 2660, y: 1040, kind: 'grenade' }, { x: 760, y: 800, kind: 'rocket' },
+      { x: 1560, y: 800, kind: 'health' }, { x: 2360, y: 800, kind: 'grenade' }
+    ],
+    props: [
+      { t: 'laundry', x: 200, y: 1040, w: 220 }, { t: 'laundry', x: 1000, y: 1040, w: 220 },
+      { t: 'laundry', x: 1800, y: 1040, w: 220 }, { t: 'laundry', x: 2600, y: 1040, w: 220 },
+      { t: 'dish', x: 140, y: 880 }, { t: 'dish', x: 940, y: 880 }, { t: 'dish', x: 1740, y: 880 },
+      { t: 'kioskSign', x: 1620, y: 1240, text: { ar: 'بقالة', en: 'KIOSK', ru: 'ЛАРЁК' } },
+      { t: 'bench', x: 1200, y: 1300 }, { t: 'bench', x: 1400, y: 1300 },
+      { t: 'bin', x: 800, y: 1300 }, { t: 'lamp', x: 520, y: 1300 }, { t: 'lamp', x: 2120, y: 1300 },
+      { t: 'sign', x: 1900, y: 990, text: { ar: 'مساكن الأشغاب', en: 'EL-ASHGAB', ru: 'ЭЛЬ-АШГАБ' } }
+    ]
+  });
+
+  /* ---------- 20. مساكن طلعت مصطفى : the newer blocks ----------
+     A different district from الأشغاب on purpose: wider street, uniform
+     towers with a shared podium, planters and benches down the middle, and
+     a corner of Cairo Towers flats. Cleaner, emptier, longer sightlines. */
+  ARENA.MAPS.push({
+    id: 'talaat',
+    theme: 'talaat',
+    name: { ar: 'مساكن طلعت مصطفى', en: 'Talaat Mostafa Blocks', ru: 'Талаат Мустафа' },
+    sub: { ar: 'عمارات جديدة وشوارع واسعة', en: 'New blocks, wide streets', ru: 'Новые кварталы' },
+    world: { w: 3200, h: 1660 },
+    groundY: 1320,
+    solids: [
+      R(-200, 1320, 3600, 400, 'road'),
+      R(140, 1000, 300, 320, 'building'), R(560, 1000, 300, 320, 'building'),
+      R(1200, 1060, 300, 260, 'building'), R(1620, 1060, 300, 260, 'building'),
+      R(2260, 1000, 300, 320, 'building'), R(2680, 1000, 300, 320, 'building'),
+      // the podium runs the length of each pair, walkable at roof level
+      R(140, 880, 720, 24, 'ledge'), R(1200, 940, 720, 24, 'ledge'),
+      R(2260, 880, 720, 24, 'ledge'),
+      // planters down the middle of the street, and a water tower
+      R(900, 1260, 120, 60, 'wall'), R(1800, 1260, 120, 60, 'wall'),
+      R(600, 780, 200, 22, 'platform'), R(1500, 760, 200, 22, 'platform'),
+      R(2400, 780, 200, 22, 'platform')
+    ],
+    spawns: [
+      { x: 300, y: 1320 }, { x: 760, y: 1320 }, { x: 1300, y: 1320 }, { x: 1740, y: 1320 },
+      { x: 2200, y: 1320 }, { x: 2760, y: 1320 }, { x: 1000, y: 940 }, { x: 2300, y: 880 }
+    ],
+    pickups: [
+      { x: 300, y: 1000, kind: 'rifle' }, { x: 700, y: 1320, kind: 'health' },
+      { x: 1300, y: 1060, kind: 'smg' }, { x: 1700, y: 1320, kind: 'shotgun' },
+      { x: 2300, y: 1000, kind: 'health' }, { x: 2800, y: 1320, kind: 'sniper' },
+      { x: 700, y: 780, kind: 'grenade' }, { x: 1600, y: 760, kind: 'rocket' },
+      { x: 2500, y: 780, kind: 'health' }, { x: 2000, y: 1320, kind: 'grenade' }
+    ],
+    props: [
+      { t: 'planter', x: 900, y: 1320 }, { t: 'planter', x: 1800, y: 1320 },
+      { t: 'bench', x: 1000, y: 1320 }, { t: 'bench', x: 1900, y: 1320 },
+      { t: 'palm', x: 1200, y: 1320, s: 1.05 }, { t: 'palm', x: 2400, y: 1320, s: 0.95 },
+      { t: 'dish', x: 200, y: 880 }, { t: 'dish', x: 2320, y: 880 },
+      { t: 'sign', x: 1500, y: 1000, text: { ar: 'طلعت مصطفى', en: 'TALAAT MOSTAFA', ru: 'ТАЛААТ МУСТАФА' } },
+      { t: 'billboard', x: 1900, y: 600, w: 280, h: 140, ad: 2 },
+      { t: 'kioskSign', x: 2600, y: 1290, text: { ar: 'سوبر ماركت', en: 'MARKET', ru: 'МАГАЗИН' } }
+    ]
+  });
+
+  /* ---------- 21. ال٢١ : the crossroads ----------
+     Kilo 21 is a highway district: a wide road through it, workshops either
+     side, a footbridge over the road, barriers and a lot of open tarmac.
+     The footbridge is the map's idea - one long platform you can cross on. */
+  ARENA.MAPS.push({
+    id: 'kilo21',
+    theme: 'kilo21',
+    name: { ar: 'ال٢١', en: 'El 21', ru: 'Кило 21' },
+    sub: { ar: 'الطريق الزراعي والورش', en: 'The highway crossroads', ru: 'Перекрёсток' },
+    world: { w: 3400, h: 1620 },
+    groundY: 1300,
+    solids: [
+      R(-200, 1300, 3800, 400, 'road'),
+      // workshops and low blocks, set well apart: this map is about distance
+      R(160, 1080, 300, 220, 'building'), R(700, 1160, 280, 140, 'building'),
+      R(1180, 1080, 300, 220, 'building'), R(1760, 1160, 280, 140, 'building'),
+      R(2260, 1080, 300, 220, 'building'), R(2840, 1160, 280, 140, 'building'),
+      // the footbridge: one long walkway over the middle, with ramps at both ends
+      R(1250, 1120, 900, 26, 'platform'),
+      R(1180, 1146, 90, 160, 'platform'), R(2140, 1146, 90, 160, 'platform'),
+      // a second level over the workshops
+      R(160, 940, 300, 24, 'ledge'), R(1180, 940, 300, 24, 'ledge'), R(2260, 940, 300, 24, 'ledge'),
+      R(760, 820, 200, 22, 'platform'), R(1900, 820, 200, 22, 'platform'),
+      R(2700, 780, 200, 22, 'platform')
+    ],
+    spawns: [
+      { x: 300, y: 1300 }, { x: 820, y: 1300 }, { x: 1340, y: 1300 }, { x: 1860, y: 1300 },
+      { x: 2400, y: 1300 }, { x: 2960, y: 1300 }, { x: 1600, y: 1120 }, { x: 1200, y: 940 }
+    ],
+    pickups: [
+      { x: 300, y: 1080, kind: 'sniper' }, { x: 800, y: 1300, kind: 'health' },
+      { x: 1300, y: 1080, kind: 'rifle' }, { x: 1800, y: 1300, kind: 'smg' },
+      { x: 2300, y: 1080, kind: 'health' }, { x: 2900, y: 1300, kind: 'shotgun' },
+      { x: 1700, y: 1120, kind: 'grenade' }, { x: 820, y: 820, kind: 'rocket' },
+      { x: 1960, y: 820, kind: 'health' }, { x: 2760, y: 780, kind: 'grenade' }
+    ],
+    props: [
+      { t: 'barrier', x: 1000, y: 1300 }, { t: 'barrier', x: 2200, y: 1300 },
+      { t: 'crate', x: 520, y: 1300 }, { t: 'crate', x: 2500, y: 1300 },
+      { t: 'scaffold', x: 1180, y: 1300 }, { t: 'scaffold', x: 2260, y: 1300 },
+      { t: 'sign', x: 1700, y: 1080, text: { ar: 'الطريق الزراعي', en: 'AGRICULTURAL ROAD', ru: 'ШОССЕ' } },
+      { t: 'lamp', x: 700, y: 1300 }, { t: 'lamp', x: 1900, y: 1300 }, { t: 'lamp', x: 3000, y: 1300 },
+      { t: 'billboard', x: 2600, y: 620, w: 300, h: 150, ad: 5 },
+      { t: 'scooter', x: 1500, y: 1300 }
+    ]
+  });
+
+  /* ---------- 22. الزراعيين : the agricultural district ----------
+     Low houses, irrigation channels, planters and palms: the greenest map.
+     Water strips are channels you can fall into, so the ground is broken up
+     by something other than walls for once. */
+  ARENA.MAPS.push({
+    id: 'zeraeyeen',
+    theme: 'zeraeyeen',
+    name: { ar: 'الزراعيين', en: 'El-Zeraeyeen', ru: 'Зераайин' },
+    sub: { ar: 'الترع والبيوت المنخفضة', en: 'Channels and low houses', ru: 'Каналы и дома' },
+    world: { w: 3000, h: 1620 },
+    groundY: 1300,
+    water: [{ x: 1020, y: 1240, w: 180, h: 200 }, { x: 2020, y: 1240, w: 160, h: 200 }],
+    solids: [
+      R(-200, 1300, 3400, 400, 'sand'),
+      // low farmhouses, single storey mostly: this map has the lowest roofs
+      R(120, 1120, 260, 180, 'building'), R(480, 1160, 240, 140, 'building'),
+      R(760, 1120, 220, 180, 'building'), R(1320, 1160, 240, 140, 'building'),
+      R(1620, 1120, 260, 180, 'building'), R(2320, 1160, 240, 140, 'building'),
+      R(2620, 1120, 260, 180, 'building'),
+      // plank crossings over the two channels
+      R(1000, 1240, 220, 16, 'deck', { oneWay: true }),
+      R(2000, 1240, 200, 16, 'deck', { oneWay: true }),
+      // hay stacks and a water tower to climb
+      R(420, 1060, 180, 20, 'platform'), R(1480, 1040, 180, 20, 'platform'),
+      R(2500, 1040, 180, 20, 'platform'),
+      R(1180, 900, 200, 22, 'platform'), R(1900, 880, 200, 22, 'platform')
+    ],
+    spawns: [
+      { x: 260, y: 1300 }, { x: 620, y: 1300 }, { x: 1180, y: 1300 }, { x: 1560, y: 1300 },
+      { x: 1960, y: 1300 }, { x: 2420, y: 1300 }, { x: 2760, y: 1300 }, { x: 1240, y: 900 }
+    ],
+    pickups: [
+      { x: 260, y: 1120, kind: 'shotgun' }, { x: 600, y: 1300, kind: 'health' },
+      { x: 1180, y: 1300, kind: 'rifle' }, { x: 1600, y: 1300, kind: 'smg' },
+      { x: 2000, y: 1300, kind: 'health' }, { x: 2400, y: 1120, kind: 'sniper' },
+      { x: 2700, y: 1120, kind: 'grenade' }, { x: 480, y: 1060, kind: 'rocket' },
+      { x: 1540, y: 1040, kind: 'health' }, { x: 2560, y: 1040, kind: 'grenade' }
+    ],
+    props: [
+      { t: 'palm', x: 400, y: 1300, s: 1.1 }, { t: 'palm', x: 1400, y: 1300, s: 1 },
+      { t: 'palm', x: 2200, y: 1300, s: 1.05 }, { t: 'palm', x: 2880, y: 1300, s: 0.95 },
+      { t: 'planter', x: 800, y: 1300 }, { t: 'planter', x: 1800, y: 1300 },
+      { t: 'cart', x: 1200, y: 1300 }, { t: 'crate', x: 1600, y: 1300 },
+      { t: 'sign', x: 1300, y: 1100, text: { ar: 'الزراعيين', en: 'EL-ZERA EYEEN', ru: 'ЗЕРААЙИН' } },
+      { t: 'flag', x: 900, y: 1300 }, { t: 'bench', x: 2100, y: 1300 },
+      { t: 'kioskSign', x: 700, y: 1290, text: { ar: 'جمعية زراعية', en: 'CO-OP', ru: 'КООП' } }
+    ]
+  });
+
+
+  /* ---------- 23. أبو يوسف : the Amreya neighbourhood ----------
+     Not أبو سليمان, which is a different quarter and already a map: أبو يوسف
+     is a working neighbourhood inside العامرية, low blocks over workshops,
+     carts in the street, a mosque on the corner. */
+  ARENA.MAPS.push({
+    id: 'abuyoussef',
+    theme: 'abuyoussef',
+    name: { ar: 'أبو يوسف', en: 'Abu Youssef', ru: 'Абу Юсеф' },
+    sub: { ar: 'حي شعبي في العامرية', en: 'A working quarter in Amreya', ru: 'Рабочий квартал' },
+    world: { w: 2800, h: 1600 },
+    groundY: 1300,
+    solids: [
+      R(-200, 1300, 3200, 400, 'road'),
+      R(100, 1060, 280, 240, 'building'), R(480, 1140, 260, 160, 'building'),
+      R(820, 1060, 280, 240, 'building'), R(1200, 1140, 260, 160, 'building'),
+      R(1540, 1060, 280, 240, 'building'), R(1920, 1140, 260, 160, 'building'),
+      R(2260, 1060, 280, 240, 'building'),
+      R(100, 900, 280, 24, 'ledge'), R(820, 900, 280, 24, 'ledge'), R(1540, 900, 280, 24, 'ledge'),
+      R(2260, 900, 280, 24, 'ledge'),
+      // workshop roofs and a water tank
+      R(480, 1020, 260, 20, 'platform'), R(1200, 1020, 260, 20, 'platform'),
+      R(1920, 1020, 260, 20, 'platform'),
+      R(1000, 820, 200, 22, 'platform'), R(1800, 800, 200, 22, 'platform')
+    ],
+    spawns: [
+      { x: 240, y: 1300 }, { x: 640, y: 1300 }, { x: 1040, y: 1300 }, { x: 1440, y: 1300 },
+      { x: 1840, y: 1300 }, { x: 2240, y: 1300 }, { x: 2600, y: 1300 }, { x: 900, y: 900 }
+    ],
+    pickups: [
+      { x: 240, y: 1060, kind: 'smg' }, { x: 640, y: 1300, kind: 'health' },
+      { x: 1040, y: 1060, kind: 'rifle' }, { x: 1440, y: 1300, kind: 'shotgun' },
+      { x: 1840, y: 1060, kind: 'health' }, { x: 2240, y: 1300, kind: 'sniper' },
+      { x: 2600, y: 1060, kind: 'grenade' }, { x: 1060, y: 820, kind: 'rocket' },
+      { x: 1860, y: 800, kind: 'health' }, { x: 1600, y: 1300, kind: 'grenade' }
+    ],
+    props: [
+      { t: 'mosque', x: 1000, y: 820 },
+      { t: 'cart', x: 700, y: 1300 }, { t: 'cart', x: 1700, y: 1300 },
+      { t: 'stall', x: 1300, y: 1300 }, { t: 'crate', x: 400, y: 1300 },
+      { t: 'sign', x: 1200, y: 1040, text: { ar: 'أبو يوسف', en: 'ABU YOUSSEF', ru: 'АБУ ЮСЕФ' } },
+      { t: 'kioskSign', x: 2100, y: 1290, text: { ar: 'ورشة', en: 'WORKSHOP', ru: 'МАСТЕРСКАЯ' } },
+      { t: 'laundry', x: 900, y: 1060, w: 180 }, { t: 'dish', x: 200, y: 900 },
+      { t: 'lamp', x: 1500, y: 1300 }, { t: 'bin', x: 1900, y: 1300 },
+      { t: 'scooter', x: 1000, y: 1300 }
+    ]
+  });
+
+  /* ---------- 24. السفن : the shipyard ----------
+     Dry docks, hulls under construction, gantry cranes and container stacks.
+     The hulls are big blocks you fight inside the ribs of, and the dock is
+     water: the only map where the middle of the world is a hole. */
+  ARENA.MAPS.push({
+    id: 'sofon',
+    theme: 'sofon',
+    name: { ar: 'السفن', en: 'El-Sofon', ru: 'Эль-Софон' },
+    sub: { ar: 'الترسانة والحوض الجاف', en: 'The shipyard and the dry dock', ru: 'Судоверфь' },
+    world: { w: 3200, h: 1640 },
+    groundY: 1310,
+    water: [{ x: 1280, y: 1250, w: 720, h: 260 }],
+    solids: [
+      R(-200, 1310, 3600, 400, 'quay'),
+      // the dock walls either side of the water, walkable on top
+      R(1180, 1250, 100, 60, 'quayblock'), R(2000, 1250, 100, 60, 'quayblock'),
+      // two hulls under construction: big blocks with a deck you can stand on
+      R(300, 980, 640, 330, 'building'), R(300, 940, 640, 26, 'ledge'),
+      R(2280, 980, 640, 330, 'building'), R(2280, 940, 640, 26, 'ledge'),
+      // container stacks and gantry platforms
+      R(1000, 1060, 180, 250, 'building'), R(2160, 1060, 180, 250, 'building'),
+      R(1600, 1040, 200, 24, 'platform'), R(600, 780, 200, 22, 'platform'),
+      R(1500, 760, 240, 22, 'platform'), R(2400, 780, 200, 22, 'platform'),
+      // a rail along the near dock edge
+      R(1200, 1262, 80, 10, 'rail', { rx0: 1200, rx1: 1280 }),
+      R(2000, 1262, 80, 10, 'rail', { rx0: 2000, rx1: 2080 })
+    ],
+    spawns: [
+      { x: 200, y: 1310 }, { x: 640, y: 1310 }, { x: 1120, y: 1310 }, { x: 2160, y: 1310 },
+      { x: 2600, y: 1310 }, { x: 3000, y: 1310 }, { x: 700, y: 940 }, { x: 2600, y: 940 }
+    ],
+    pickups: [
+      { x: 300, y: 980, kind: 'sniper' }, { x: 700, y: 1310, kind: 'health' },
+      { x: 1100, y: 1060, kind: 'rifle' }, { x: 1700, y: 1310, kind: 'smg' },
+      { x: 2260, y: 1060, kind: 'health' }, { x: 2900, y: 1310, kind: 'shotgun' },
+      { x: 1660, y: 1040, kind: 'grenade' }, { x: 660, y: 780, kind: 'rocket' },
+      { x: 1600, y: 760, kind: 'health' }, { x: 2460, y: 780, kind: 'grenade' }
+    ],
+    props: [
+      { t: 'crane', x: 1240, y: 1250 }, { t: 'crane', x: 2040, y: 1250 },
+      { t: 'crate', x: 900, y: 1310 }, { t: 'crate', x: 2300, y: 1310 },
+      { t: 'scaffold', x: 500, y: 1310 }, { t: 'scaffold', x: 2500, y: 1310 },
+      { t: 'barrier', x: 1500, y: 1310 }, { t: 'flag', x: 1800, y: 1310 },
+      { t: 'sign', x: 1600, y: 1010, text: { ar: 'الترسانة', en: 'SHIPYARD', ru: 'СУДОВЕРФЬ' } },
+      { t: 'bollard', x: 1260, y: 1310 }, { t: 'bollard', x: 2060, y: 1310 },
+      { t: 'billboard', x: 2600, y: 620, w: 300, h: 150, ad: 6 }
+    ]
+  });
+
+  /* ---------- 25. العامرية : the district itself ----------
+     The big western one, and the last of the set: a main road with a bus on
+     it, blocks either side over workshops, a market stretch, and the wide
+     open crossroads at the east end. */
+  ARENA.MAPS.push({
+    id: 'amreya',
+    theme: 'amreya',
+    name: { ar: 'العامرية', en: 'Amreya', ru: 'Амрея' },
+    sub: { ar: 'الشارع الرئيسي والورش', en: 'The main road and the workshops', ru: 'Главная улица' },
+    world: { w: 3400, h: 1640 },
+    groundY: 1310,
+    solids: [
+      R(-200, 1310, 3800, 400, 'road'),
+      R(120, 1040, 300, 270, 'building'), R(520, 1140, 280, 170, 'building'),
+      R(900, 1040, 300, 270, 'building'), R(1300, 1140, 280, 170, 'building'),
+      R(1680, 1040, 300, 270, 'building'), R(2080, 1140, 280, 170, 'building'),
+      R(2460, 1040, 300, 270, 'building'), R(2860, 1140, 280, 170, 'building'),
+      R(120, 880, 300, 24, 'ledge'), R(900, 880, 300, 24, 'ledge'),
+      R(1680, 880, 300, 24, 'ledge'), R(2460, 880, 300, 24, 'ledge'),
+      // workshop roofs, a market canopy row, and the crossroads platforms
+      R(520, 1020, 280, 20, 'platform'), R(1300, 1020, 280, 20, 'platform'),
+      R(2080, 1020, 280, 20, 'platform'), R(2860, 1020, 280, 20, 'platform'),
+      R(760, 1220, 200, 16, 'awning', { oneWay: true, color: '#c0392b' }),
+      R(1900, 1220, 200, 16, 'awning', { oneWay: true, color: '#1e8449' }),
+      R(1000, 800, 220, 22, 'platform'), R(2000, 780, 220, 22, 'platform')
+    ],
+    spawns: [
+      { x: 260, y: 1310 }, { x: 700, y: 1310 }, { x: 1140, y: 1310 }, { x: 1580, y: 1310 },
+      { x: 2020, y: 1310 }, { x: 2460, y: 1310 }, { x: 2900, y: 1310 }, { x: 1060, y: 800 }
+    ],
+    pickups: [
+      { x: 260, y: 1040, kind: 'rifle' }, { x: 700, y: 1310, kind: 'health' },
+      { x: 1140, y: 1040, kind: 'smg' }, { x: 1580, y: 1310, kind: 'shotgun' },
+      { x: 2020, y: 1040, kind: 'health' }, { x: 2460, y: 1310, kind: 'sniper' },
+      { x: 2900, y: 1040, kind: 'grenade' }, { x: 1060, y: 800, kind: 'rocket' },
+      { x: 2060, y: 780, kind: 'health' }, { x: 1800, y: 1310, kind: 'grenade' }
+    ],
+    props: [
+      { t: 'tram', x: 1500, y: 1310 },
+      { t: 'stall', x: 800, y: 1310 }, { t: 'stall', x: 1940, y: 1310 },
+      { t: 'cart', x: 1200, y: 1310 }, { t: 'crate', x: 2400, y: 1310 },
+      { t: 'sign', x: 1600, y: 1010, text: { ar: 'العامرية', en: 'AMREYA', ru: 'АМРЕЯ' } },
+      { t: 'lamp', x: 600, y: 1310 }, { t: 'lamp', x: 1800, y: 1310 }, { t: 'lamp', x: 3000, y: 1310 },
+      { t: 'laundry', x: 1000, y: 1040, w: 200 }, { t: 'dish', x: 200, y: 880 },
+      { t: 'kioskSign', x: 2600, y: 1300, text: { ar: 'ورشة سيارات', en: 'GARAGE', ru: 'ГАРАЖ' } },
+      { t: 'billboard', x: 2800, y: 640, w: 300, h: 150, ad: 1 }
+    ]
+  });
+
+})();
+
+</script>
+<script>
 /* ==== src/cover.js ==== */
 /* ============================================================
    ALEX MILITIA - cover as world geometry (step 5, verdict 53)
@@ -10389,6 +10858,64 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     sea: null, haze: 'rgba(244,220,180,0.18)', skyline: 'oldtown', facade: 'oldtown'
   });
 
+  /* ---- the districts he named: each one gets its own light ----
+     attarin is the old spice market: warm stone, low sun down the lane.
+     bahari is the harbour: cool, bright, high haze off the water.
+     ashgab and talaat are both housing, told apart by dust and by clean:
+     ashgab is dusty and warm, talaat is a paler, newer, emptier blue.
+     kilo21 and amreya are road districts, hazy and flat.
+     zeraeyeen is the only green one.
+     sofon is the yard: grey steel and a cold sky. */
+  add('attarin', {
+    sky: ['#e2b985', '#f1d3a6', '#dcc6a2'], sun: { x: 0.34, y: 0.2, r: 78, c: '#fff0c6' },
+    far: '#a08268', mid: '#87684f', ground: '#6b5541', road: '#5b4837',
+    sea: null, haze: 'rgba(245,222,185,0.2)', skyline: 'oldtown', facade: 'oldtown'
+  });
+  add('bahari', {
+    sky: ['#5fb6d8', '#a8d8ea', '#e8e2c8'], sun: { x: 0.8, y: 0.15, r: 64, c: '#fffaea' },
+    far: '#8fa6b4', mid: '#7d94a2', ground: '#8c8578', road: '#7a7468',
+    /* NO SEA BAND. A theme with a sea paints water across the whole width
+       behind the street, which is right for the corniche and wrong for a quay:
+       it turned بحري into a fight on a raft in open water. The harbour here is
+       the water body in the map itself, at the east edge. */
+    sea: null, haze: 'rgba(255,252,235,0.26)', skyline: 'harbour'
+  });
+  add('ashgab', {
+    sky: ['#d9b487', '#eccfa8', '#d8c6a8'], sun: { x: 0.6, y: 0.2, r: 76, c: '#ffefc8' },
+    far: '#9c8470', mid: '#846b58', ground: '#6f5c4a', road: '#5f4f40',
+    sea: null, haze: 'rgba(240,220,190,0.2)', skyline: 'blocks'
+  });
+  add('talaat', {
+    sky: ['#8ec6dd', '#c2e0e9', '#eee4c9'], sun: { x: 0.28, y: 0.17, r: 66, c: '#fffbe8' },
+    far: '#9aa9ac', mid: '#88979a', ground: '#8f8a7c', road: '#7d786c',
+    sea: null, haze: 'rgba(240,246,240,0.22)', skyline: 'blocks'
+  });
+  add('kilo21', {
+    sky: ['#e6c79b', '#f0dcc0', '#e0d0b4'], sun: { x: 0.72, y: 0.18, r: 72, c: '#fff2d2' },
+    far: '#a89a86', mid: '#8f8271', ground: '#7d7263', road: '#6b6255',
+    sea: null, haze: 'rgba(246,232,205,0.24)', skyline: 'shops'
+  });
+  add('zeraeyeen', {
+    sky: ['#8dc4d6', '#c3e0e0', '#e8dfc0'], sun: { x: 0.5, y: 0.16, r: 68, c: '#fffbe4' },
+    far: '#8fa48a', mid: '#7d9276', ground: '#7f8a68', road: '#6d7658',
+    sea: null, haze: 'rgba(235,244,225,0.2)', skyline: 'lowblocks'
+  });
+  add('abuyoussef', {
+    sky: ['#dfb887', '#efd2ab', '#d9c6a6'], sun: { x: 0.42, y: 0.19, r: 74, c: '#fff0cc' },
+    far: '#9d8269', mid: '#846a55', ground: '#6d5947', road: '#5c4c3d',
+    sea: null, haze: 'rgba(243,225,196,0.2)', skyline: 'mosque'
+  });
+  add('sofon', {
+    sky: ['#9fb6c4', '#c3d3da', '#dfdccd'], sun: { x: 0.66, y: 0.16, r: 62, c: '#fdfbf0' },
+    far: '#8794a0', mid: '#74808c', ground: '#787a76', road: '#686a66',
+    sea: null, haze: 'rgba(235,240,244,0.22)', skyline: 'harbour'
+  });
+  add('amreya', {
+    sky: ['#e4bd8c', '#f1d6b2', '#ddc9ac'], sun: { x: 0.56, y: 0.18, r: 74, c: '#fff1cf' },
+    far: '#a48b72', mid: '#8a715c', ground: '#74604c', road: '#63523f',
+    sea: null, haze: 'rgba(244,226,198,0.22)', skyline: 'shops'
+  });
+
   /* ---------------- extra skyline styles ---------------- */
   var baseMakeSkyline = ART.makeSkyline;
 
@@ -11389,7 +11916,18 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     agami:        { dir: -1, key: 'rgba(255,190,132,0.44)', fill: 'rgba(32,44,80,0.50)', shadow: 0.34, grade: 'rgba(255,180,125,0.10)', sky: 'sunset', sun: 0.88 },
     // المنشية: a low warm sun down the street, so the old stone reads warm and
     // the memorial has a long shadow across the square
-    manshiya:     { dir: 1, key: 'rgba(255,200,140,0.42)', fill: 'rgba(44,44,70,0.44)', shadow: 0.30, grade: 'rgba(250,190,130,0.10)', sky: 'sunset', sun: 0.80 }
+    manshiya:     { dir: 1, key: 'rgba(255,200,140,0.42)', fill: 'rgba(44,44,70,0.44)', shadow: 0.30, grade: 'rgba(250,190,130,0.10)', sky: 'sunset', sun: 0.80 },
+    // the districts he named: the two old dense ones keep the low warm sun,
+    // the western housing is flat daylight, the yard is cold
+    attarin:      { dir: 1, key: 'rgba(255,204,146,0.40)', fill: 'rgba(48,46,72,0.44)', shadow: 0.30, grade: 'rgba(250,195,140,0.10)', sky: 'sunset', sun: 0.78 },
+    bahari:       { dir: -1, key: 'rgba(255,238,200,0.42)', fill: 'rgba(56,92,124,0.40)', shadow: 0.24, grade: 'rgba(255,240,215,0.08)', sky: 'day',    sun: 0.52 },
+    ashgab:       { dir: 1, key: 'rgba(255,214,160,0.38)', fill: 'rgba(54,54,78,0.44)', shadow: 0.30, grade: 'rgba(250,205,155,0.09)', sky: 'day',    sun: 0.58 },
+    talaat:       { dir: -1, key: 'rgba(255,244,214,0.36)', fill: 'rgba(72,104,138,0.36)', shadow: 0.22, grade: 'rgba(255,242,220,0.07)', sky: 'day',    sun: 0.48 },
+    kilo21:       { dir: 1, key: 'rgba(255,224,178,0.40)', fill: 'rgba(70,64,74,0.38)', shadow: 0.28, grade: 'rgba(255,215,170,0.09)', sky: 'day',    sun: 0.60 },
+    zeraeyeen:    { dir: -1, key: 'rgba(255,246,214,0.36)', fill: 'rgba(64,96,96,0.36)', shadow: 0.24, grade: 'rgba(245,248,215,0.08)', sky: 'day',    sun: 0.50 },
+    abuyoussef:   { dir: 1, key: 'rgba(255,208,152,0.40)', fill: 'rgba(50,50,76,0.44)', shadow: 0.30, grade: 'rgba(250,200,150,0.09)', sky: 'day',    sun: 0.56 },
+    sofon:        { dir: -1, key: 'rgba(232,240,246,0.34)', fill: 'rgba(60,80,100,0.42)', shadow: 0.26, grade: 'rgba(215,228,238,0.08)', sky: 'day',    sun: 0.44 },
+    amreya:       { dir: 1, key: 'rgba(255,218,168,0.40)', fill: 'rgba(58,54,74,0.42)', shadow: 0.28, grade: 'rgba(252,208,160,0.09)', sky: 'day',    sun: 0.58 }
   };
 
   for (var _ek in LIGHT) ENABLED[_ek] = true;
@@ -11427,7 +11965,12 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       abuqir: 'rgba(255,220,180,0.14)', karmouz: 'rgba(250,205,150,0.16)',
       bashayer: 'rgba(215,235,255,0.10)', seyouf: 'rgba(255,205,155,0.16)',
       awad: 'rgba(215,240,255,0.14)', abusuleiman: 'rgba(255,175,120,0.18)',
-      agami: 'rgba(255,160,105,0.20)'
+      agami: 'rgba(255,160,105,0.20)',
+      attarin: 'rgba(255,180,125,0.18)', bahari: 'rgba(200,235,255,0.16)',
+      ashgab: 'rgba(255,205,150,0.18)', talaat: 'rgba(210,238,255,0.14)',
+      kilo21: 'rgba(255,215,165,0.18)', zeraeyeen: 'rgba(225,245,225,0.14)',
+      abuyoussef: 'rgba(255,190,140,0.18)', sofon: 'rgba(210,225,238,0.14)',
+      amreya: 'rgba(255,200,150,0.18)'
     };
     var tint = TINT[theme];
     if (tint) { x.fillStyle = tint; x.fillRect(0, 0, w, h); }
@@ -16200,6 +16743,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
      once into an offscreen canvas at load; every frame is then one drawImage.
      Animated pieces (water, palms, flags) stay live. */
   var bakeCache = { key: null, canvas: null };
+  var vignetteCache = null;
   var ANIMATED_PROPS = { palm: 1, flag: 1, tram: 1, monument: 1,
     // the square's furniture has to draw AFTER the memorial, or the prop's
     // transparent PNG swallows anything standing on the terrace in front of it
@@ -17789,10 +18333,16 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, cam.w, cam.h);
     }
-    var vg = ctx.createRadialGradient(cam.w / 2, cam.h / 2, cam.h * 0.35, cam.w / 2, cam.h / 2, cam.h * 0.95);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(0,0,0,0.34)');
-    ctx.fillStyle = vg;
+    /* the vignette depends on nothing but the view size, so it is built once and
+       kept. It used to be a fresh radial gradient every frame - a canvas object
+       allocated and thrown away sixty times a second in the render path. */
+    if (!vignetteCache || vignetteCache.w !== cam.w || vignetteCache.h !== cam.h) {
+      var vg = ctx.createRadialGradient(cam.w / 2, cam.h / 2, cam.h * 0.35, cam.w / 2, cam.h / 2, cam.h * 0.95);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, 'rgba(0,0,0,0.34)');
+      vignetteCache = { w: cam.w, h: cam.h, g: vg };
+    }
+    ctx.fillStyle = vignetteCache.g;
     ctx.fillRect(0, 0, cam.w, cam.h);
   }
 
