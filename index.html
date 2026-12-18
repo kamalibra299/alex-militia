@@ -16229,6 +16229,21 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         ctx.translate(shud, q * q * bso.h * 0.10);
         ctx.globalAlpha = wfade;
         // cracks first, under the hole, running out into the render
+        /* THE SURFACE. The round lands on a roller shutter, and a crack in a
+           metal shutter lives in the shutter. The shopfront band is the base
+           of the unit, drawn by the art at min(56, h*0.28) tall starting at
+           x+3; the cracks are clipped to that face, so none of them runs up
+           over the sign or down onto the pavement. A hit higher up the wall
+           is on the plaster, not the shutter, and keeps the whole face. */
+        var shopH = Math.min(56, bso.h * 0.28);
+        var shutY = bso.y + bso.h - shopH;
+        var onShutter = wy > shutY;
+        ctx.save();
+        if (onShutter) {
+          ctx.beginPath();
+          ctx.rect(bso.x + 3, shutY + 2, bso.w - 6, shopH - 7);
+          ctx.clip();
+        }
         /* a crack has a direction, a taper and a kink: it runs where the
            material gave way, not straight across it like a pen line */
         for (var wk = 0; wk < 5; wk++) {
@@ -16243,6 +16258,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
           ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(34,27,21,0.45)';
           ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(wa + 0.9) * wl * 0.22, my + Math.sin(wa + 0.9) * wl * 0.22); ctx.stroke();
         }
+        ctx.restore();
         // the hole: an irregular opening, not a disc
         var wp = [];
         for (var wj = 0; wj < 9; wj++) {
