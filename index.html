@@ -6714,8 +6714,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var face = p.face || (Math.cos(p.aim) >= 0 ? 1 : -1);
     var aL = face < 0 ? Math.PI - p.aim : p.aim;      // the aim in the model's space
     var cx = p.x + p.w / 2, cy = p.y + p.h;
-    var hx = 0.06 * H + Math.cos(aL) * 0.34 * H;      // the near shoulder, then the hand
-    var hy = -0.66 * H + Math.sin(aL) * 0.34 * H;
+    var hx = 0.06 * H + Math.cos(aL) * 0.22 * H;   // must match the hold in char.js      // the near shoulder, then the hand
+    var hy = -0.66 * H + Math.sin(aL) * 0.22 * H + 0.03 * H;   // the hold's drop, matched
     // the five long-gun families own their barrel length: the tip of the shape
     // that was actually drawn, so flash and round leave the same point
     var item = globalThis.ARSENAL && ARSENAL.byId && ARSENAL.byId[p.weapon];
@@ -7247,6 +7247,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   var COLLAPSE_QUIET = 0.5;      // seconds of held breath
   var COLLAPSE_FALL = 1.2;       // the mass coming down
   var COLLAPSE_BUDGET = 64;      // dust, per building, total
+  var CHUNK_N = 18;              // falling pieces, per building, fixed
 
   function startCollapse(s, so, hx, hy) {
     if (so.breakAt !== undefined) return;
@@ -7262,7 +7263,26 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       if (pp.x >= so.x - 40 && pp.x <= so.x + so.w + 40 && pp.y >= so.y - 80 && pp.y <= so.y + so.h + 20) pp.hidden = true;
     }
     s.breaks = s.breaks || [];
-    s.breaks.push({ so: so, at: s.time, x: hx, y: hy, dust: 0, fell: false });
+    /* THE MASS COMES APART. A building that shrinks as one rigid shape reads as
+       a lift going down, not a demolition. These are the pieces: a fixed budget
+       of slabs and beams seeded at the wound, thrown out and dropped, each one
+       its own body with a spin, a bounce and a resting place in the pile. Fixed
+       at spawn, never allocated during the fall, so the worst case is known. */
+    var chunks = [];
+    for (var ci = 0; ci < CHUNK_N; ci++) {
+      var cw = rnd(so.w * 0.05, so.w * 0.16);
+      var ch = rnd(so.h * 0.04, so.h * 0.11);
+      chunks.push({
+        x: hx + rnd(-so.w * 0.12, so.w * 0.12),
+        y: hy + rnd(-so.h * 0.10, so.h * 0.10),
+        w: cw, h: ch,
+        vx: rnd(-170, 170) + (hx < so.x + so.w / 2 ? 90 : -90),
+        vy: rnd(-260, -40),
+        rot: rnd(-0.4, 0.4), spin: rnd(-3.4, 3.4),
+        live: false, landed: false, delay: rnd(0, COLLAPSE_FALL * 0.8)
+      });
+    }
+    s.breaks.push({ so: so, at: s.time, x: hx, y: hy, dust: 0, fell: false, chunks: chunks, chunkT: 0 });
     s.events.push({ t: +s.time.toFixed(2), type: 'building-hit', x: Math.round(hx), y: Math.round(hy) });
     // the hit itself: a hard crack and a little grit
     if (globalThis.SFX && SFX.crack) SFX.crack();
@@ -7300,11 +7320,36 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
             size: rnd(5, 12), grav: 90, kind: 'dust' });
         }
       }
+      /* the pieces leave the wall one after another through the fall, so the
+         mass is coming apart rather than switching state */
+      if (age >= COLLAPSE_QUIET && b.chunks) {
+        var gy2 = s.map.groundY || (so.y + so.h);
+        for (var ci2 = 0; ci2 < b.chunks.length; ci2++) {
+          var ch2 = b.chunks[ci2];
+          if (!ch2.live) {
+            if (age - COLLAPSE_QUIET >= ch2.delay) { ch2.live = true; }
+            else continue;
+          }
+          if (ch2.landed) continue;
+          ch2.vy += GRAV * 0.72 * dt;
+          ch2.x += ch2.vx * dt; ch2.y += ch2.vy * dt;
+          ch2.rot += ch2.spin * dt;
+          var floorY = (so.y + so.h) - ch2.h * 0.5;
+          if (ch2.y > floorY) {
+            ch2.y = floorY;
+            if (Math.abs(ch2.vy) > 90) { ch2.vy *= -0.28; ch2.vx *= 0.55; ch2.spin *= 0.5; }
+            else { ch2.vy = 0; ch2.vx *= 0.2; ch2.spin = 0; ch2.landed = true; }
+          }
+        }
+      }
       if (!b.fell && age >= COLLAPSE_QUIET + COLLAPSE_FALL) {
         b.fell = true;
         so.down = true;
         // rubble you can walk over: a low solid at the building's footprint
-        var rub = { x: so.x, y: so.y + so.h - 26, w: so.w, h: 26, type: 'rubble', oneWay: false };
+        /* tall enough to read as a heap at the footprint. At 26 units it was a
+           kerb: the strip showed an empty lot where a building had been. */
+        var rubH = Math.min(so.h * 0.42, 74);
+        var rub = { x: so.x, y: so.y + so.h - rubH, w: so.w, h: rubH, type: 'rubble', oneWay: false };
         s.map.solids.push(rub);
         so.rubble = rub;
         s.events.push({ t: +s.time.toFixed(2), type: 'building-down', x: Math.round(so.x + so.w / 2) });
@@ -13157,11 +13202,20 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         aim = 0.14;
       }
     } else {
-      var handD = 0.34 * H;
-      hand = { x: shNear.x + Math.cos(aim) * handD, y: shNear.y + Math.sin(aim) * handD };
+      /* THE HOLD. The rear hand is on the pistol grip, which is the gun's own
+         origin, and the reach is short enough that the stock comes back to the
+         shoulder - at 0.34H the gun floated a third of a body ahead of the
+         chest with nothing bracing it. The front hand goes out on the
+         handguard, ahead of the receiver, and the far arm reaches to it. */
+      var handD = 0.22 * H;
+      /* and the bore sits at chest height, not chin height: at 0.03H higher the
+         receiver crossed the face at match size, which reads as a man carrying
+         a rifle rather than aiming one */
+      var holdDrop = 0.03 * H;
+      hand = { x: shNear.x + Math.cos(aim) * handD, y: shNear.y + Math.sin(aim) * handD + holdDrop };
       elbow = {
         x: shNear.x + Math.cos(aim) * handD * 0.55 - Math.sin(aim) * 0.030 * H,
-        y: shNear.y + Math.sin(aim) * handD * 0.55 + Math.cos(aim) * 0.030 * H
+        y: shNear.y + Math.sin(aim) * handD * 0.55 + Math.cos(aim) * 0.030 * H + holdDrop * 0.6
       };
       // near-vertical aims push the whole hand (and the weapon with it) out to
       // the side, so the barrel never crosses the face or the chest
@@ -13178,10 +13232,16 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         elbow = { x: elbow.x + mo.x * 0.55, y: elbow.y + mo.y * 0.55 };
       }
       var fs = (pose.farSwing || 0) * H;
-      farHand = { x: hand.x - Math.cos(aim) * 0.060 * H, y: hand.y - Math.sin(aim) * 0.060 * H + 0.014 * H + fs };
+      /* the support hand is ON THE HANDGUARD: ahead of the rear hand along the
+         barrel, not tucked behind it, which is what made the far arm end behind
+         the receiver and read as an arm with nothing to hold */
+      var fwd = 0.26 * H;
+      // the support hand sits UNDER the handguard, not on the bore line, so it
+      // is still visible once the weapon is drawn over it
+      farHand = { x: hand.x + Math.cos(aim) * fwd, y: hand.y + Math.sin(aim) * fwd + 0.075 * H + fs };
       farElbow = {
-        x: shFar.x + (farHand.x - shFar.x) * 0.5 - Math.sin(aim) * 0.020 * H,
-        y: shFar.y + (farHand.y - shFar.y) * 0.5 + 0.035 * H + fs * 0.6
+        x: shFar.x + (farHand.x - shFar.x) * 0.52 - Math.sin(aim) * 0.030 * H,
+        y: shFar.y + (farHand.y - shFar.y) * 0.52 + 0.060 * H + fs * 0.6
       };
     }
 
@@ -13652,8 +13712,11 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     if (!o.noLegs) drawLeg(ctx, S, { x: S.hip.x + 0.042 * H, y: S.hip.y }, S.legN, false, o);
     if (!o.noTorso) drawTorso(ctx, S, o);
     if (!o.noHead) drawHead(ctx, S, o);
-    if (!o.noArms) drawArm(ctx, S.shNear, S.elbow, S.hand, wArm, o, false, true);
 
+    /* THE GUN GOES ON BEFORE THE NEAR ARM. The arm that holds the weapon is the
+       one in front of it in a side view: drawn first, the receiver covered the
+       hand and the grip, and the hold read as a rifle stuck to the chest with
+       nobody holding it. */
     if (typeof o.gun === 'function') {
       ctx.save();
       ctx.translate(S.hand.x, S.hand.y);
@@ -13661,6 +13724,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       o.gun(ctx, H, o.out, o.recoil || 0);
       ctx.restore();
     }
+    if (!o.noArms) drawArm(ctx, S.shNear, S.elbow, S.hand, wArm, o, false, true);
     ctx.restore();
     if (globalThis.CHAR) globalThis.CHAR.last = S;   // last drawn skeleton, for tests
     return S;
@@ -15397,7 +15461,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
   function drawRubble(ctx, so, theme) {
     var th = (globalThis.ART && ART.THEMES && ART.THEMES[theme]) || {};
     var base = so.y + so.h;
-    var h = Math.min(so.h, 30);
+    var h = Math.min(so.h * 0.42, 74);
     ctx.save();
     ctx.fillStyle = th.far || '#a99a86';
     ctx.beginPath();
@@ -15410,6 +15474,20 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     ctx.lineTo(so.x + so.w, base);
     ctx.closePath();
     ctx.fill();
+    // a few slabs standing up out of the heap, so the pile has a silhouette and
+    // not just a top edge
+    ctx.fillStyle = th.near || '#b7a894';
+    for (var st = 0; st < 5; st++) {
+      var sx2 = so.x + so.w * (0.10 + 0.20 * st);
+      var sh2 = h * (0.45 + 0.22 * ((st * 7) % 3));
+      ctx.save();
+      ctx.translate(sx2, base - h * 0.35);
+      ctx.rotate(((st % 3) - 1) * 0.22);
+      ctx.fillRect(-so.w * 0.035, -sh2, so.w * 0.07, sh2);
+      ctx.strokeStyle = 'rgba(20,17,15,0.5)'; ctx.lineWidth = 1;
+      ctx.strokeRect(-so.w * 0.035, -sh2, so.w * 0.07, sh2);
+      ctx.restore();
+    }
     // broken slabs and rebar sticking out of the pile
     ctx.fillStyle = 'rgba(240,228,206,0.55)';
     for (var k = 0; k < 7; k++) {
@@ -16134,6 +16212,30 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         ctx.lineTo(pr.x - Math.cos(ang) * len * 2.2, pr.y - Math.sin(ang) * len * 2.2);
         ctx.stroke();
         ctx.globalAlpha = 1;
+      }
+    }
+
+    // the pieces of a building on its way down, drawn live with the mass
+    if (s.breaks) {
+      for (var bi2 = 0; bi2 < s.breaks.length; bi2++) {
+        var bk = s.breaks[bi2];
+        if (!bk.chunks) continue;
+        var thB = ART.THEMES ? (ART.THEMES[s.map.theme] || {}) : {};
+        for (var cj = 0; cj < bk.chunks.length; cj++) {
+          var ck = bk.chunks[cj];
+          if (!ck.live) continue;
+          ctx.save();
+          ctx.translate(ck.x, ck.y);
+          ctx.rotate(ck.rot);
+          ctx.fillStyle = thB.stone || thB.near || '#9c8f7c';
+          ctx.fillRect(-ck.w / 2, -ck.h / 2, ck.w, ck.h);
+          ctx.fillStyle = 'rgba(0,0,0,0.30)';
+          ctx.fillRect(-ck.w / 2, ck.h / 2 - Math.max(1.5, ck.h * 0.22), ck.w, Math.max(1.5, ck.h * 0.22));
+          ctx.strokeStyle = 'rgba(20,17,15,0.55)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(-ck.w / 2, -ck.h / 2, ck.w, ck.h);
+          ctx.restore();
+        }
       }
     }
 
