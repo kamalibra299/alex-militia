@@ -5531,8 +5531,76 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     return true;
   }
 
+  /* القاهر AT SHOP SIZE.
+     The carried weapon is drawn with three thin gold bands, a five-slot shroud,
+     a crest the size of a fingernail and a 2-unit brake. At the size a shop card
+     gives it - about 84 by 20 CSS px - every one of those turns into a smudge,
+     which is why the most expensive weapon in the shop read as a stubby dark
+     gun with a drum. This is the same weapon drawn for that size: the same
+     silhouette and the same anchors (butt -30, grip -14..-8, shroud 14..36, so
+     the hand and the muzzle still land where the sim thinks they do), with the
+     detail reduced to what survives: one wide gold band, the crest, the ring at
+     the front, and the brake. Nothing is shrunk to fit; the small shapes are
+     removed and the big ones are drawn bigger. */
+  function drawQahirIcon(ctx, H, out, recoil) {
+    var blued = '#2b333d', bluedHi = '#46525f', bluedLo = '#161b21';
+    var gold = '#d8ad2e', goldHi = '#f2d167';
+    var k = H / 60;
+    var lw = Math.max(1.1, 1.5 * k);
+    ctx.save();
+    ctx.translate(-(recoil || 0) * H * 0.07, 0);
+    ctx.translate(11 * k, 0);
+    function slab(x, y, w, h, fill, edge) {
+      ctx.fillStyle = fill;
+      ctx.fillRect(x * k, y * k, w * k, h * k);
+      if (edge !== false) {
+        ctx.strokeStyle = edge || '#0f0d0c';
+        ctx.lineWidth = lw;
+        ctx.strokeRect(x * k + lw * 0.5, y * k + lw * 0.5, w * k - lw, h * k - lw);
+      }
+    }
+    // stock: one block, with the cheek piece as a lighter cap
+    slab(-30, -2, 15, 9, blued);
+    slab(-29, -4, 9, 3, bluedHi, false);
+    // receiver: the long slab the whole weapon is built around
+    slab(-16, -6, 30, 13, blued);
+    slab(-15, -5, 28, 3.5, bluedHi, false);
+    // the gold band and the crest, the two things that say القاهر
+    slab(-7, -5, 5, 11, gold);
+    ctx.fillStyle = goldHi;
+    ctx.strokeStyle = '#0f0d0c';
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(3 * k, -5 * k); ctx.lineTo(9 * k, -1 * k); ctx.lineTo(3 * k, 4 * k); ctx.lineTo(-2 * k, -1 * k);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // magazine: one bold trapezoid under the receiver
+    ctx.fillStyle = blued;
+    ctx.beginPath();
+    ctx.moveTo(-9 * k, 7 * k); ctx.lineTo(-1 * k, 7 * k);
+    ctx.lineTo(-3 * k, 19 * k); ctx.lineTo(-12 * k, 18 * k);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // grip, where the hand goes
+    slab(-15, 7, 7, 9, blued);
+    // shroud and brake
+    slab(14, -4, 22, 8, blued);
+    slab(15, -3.5, 20, 2.5, bluedHi, false);
+    slab(36, -7, 8, 13, blued);
+    slab(37, -6, 6, 3, gold, false);
+    // the sight block first, so the ring stands on it instead of being cut by it
+    slab(3, -7, 13, 5, bluedLo);
+    // the ring at the front: the one gold circle, drawn big enough to read
+    ctx.strokeStyle = '#0f0d0c';
+    ctx.lineWidth = Math.max(0.7, 0.9 * k);
+    ctx.beginPath(); ctx.arc(9 * k, -9 * k, 5.1 * k, 0, 6.3); ctx.stroke();
+    ctx.strokeStyle = goldHi;
+    ctx.lineWidth = Math.max(1.7, 2.2 * k);
+    ctx.beginPath(); ctx.arc(9 * k, -9 * k, 4.0 * k, 0, 6.3); ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
   function draw(ctx, id, H, out, recoil, aim, opts) {
-    if (id === 'qahir') return drawQahir(ctx, H, out, recoil);
+    if (id === 'qahir') return (opts && opts.icon) ? drawQahirIcon(ctx, H, out, recoil) : drawQahir(ctx, H, out, recoil);
     var it = itemOf(opts && opts.item ? opts.item : id);
     var fam = it.fam;
     // a model is drawn by the model builder, not by a family anatomy: the seven
@@ -5579,7 +5647,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var T = 560, tmp = document.createElement('canvas'); tmp.width = T; tmp.height = 200;
     var c = tmp.getContext('2d');
     c.save(); c.translate(T * 0.5, 100); c.scale(2.2, 2.2);
-    draw(c, qid || id, 60, 1.4, 0, 0, { item: it });
+    // the card is ~112 CSS px wide and the big inspection panel is 320, so the
+    // small-size art is only used where the detail would otherwise be lost
+    draw(c, qid || id, 60, 1.4, 0, 0, { item: it, icon: w <= 140 });
     c.restore();
     var d = c.getImageData(0, 0, T, 200).data;
     var x0 = T, x1 = 0, y0 = 200, y1 = 0;
@@ -6121,10 +6191,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   'use strict';
 
   var GRAV = 2400;
-  var RUN = 110;
-  var ACC = 420;
-  var AIR_ACC = 300;
-  var FRIC = 600;
+  var RUN = 200;
+  var ACC = 700;
+  var AIR_ACC = 480;
+  var FRIC = 900;
   var JUMP = 700;
   var JET_ACC = 3500;
   /* THE PACK LIFTS, IT DOES NOT LAUNCH. It used to push with a fixed 3500 and
