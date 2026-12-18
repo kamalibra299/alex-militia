@@ -4788,22 +4788,22 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   // drawing covers above (negative) and below the bore line
   var FAMILY = {
     PISTOL:  { len: 30, thick: 20, grip: 0.30, gripY: 0.10, cal: 1.000, calL: 1.000, span: [-0.70, 1.45] },
-    AR:      { len: 66, thick: 16, grip: 0.16, gripY: 0.30, cal: 0.889, calL: 0.985, span: [-0.74, 1.06] },
-    SMG:     { len: 44, thick: 17, grip: 0.18, gripY: 1.85, cal: 0.871, calL: 0.98, span: [-0.74, 1.24] },
-    SHOTGUN: { len: 58, thick: 23, grip: 0.16, gripY: 0.70, cal: 1.093, calL: 0.985, span: [-0.74, 1.00] },
-    SNIPER:  { len: 100, thick: 12, grip: 0.14, gripY: 0.82, cal: 0.736, calL: 1.00, span: [-0.74, 0.66] },
-    LMG:     { len: 82, thick: 21, grip: 0.14, gripY: 1.95, cal: 0.807, calL: 0.988, span: [-0.80, 1.26] },
-    MINI:    { len: 72, thick: 30, grip: 0.16, gripY: 1.20, cal: 0.980, calL: 0.980, span: [-0.95, 1.35] },
-    BR:      { len: 84, thick: 17, grip: 0.15, gripY: 0.55, cal: 0.900, calL: 1.000, span: [-0.70, 1.00] },
-    BURST:   { len: 60, thick: 18, grip: 0.17, gripY: 0.95, cal: 0.900, calL: 0.990, span: [-0.74, 1.10] },
-    LAUNCHER:{ len: 74, thick: 26, grip: 0.20, gripY: 0.95, cal: 0.980, calL: 0.980, span: [-0.95, 1.30] },
-    FLAME:   { len: 56, thick: 15, grip: 0.22, gripY: 1.55, cal: 0.900, calL: 1.000, span: [-0.80, 1.95] },
+    AR:      { len: 66, thick: 16, grip: 0.245, gripY: 0.30, cal: 0.889, calL: 0.985, span: [-0.74, 1.06] },
+    SMG:     { len: 44, thick: 17, grip: 0.245, gripY: 1.85, cal: 0.871, calL: 0.98, span: [-0.74, 1.24] },
+    SHOTGUN: { len: 58, thick: 23, grip: 0.245, gripY: 0.70, cal: 1.093, calL: 0.985, span: [-0.74, 1.00] },
+    SNIPER:  { len: 100, thick: 12, grip: 0.245, gripY: 0.82, cal: 0.736, calL: 1.00, span: [-0.74, 0.66] },
+    LMG:     { len: 82, thick: 21, grip: 0.245, gripY: 1.95, cal: 0.807, calL: 0.988, span: [-0.80, 1.26] },
+    MINI:    { len: 72, thick: 30, grip: 0.245, gripY: 1.20, cal: 0.980, calL: 0.980, span: [-0.95, 1.35] },
+    BR:      { len: 84, thick: 17, grip: 0.245, gripY: 0.55, cal: 0.900, calL: 1.000, span: [-0.70, 1.00] },
+    BURST:   { len: 60, thick: 18, grip: 0.245, gripY: 0.95, cal: 0.900, calL: 0.990, span: [-0.74, 1.10] },
+    LAUNCHER:{ len: 74, thick: 26, grip: 0.245, gripY: 0.95, cal: 0.980, calL: 0.980, span: [-0.95, 1.30] },
+    FLAME:   { len: 56, thick: 15, grip: 0.245, gripY: 1.55, cal: 0.900, calL: 1.000, span: [-0.80, 1.95] },
     /* three invented families. They sit beside the conventional ones, on the
        same anatomy grid and at the same forty-pixel read: a weapon a player has
        not seen in this shop, that he can still name at card size. */
-    COIL:    { len: 78, thick: 17, grip: 0.16, gripY: 0.85, cal: 0.860, calL: 1.000, span: [-0.90, 1.10] },
-    DOUBLE:  { len: 50, thick: 26, grip: 0.18, gripY: 1.10, cal: 1.000, calL: 0.990, span: [-0.80, 1.10] },
-    RAIL:    { len: 92, thick: 18, grip: 0.15, gripY: 0.90, cal: 0.780, calL: 1.000, span: [-0.90, 1.00] }
+    COIL:    { len: 78, thick: 17, grip: 0.245, gripY: 0.85, cal: 0.860, calL: 1.000, span: [-0.90, 1.10] },
+    DOUBLE:  { len: 50, thick: 26, grip: 0.245, gripY: 1.10, cal: 1.000, calL: 0.990, span: [-0.80, 1.10] },
+    RAIL:    { len: 92, thick: 18, grip: 0.245, gripY: 0.90, cal: 0.780, calL: 1.000, span: [-0.90, 1.00] }
   };
 
   // every weapon that is a long gun, by its actual gameplay role
@@ -4933,12 +4933,45 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     return { x: (1 - b.grip) * b.len * (mul || 1), y: -FAMILY[fam].gripY * b.thick };
   }
 
+  /* WHERE THE HANDS GO.
+     The anchor is the pistol grip, and the art is translated so that the grip
+     lands on the rear hand - that part was always right. What was wrong is
+     where the hand then sat on the BODY: the weapon's butt has to reach the
+     shoulder, so the hand has to sit exactly one butt-length in front of it,
+     and that length is the weapon's own. The support hand goes on the
+     handguard, which is a different fraction for every family, so it is
+     tabulated here rather than guessed at the call site. */
+  var GUARD = { PISTOL: 0.46, AR: 0.63, SMG: 0.67, SHOTGUN: 0.66, SNIPER: 0.62,
+    LMG: 0.60, MINI: 0.58, BR: 0.62, BURST: 0.62, LAUNCHER: 0.58, FLAME: 0.62,
+    COIL: 0.60, DOUBLE: 0.56, RAIL: 0.60 };
+
+  function hold(id, H) {
+    // القاهر is drawn by hand, not from a family: its grip is at -11 and its
+    // stock butt at -30 in its own units, and its shroud runs 14 to 36
+    if (id === 'qahir') {
+      var k = H / 60;
+      // القاهر carries a tall optic block above the bore, so its hand sits
+      // lower than a rifle's: the scope clears his jaw instead of crossing it
+      return { butt: 19 * k, guard: 35 * k, drop: 0.105 * H };
+    }
+    var it = itemOf(id);
+    var fam = it && it.fam;
+    if (!fam || !FAMILY[fam]) return null;
+    var b = body(fam, H);
+    var g = FAMILY[fam].grip;
+    var gd = GUARD[fam] !== undefined ? GUARD[fam] : 0.62;
+    return { butt: g * b.len, guard: Math.max(0.10 * H, (gd - g) * b.len), drop: 0.075 * H };
+  }
+
   function mount(aim, face, H) {
     var s = Math.sin(aim), c = Math.cos(aim);
     var k = 0.08 + 0.55 * Math.abs(s);
     var ax = face * k * H * s * s;
     var ay = -face * k * H * s * c;
-    var push = (0.10 + 0.22 * Math.abs(s)) * H;
+    // at a level aim there is no push at all: the butt has to stay on the
+    // shoulder, and the push only exists to keep the barrel off the face when
+    // he aims up or down
+    var push = (0.02 + 0.30 * Math.abs(s)) * H;
     ax += face * c * push;
     ay += s * push;
     return { x: ax, y: ay, localY: -k * H * s };
@@ -5443,6 +5476,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var k = H / 60;
     ctx.save();
     ctx.translate(-(recoil || 0) * H * 0.07, 0);
+    // THE GRIP IS THE ANCHOR. The pistol grip is drawn at -14..-8, so the art
+    // shifts forward 11 units to put the grip, not the middle of the receiver,
+    // in his hand. Without this the receiver sat on his chin.
+    ctx.translate(11 * k, 0);
     function box(x, y, w, h, fill, edge) {
       ctx.fillStyle = fill;
       ctx.fillRect(x * k, y * k, w * k, h * k);
@@ -5607,6 +5644,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   }
 
   globalThis.GUNART = {
+    hold: hold,
     FAMILY: FAMILY, OF_WEAPON: OF_WEAPON, familyOf: familyOf, draw: draw, icon: icon,
     itemOf: itemOf, hueShift: hueShift, shadeCol: shadeCol, markKit: markKit,
     muzzleOffset: muzzleOffset, muzzleLocal: muzzleLocal, modelMuzzle: modelMuzzle, cardPic: cardPic, mount: mount, PX: PX
@@ -13326,11 +13364,17 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
          shoulder - at 0.34H the gun floated a third of a body ahead of the
          chest with nothing bracing it. The front hand goes out on the
          handguard, ahead of the receiver, and the far arm reaches to it. */
-      var handD = 0.22 * H;
-      /* and the bore sits at chest height, not chin height: at 0.03H higher the
-         receiver crossed the face at match size, which reads as a man carrying
-         a rifle rather than aiming one */
-      var holdDrop = 0.03 * H;
+      /* THE HOLD COMES OFF THE WEAPON, NOT OFF A CONSTANT. The rear hand sits
+         one butt-length in front of the shoulder, so the stock actually lands
+         on the shoulder instead of ending in his chest; and it sits at the top
+         of the chest rather than at the chin, so the head stays clear and you
+         can see his face while he holds it. Both lengths are the weapon's own:
+         a long sniper is not held like a pistol. */
+      // a corpse keeps the old reach: the arm hangs down the body, it does not
+      // stretch forward to a shoulder that is no longer holding anything
+      var holdNow = (globalThis.GUNART && GUNART.hold && !o.noMount) ? GUNART.hold(o.weapon, H) : null;
+      var handD = holdNow ? holdNow.butt : 0.22 * H;
+      var holdDrop = holdNow ? holdNow.drop : 0.03 * H;
       hand = { x: shNear.x + Math.cos(aim) * handD, y: shNear.y + Math.sin(aim) * handD + holdDrop };
       elbow = {
         x: shNear.x + Math.cos(aim) * handD * 0.55 - Math.sin(aim) * 0.030 * H,
@@ -13354,10 +13398,11 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       /* the support hand is ON THE HANDGUARD: ahead of the rear hand along the
          barrel, not tucked behind it, which is what made the far arm end behind
          the receiver and read as an arm with nothing to hold */
-      var fwd = 0.26 * H;
-      // the support hand sits UNDER the handguard, not on the bore line, so it
-      // is still visible once the weapon is drawn over it
-      farHand = { x: hand.x + Math.cos(aim) * fwd, y: hand.y + Math.sin(aim) * fwd + 0.075 * H + fs };
+      // the support hand is on the HANDGUARD, which is the weapon's own
+      // fraction of its length ahead of the grip - not a fixed reach, which put
+      // it on the magazine of a rifle and inside the receiver of القاهر
+      var fwd = holdNow ? holdNow.guard : 0.26 * H;
+      farHand = { x: hand.x + Math.cos(aim) * fwd, y: hand.y + Math.sin(aim) * fwd + 0.060 * H + fs };
       farElbow = {
         x: shFar.x + (farHand.x - shFar.x) * 0.52 - Math.sin(aim) * 0.030 * H,
         y: shFar.y + (farHand.y - shFar.y) * 0.52 + 0.060 * H + fs * 0.6
@@ -13587,14 +13632,18 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
   }
 
   /* ---------------- arms ---------------- */
-  function drawArm(ctx, a, b, c, w, o, back, badge) {
+  /* mode: 'full' (default), 'upper' (the shoulder and the upper arm only, drawn
+     behind the body) or 'fore' (the forearm and the fist only, drawn in front
+     of the weapon so the support hand stays visible) */
+  function drawArm(ctx, a, b, c, w, o, back, badge, mode) {
     var H = o.H, out = o.out;
     var sleeve = back ? shade(o.pal.base, -36) : o.pal.base;
     var glove = back ? shade(o.pal.boot, -8) : shade(o.pal.boot, 22);
-    part(ctx, function () { taper(ctx, a.x, a.y, b.x, b.y, w, w * 0.84); }, sleeve, out);
-    part(ctx, function () { taper(ctx, b.x, b.y, c.x, c.y, w * 0.84, w * 0.68); }, sleeve, out);
+    var fore = mode === 'fore', upper = mode !== 'fore';
+    if (upper) part(ctx, function () { taper(ctx, a.x, a.y, b.x, b.y, w, w * 0.84); }, sleeve, out);
+    if (!fore) part(ctx, function () { taper(ctx, b.x, b.y, c.x, c.y, w * 0.84, w * 0.68); }, sleeve, out);
     // shoulder cap: the joint reads as a shoulder instead of a stick end
-    part(ctx, function () { ctx.arc(a.x, a.y, w * 0.66, 0, 6.3); },
+    if (upper) part(ctx, function () { ctx.arc(a.x, a.y, w * 0.66, 0, 6.3); },
       back ? shade(o.pal.base, -46) : o.pal.light, out * 0.9);
     if (badge) {
       var mx = a.x + (b.x - a.x) * 0.45, my = a.y + (b.y - a.y) * 0.45;
@@ -13825,7 +13874,11 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     ctx.save();
     // the pose table's body bob, applied to the whole fighter
     if (S.bob) ctx.translate(0, S.bob);
-    if (!o.noArms) drawArm(ctx, S.shFar, S.farElbow, S.farHand, wArm * 0.95, o, true);
+    /* the far arm is split: the upper arm is behind the body, the forearm and
+       the fist are drawn AFTER the weapon. Drawn in one piece before it, the
+       support hand was buried under the rifle and the hold read as one hand on
+       the gun at his face. */
+    if (!o.noArms) drawArm(ctx, S.shFar, S.farElbow, S.farHand, wArm * 0.95, o, true, false, 'upper');
     if (!o.noLegs) drawLeg(ctx, S, { x: S.hip.x - 0.042 * H, y: S.hip.y }, S.legF, true, o);
     if (!o.noPack) drawPack(ctx, S, o);
     if (!o.noLegs) drawLeg(ctx, S, { x: S.hip.x + 0.042 * H, y: S.hip.y }, S.legN, false, o);
@@ -13843,6 +13896,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       o.gun(ctx, H, o.out, o.recoil || 0);
       ctx.restore();
     }
+    if (!o.noArms) drawArm(ctx, S.farElbow, S.farHand, S.farHand, wArm * 0.95, o, true, false, 'fore');
     if (!o.noArms) drawArm(ctx, S.shNear, S.elbow, S.hand, wArm, o, false, true);
     ctx.restore();
     if (globalThis.CHAR) globalThis.CHAR.last = S;   // last drawn skeleton, for tests
@@ -14572,6 +14626,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       stance: stance,
       pose: pose,
       aim: aim,
+      weapon: p.weapon,
       air: air,
       jetOn: p.jetOn,
       thrust: (globalThis.CHAR && CHAR.thrustOf) ? CHAR.thrustOf(p) : (p.jetOn ? 1 : 0),
