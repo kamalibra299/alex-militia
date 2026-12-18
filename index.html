@@ -1644,7 +1644,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     /* القاهر: the one weapon in the shop that is not a variant of anything. One
        build, one price, and the highest price in the game. It is not in the
        thousand-model shelf list because it is not one of the thousand. */
-    { id: 'qahir', price: 9000, dmg: 100, rate: 12, range: 88, clsAr: 'تدمير' }
+    { id: 'qahir', price: 6150, dmg: 100, rate: 12, range: 88, clsAr: 'تدمير' }
   ];
   var QAHIR = WEAPONS[WEAPONS.length - 1];
 
@@ -2067,11 +2067,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     grid.appendChild(famRow);
 
     var row = el('div', 'wgrid');
-    /* القاهر is NOT on the shelf. Its code, its art, its sound and its collapse
-       are all in the tree and it can be bought from the card builder, but the
-       pile still reads as a wall with boxes on it, so it does not go on sale
-       until that passes. To put it back: render the card above this row at
-       QAHIR.price, as the first card on the unfiltered shelf. */
+    /* القاهر above the shelf, on its own: one weapon, one build, and the first
+       card a player sees. Only on the unfiltered shelf - under "خارق" or a class
+       filter it would be a lie about what it is. Priced at 6150, the same as the
+       dearest model in the thousand, so a player who could buy the top rifle can
+       buy this one and try it. */
+    if (!WFAM && !WONLY) {
+      var qc = itemCard('weapon', QAHIR.id, t('wp_qahir', 'القاهر'), QAHIR.price, QAHIR);
+      var qtag = el('div', 'wtag qahirtag', t('shQahirTag', 'تدمير'));
+      qc.insertBefore(qtag, qc.firstChild);
+      row.appendChild(qc);
+    }
     list.slice(0, WSHOWN).forEach(function (w) {
       var card = itemCard('weapon', w.id, w.name, w.price, w);
       // what class it is and how many builds it has, on the card and before the
@@ -7419,13 +7425,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
            in the frame, and a demolition that is already clean reads as a
            tidy-up, not as something that just happened. These are long, slow,
            wide, and they hang. */
-        for (var dl = 0; dl < 6; dl++) {
+        for (var dl = 0; dl < 12; dl++) {
           addParticle(s, {
-            x: so.x + rnd(so.w * 0.10, so.w * 0.90), y: so.y + so.h - rnd(0, rubH * 0.9),
-            vx: rnd(-10, 10), vy: rnd(-12, -2),
+            x: so.x + rnd(so.w * 0.04, so.w * 0.96),
+            y: so.y + so.h - rnd(rubH * 0.15, rubH * 1.05),
+            vx: rnd(-8, 8), vy: rnd(-9, -1),
             life: rnd(2.2, 4.2), max: 4.2,
-            color: dl % 3 ? '#b8b0a2' : '#9a9285',
-            size: rnd(11, 18), grav: 2, kind: 'fog' });
+            color: dl % 3 ? '#c6bfb0' : '#a49b8d',
+            size: rnd(13, 22), grav: 1, kind: 'fog' });
         }
         /* the pieces come to rest ON the heap, pulled in from the edges, not in
            a flat row on the street in front of it */
@@ -16625,7 +16632,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         // dust belongs to the collapse, not to the camera: the long-lived puffs
         // are drawn at a third of the density so the road and the sky keep
         // their contrast while the air over the heap is still not clear
-        ctx.globalAlpha = a * (pt.kind === 'fog' ? 0.24 : 0.68);
+        ctx.globalAlpha = a * (pt.kind === 'fog' ? 0.40 : 0.68);
         ctx.drawImage(dsp, pt.x - pt.size, pt.y - pt.size * 0.72, pt.size * 2, pt.size * 1.44);
       } else if (pt.kind === 'smoke') {
         ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, 6.3); ctx.fill();
@@ -24154,6 +24161,17 @@ module.exports = QRCode;
     c2.restore();
   }
 
+  /* THE MODEL'S CLASS IS THE SIM'S FAMILY. One table, used by the match start
+     and by the pick-screen label, so the word on the card and the gun in his
+     hands cannot disagree. */
+  var CLS_SIM = { rifle: 'rifle', smg: 'smg', shotgun: 'shotgun', sniper: 'sniper',
+    lmg: 'lmg', pistol: 'pistol', special: 'br' };
+  function equippedFamily() {
+    var eq = (globalThis.SHOP && SHOP.equippedWeapon) ? SHOP.equippedWeapon() : null;
+    if (!eq) return null;
+    return CLS_SIM[eq.cls] || eq.sim || null;
+  }
+
   function updatePickTags() {
     var w = document.getElementById('wpnTag');
     var c = document.getElementById('castTag');
@@ -24165,7 +24183,12 @@ module.exports = QRCode;
         ' · ' + I18N.t('level') + ' ' + lvNow + ' · ' + tierNow.n + ' · ' +
         (lvNow >= LEVEL_MAX ? I18N.t('upMax') : (xpToNext(pts) + ' ' + I18N.t('xpGain') + ' ' + I18N.t('toNext'))) ;
     }
-    if (w) w.textContent = I18N.t('weaponIs') + ': ' + I18N.t('w_pistol');
+    /* the label said «السلاح: مسدس» on all 28 cards whatever he carried: the
+       word was hardcoded. It now names the family of the model he is holding. */
+    if (w) {
+      var fam = equippedFamily();
+      w.textContent = I18N.t('weaponIs') + ': ' + I18N.t(fam ? ('w_' + fam) : 'w_pistol');
+    }
   }
 
   // one readable block: the focused fighter's four numbers, at a size a thumb
@@ -24708,8 +24731,6 @@ module.exports = QRCode;
        model's id is not a sim weapon, so the sim fell back to a pistol: he drew
        a rifle and the HUD said مسدس, and he shot pistol rounds out of it. The
        model decides the art; its class decides the family the sim runs. */
-    var CLS_SIM = { rifle: 'rifle', smg: 'smg', shotgun: 'shotgun', sniper: 'sniper',
-      lmg: 'lmg', pistol: 'pistol', special: 'br' };
     var startFam = eqW ? (CLS_SIM[eqW.cls] || (eqW.sim || 'rifle')) : null;
     var players = [{
       name: mine.name[S.opts.lang] || mine.name.ar,
