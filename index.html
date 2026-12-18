@@ -3991,7 +3991,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       R(-200, 1300, 1400, 400, 'quay'),
       R(1900, 1300, 1300, 400, 'quay'),
       // docks and boats across the water
-      R(1100, 1200, 380, 34, 'deck'), R(1560, 1200, 380, 34, 'deck'),
+      /* the two harbour docks meet at 1480: an 80px gap between them had
+         nothing under it down to the bottom of the world, so a player or a bot
+         who stepped in fell past the death line and died. */
+      R(1100, 1200, 380, 34, 'deck'), R(1480, 1200, 460, 34, 'deck'),
       R(2200, 1200, 380, 34, 'deck'), R(2660, 1200, 300, 34, 'deck'),
       R(1240, 1060, 220, 26, 'boatdeck'), R(1680, 1080, 200, 26, 'boatdeck'),
       R(2300, 1080, 220, 26, 'boatdeck'),
@@ -8145,6 +8148,38 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
           }
         }
         if (!gaveUpNow) {
+          /* Running from the zone must not run off the world. The flee path
+             picks a side and commands it without ever looking down, and on
+             abuqir that walked bots off the quay into the harbour: past the
+             death line, below the map, dead. It checks the ground ahead now.
+             A wall ahead is not a fall - it is blocked and safe - so only open
+             air with nothing to land on before the death line counts as void. */
+          var voidAhead = function (dd) {
+            var vx2 = bcx + dd * (p.w * 0.85 + 26);
+            if (!boxFree(s.map, vx2 - 2, p.y + 6, 4, p.h - 12)) return false;   // wall: blocked, safe
+            var feet = p.y + p.h, limit = (s.arena ? s.arena.y1 : feet + 160) - feet;
+            for (var gy = 4; gy < limit; gy += 20) {
+              if (!boxFree(s.map, vx2 - 2, feet + gy, 4, 6)) return false;      // something to land on
+            }
+            return true;
+          };
+          if (p.onGround && voidAhead(dir)) {
+            if (!voidAhead(-dir)) {
+              s.events.push({ t: +s.time.toFixed(2), type: 'bot-escape-void', id: p.id,
+                reason: 'the way out was a void', from: dir, to: -dir, d: Math.round(dzz) });
+              dir = -dir; p.fleeDir = dir;
+            } else {
+              /* both sides are a void: standing still inside the zone is a
+                 death too, so it goes up instead of off the edge. */
+              s.events.push({ t: +s.time.toFixed(2), type: 'bot-escape-void', id: p.id,
+                reason: 'both ways out are a void, jet instead', d: Math.round(dzz) });
+              inp.jet = true;
+              inp.mx = 0;
+              inp.aim = 0;
+              p.botFlee = s.time;
+              return;
+            }
+          }
           inp.mx = dir;
           inp.aim = dir > 0 ? 0 : Math.PI;
           if (p.onGround && (Math.abs(p.vx) < 45 || probe(dir) < 4)) {
