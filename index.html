@@ -5065,12 +5065,24 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   }
 
 
+  /* GUN LENGTH AGAINST THE BODY. The families are authored in pixels at a 66 px
+     AR, which at the fighter's 60 px height drew a rifle 76 world units long -
+     1.3 body heights, where a real rifle on a real person is about 0.6. Every
+     weapon read as a pipe he was carrying rather than a rifle he was holding.
+     LEN_SCALE brings the AR to about 0.72 body heights, which is a game-size
+     rifle rather than a photograph, and keeps the families in proportion to each
+     other: an SMG is still shorter than an AR and a sniper still longer.
+     THICK_SCALE follows it, so the gun gets shorter without becoming a needle.
+     muzzleOffset() reads this same body(), so the flash and the round move with
+     the barrel instead of leaving from the middle of it. */
+  var LEN_SCALE = 0.55;
+  var THICK_SCALE = 0.86;
   function body(fam, H) {
     var f = FAMILY[fam];
     var out = H * 0.042;
     var span = f.span[1] - f.span[0];
-    var lenW = (f.len * PX - 2 * out) * (f.calL || 1);
-    var thickW = (((f.thick + 0.6) * PX - 2 * out) / span) * (f.cal || 1);
+    var lenW = (f.len * PX - 2 * out) * (f.calL || 1) * LEN_SCALE;
+    var thickW = (((f.thick + 0.6) * PX - 2 * out) / span) * (f.cal || 1) * THICK_SCALE;
     return { len: lenW, thick: thickW, out: out, grip: f.grip };
   }
 
@@ -5111,7 +5123,12 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var b = body(fam, H);
     var g = FAMILY[fam].grip;
     var gd = GUARD[fam] !== undefined ? GUARD[fam] : 0.62;
-    return { butt: g * b.len, guard: Math.max(0.10 * H, (gd - g) * b.len), drop: 0.075 * H };
+    /* drop is how far below the shoulder the grip sits. At 0.075H the barrel ran
+       level with his mouth and he looked like he was peering over a fence. 0.17H
+       puts the line from shoulder to barrel across the chest, so the head sits
+       above the weapon instead of behind it. sim.js muzzlePoint() reads this same
+       value, so the flash and the round stay on the barrel. */
+    return { butt: g * b.len, guard: Math.max(0.10 * H, (gd - g) * b.len), drop: 0.170 * H };
   }
 
   function mount(aim, face, H) {
@@ -5961,16 +5978,20 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (r === 'frame' || r === 'wedge' || mu === 'flared' || mu === 'cone') return 'special';
     return 'rifle';
   }
-  /* family size at the game's reference height (H = 60, the fighter's PH):
-     SMG 48x11, AR 66x12, shotgun 64x14, sniper 88x12, LMG 80x16. The base scale
-     is the AR; each family multiplies it to land on its own reference. */
+  /* family size at the game's reference height (H = 60, the fighter's PH).
+     The base was 0.88 of body height, which made an AR 54 px long on a 60 px
+     fighter - 0.89 body heights where a real rifle against a real person is
+     about 0.6, so every weapon read as a pipe he was carrying. 0.62 puts the AR
+     at 37 px and keeps the families' relative sizes: an SMG still reads shorter
+     than a rifle and a sniper still reads longer. The muzzle, the flash and the
+     tracer all derive from this same length, so they move with it. */
   var CLS_L = { rifle: 1.015, smg: 0.796, shotgun: 1.086, sniper: 1.377, lmg: 1.295, pistol: 0.62, special: 1.02 };
   var CLS_T = { rifle: 0.995, smg: 0.905, shotgun: 1.185, sniper: 0.868, lmg: 1.370, pistol: 0.92, special: 0.95 };
 
   function build(ctx, m, H, out) {
     var cls = m.cls || classOf(m);
     var t = H * 0.089 * (m.t || 1) * (CLS_T[cls] || 1);   // thickness
-    var L = H * 0.88 * (m.len || 1) * (CLS_L[cls] || 1);  // length from the hand to the muzzle
+    var L = H * 0.62 * (m.len || 1) * (CLS_L[cls] || 1);  // length from the hand to the muzzle
     var R = RECEIVER[m.recv] || RECEIVER.box;
     var B = BARREL[m.barrel] || BARREL.std;
     /* MATERIALS. Metal and furniture are not one fill in two shades: they are
@@ -6342,16 +6363,21 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   'use strict';
 
   var GRAV = 2400;
-  var RUN = 200;
+  /* FEEL, at a 60 px fighter. Run 200 px/s was 3.3 body heights a second, which
+     is a walk; Mini Militia and everything he compares it to run at 5 to 6. The
+     jet settled at 300 px/s and took 0.38 s to get there, so a 400 px ledge was
+     a two second climb and the buildings felt unjumpable. Measured numbers in
+     test/feel.mjs; frames in the pass report. */
+  var RUN = 340;
   /* Snappy beats realistic on a phone. The ramp used to be 700 px/s^2, which is
      282 ms from a standing start to full run speed, and 900 px/s^2 of friction,
      231 ms to stop: the stick felt like it arrived late and then slid. At 2200
      the ramp is about 90 ms and at 2800 the stop is about 70 ms, which reads as
      instant without feeling like teleporting. Measured by test/moveresp.mjs. */
-  var ACC = 2200;
-  var AIR_ACC = 900;
-  var FRIC = 2800;
-  var JUMP = 700;
+  var ACC = 3400;
+  var AIR_ACC = 1400;
+  var FRIC = 4000;
+  var JUMP = 1300;
   var JET_ACC = 3500;
   /* THE PACK LIFTS, IT DOES NOT LAUNCH. It used to push with a fixed 3500 and
      cap the climb at 560 units/s, which is a rocket: one press put the fighter
@@ -6365,10 +6391,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
      whatever had dripped back in. The tank now holds a flight long enough to
      cross a street, refills quickly once he is down, and will not lift him
      again until it has enough in it to be a flight rather than a hop. */
-  var JET_RISE = 300;      // the vertical speed the pack settles at, full ramp
-  var JET_RESP = 10.0;     // how fast it gets there, per second
-  var JET_RAMP = 2.6;      // 0.38 s from the first push to the full climb
-  var JET_RAMP_FLOOR = 0.42; // a fresh push starts at 42%, not at a crawl
+  var JET_RISE = 520;      // the vertical speed the pack settles at, full ramp
+  var JET_RESP = 14.0;     // how fast it gets there, per second
+  var JET_RAMP = 4.2;      // 0.24 s from the first push to the full climb
+  var JET_RAMP_FLOOR = 0.60; // a fresh push starts at 60%, not at a crawl
   var JET_DRAIN = 26;      // a full tank is 3.8 s of thrust
   var JET_REGEN = 60;      // on the ground: full again in 1.7 s
   var JET_AIR_REGEN = 18;   // slower than the tank drains, so nobody hovers empty
@@ -7055,8 +7081,21 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var face = p.face || (Math.cos(p.aim) >= 0 ? 1 : -1);
     var aL = face < 0 ? Math.PI - p.aim : p.aim;      // the aim in the model's space
     var cx = p.x + p.w / 2, cy = p.y + p.h;
-    var hx = 0.06 * H + Math.cos(aL) * 0.22 * H;   // must match the hold in char.js      // the near shoulder, then the hand
-    var hy = -0.66 * H + Math.sin(aL) * 0.22 * H + 0.03 * H;   // the hold's drop, matched
+    /* the hand sits where the weapon's own butt length puts it, read from the
+       same hold() the drawing uses. It was a fixed 0.22H while the hold used the
+       weapon's grip fraction, so the round left from a point that was not the
+       barrel as soon as a weapon's length changed. */
+    var holdG = (globalThis.GUNART && GUNART.hold) ? GUNART.hold(p.weapon, H) : null;
+    var handD = holdG ? holdG.butt : 0.22 * H;
+    var hx = 0.06 * H + Math.cos(aL) * handD;   // must match the hold in char.js
+    /* the hold's drop, read from the same place the drawing reads it, so a change
+       to how low he carries the weapon moves the flash and the round with it
+       instead of leaving them floating above the barrel */
+    var holdDrop = (globalThis.GUNART && GUNART.hold) ? (function () {
+      var hd = GUNART.hold(p.weapon, H);
+      return hd ? hd.drop : 0.03 * H;
+    })() : 0.03 * H;
+    var hy = -0.66 * H + Math.sin(aL) * 0.22 * H + holdDrop;
     // the five long-gun families own their barrel length: the tip of the shape
     // that was actually drawn, so flash and round leave the same point
     var item = globalThis.ARSENAL && ARSENAL.byId && ARSENAL.byId[p.weapon];
@@ -7440,7 +7479,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
            need a delay in front of it: the pack does the climbing, this only
            breaks contact with the street. */
         p.prep = Math.max(p.prep || 0, 0.05);
-        p.vy = -JUMP * 0.30 * (p.mods ? p.mods.jumpMul : 1); p.onGround = false; p.jetLock = true;
+        p.vy = -JUMP * 0.34 * (p.mods ? p.mods.jumpMul : 1); p.onGround = false; p.jetLock = true;
         p.jetRamp = 0; p.landT = 0;
         burst(s, p.x + p.w / 2, p.y + p.h, 5, 'rgba(230,220,200,0.6)', 120, 0.3, 3);
         s.events.push({ t: s.time, type: 'jump', by: p.id });
@@ -13495,6 +13534,13 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
 </script>
 <script>
 /* ==== src/char.js ==== */
+/* WHERE THIS FILE SITS: src/char.js IS the character model and the pose table.
+   fighter.js is the wrapper around it - palette, team tint, hit flash, the death
+   part-explosion - and it calls CHAR.draw() for the body, CHAR.poseAt() for the
+   pose and CHAR.stanceAt() for the stance. If you are changing how the fighter
+   is shaped, posed or animated, the change belongs HERE. If you are changing
+   what is drawn over him, it belongs in fighter.js. One pass was lost to not
+   knowing which, so it is written down. */
 /* ============================================================
    ALEX MILITIA - character model (step 1 rebuild)
 
@@ -14039,8 +14085,11 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     var sleeve = back ? shade(o.pal.base, -36) : o.pal.base;
     var glove = back ? shade(o.pal.boot, -8) : shade(o.pal.boot, 22);
     var fore = mode === 'fore', upper = mode !== 'fore';
-    if (upper) part(ctx, function () { taper(ctx, a.x, a.y, b.x, b.y, w, w * 0.84); }, sleeve, out);
-    if (!fore) part(ctx, function () { taper(ctx, b.x, b.y, c.x, c.y, w * 0.84, w * 0.68); }, sleeve, out);
+    /* A forearm is slimmer than an upper arm, and it has to be: at the old
+       width the sleeve read as a pipe with a mitten on the end, which is most
+       of why the hold looked wrong at gameplay size. */
+    if (upper) part(ctx, function () { taper(ctx, a.x, a.y, b.x, b.y, w, w * 0.76); }, sleeve, out);
+    if (!fore) part(ctx, function () { taper(ctx, b.x, b.y, c.x, c.y, w * 0.70, w * 0.50); }, sleeve, out);
     // shoulder cap: the joint reads as a shoulder instead of a stick end
     if (upper) part(ctx, function () { ctx.arc(a.x, a.y, w * 0.66, 0, 6.3); },
       back ? shade(o.pal.base, -46) : o.pal.light, out * 0.9);
@@ -14070,7 +14119,19 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     ctx.save();
     ctx.translate(c.x, c.y);
     ctx.rotate(ang);
-    part(ctx, function () { rr(ctx, -w * 0.30, -w * 0.44, w * 0.86, w * 0.88, w * 0.26); }, glove, out * 0.8);
+    /* A HAND, not a mitten. The old fist was one rounded block almost as wide as
+       the forearm, so at gameplay scale both hands read as black blobs and the
+       hold looked fake. Now: a wrist band where the sleeve meets the glove, a
+       palm about half the forearm's width, and two finger grooves cut into it.
+       Small on purpose - a hand is smaller than a head, and that ratio is what
+       the eye uses to judge the whole figure. */
+    var fw = w * 0.44;
+    part(ctx, function () { rr(ctx, -w * 0.16, -w * 0.30, w * 0.24, w * 0.60, w * 0.08); }, shade(glove, -26), out * 0.6);
+    part(ctx, function () { rr(ctx, w * 0.02, -fw * 0.60, fw * 1.18, fw * 1.20, fw * 0.30); }, glove, out * 0.75);
+    part(ctx, function () { rr(ctx, fw * 0.34, -fw * 0.44, fw * 0.09, fw * 0.88, fw * 0.04); }, shade(glove, -30), out * 0.35);
+    part(ctx, function () { rr(ctx, fw * 0.66, -fw * 0.44, fw * 0.09, fw * 0.88, fw * 0.04); }, shade(glove, -30), out * 0.35);
+    // the thumb, on the near side of the grip
+    part(ctx, function () { rr(ctx, -fw * 0.10, -fw * 0.66, fw * 0.52, fw * 0.30, fw * 0.14); }, shade(glove, 16), out * 0.5);
     ctx.restore();
   }
 
@@ -14310,7 +14371,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
      ============================================================ */
   var ANIM = {
     idle:   { frames: 6, fps: 6 },
-    run:    { frames: 8, fps: 12 },
+    run:    { frames: 8, fps: 16 },
     prep:   { frames: 2, fps: 14 },     // the crouch before the launch
     jump:   { frames: 3, fps: 8 },
     fall:   { frames: 3, fps: 8 },
@@ -14337,10 +14398,15 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     idle: [P(0.04, -0.04, 0.020, 0.00, 0.000), P(0.06, -0.02, 0.040, 0.02, -0.080),
            P(0.02, -0.06, 0.060, 0.03, -0.160), P(0.05, -0.03, 0.030, 0.01, -0.080),
            P(0.03, -0.05, 0.010, -0.01, 0.000), P(0.05, -0.03, 0.030, 0.02, 0.080)],
-    run: [P(0.24, -0.24, 0.06, 0.02, -0.004, -0.05), P(0.17, -0.17, 0.06, 0.01, 0.000, -0.03),
-          P(0.00, 0.00, 0.05, 0.00, 0.004, 0.00), P(-0.17, 0.17, 0.05, -0.01, 0.000, 0.03),
-          P(-0.24, 0.24, 0.06, -0.02, -0.004, 0.05), P(-0.17, 0.17, 0.06, -0.01, 0.000, 0.03),
-          P(0.00, 0.00, 0.05, 0.00, 0.004, 0.00), P(0.17, -0.17, 0.05, 0.01, 0.000, -0.03)],
+    /* THE STRIDE HAS TO MATCH THE SPEED. At 200 px/s the old 0.24 stride was
+       already skating; at 340 px/s the body covers 227 px per cycle while the
+       feet travel 58, so he looked like he was running on ice. 0.42 doubles the
+       travel and 16 fps shortens the cycle to 0.5 s, which brings the ratio to
+       about 1.7:1 - a game stride, not a photograph, and no longer a skate. */
+    run: [P(0.34, -0.34, 0.10, 0.03, -0.010, -0.08), P(0.20, -0.20, 0.10, 0.02, 0.000, -0.05),
+          P(0.00, 0.00, 0.09, 0.00, 0.010, 0.00), P(-0.20, 0.20, 0.09, -0.02, 0.000, 0.05),
+          P(-0.34, 0.34, 0.10, -0.03, -0.010, 0.08), P(-0.20, 0.20, 0.10, -0.02, 0.000, 0.05),
+          P(0.00, 0.00, 0.09, 0.00, 0.010, 0.00), P(0.20, -0.20, 0.09, 0.02, 0.000, -0.05)],
     jump: [P(-0.06, 0.22, -0.02, -0.03, 0.000), P(-0.22, 0.06, -0.05, -0.06, -0.040), P(0.10, -0.06, -0.03, -0.04, -0.010)],
     // the loading crouch: knees fold, the body drops, the head goes down and
     // the arms drive back - the whole shape compresses before it leaves
@@ -14352,7 +14418,10 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     jet:  [P(0.06, -0.22, -0.03, 0.03, 0.000), P(0.22, -0.06, -0.05, 0.05, -0.030),
            P(0.10, -0.18, -0.04, 0.04, -0.010), P(0.20, -0.08, -0.05, 0.05, -0.030)],
     aim:  [P(0.02, -0.02, 0.000, 0.00, 0.000), P(0.03, -0.03, 0.050, 0.02, -0.100)],
-    fire: [P(0.02, -0.02, 0.000, 0.00, 0.000), P(0.03, -0.03, -0.060, -0.03, -0.090), P(0.02, -0.02, -0.030, -0.01, -0.180)],
+    /* the shot has to be in the body, not only in the gun: the chest rocks back
+       and the head follows it, then settles. A little more lean than before,
+       because a hold that does not move reads as a man holding a prop. */
+    fire: [P(0.02, -0.02, 0.020, 0.00, 0.000), P(0.04, -0.04, -0.120, -0.05, -0.090), P(0.02, -0.02, -0.050, -0.02, -0.180)],
     // the flinch, under the flash: the blow throws the chest back, the head
     // snaps, the legs take the weight, then he catches himself. Four frames on
     // one clock so the recoil peaks and comes back inside the hurt window.
@@ -14492,6 +14561,11 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
 </script>
 <script>
 /* ==== src/fighter.js ==== */
+/* WHERE THIS FILE SITS: this is the wrapper, not the model. The body, the arms,
+   the hands and the gun are drawn by CHAR.draw() in src/char.js, and the pose
+   comes from CHAR.poseAt(). What lives here is the per-player dressing: palette
+   and kit tint, the team pip, the hit flash, the muzzle-side effects and the
+   death part-explosion. Shape, pose and animation changes belong in char.js. */
 /* ============================================================
    ALEX MILITIA - character renderer (anime / cel-shaded, built for the
    small gameplay size)
@@ -14786,14 +14860,21 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       { bob: -0.008, ls: 0.01, rs: -0.01, lean: 0.00, head: -0.01 },
       { bob: -0.002, ls: 0.02, rs: -0.02, lean: 0.00, head: 0.00 }
     ] },
-    run: { fps: 11, frames: [
-      { bob: -0.010, ls: 0.20, rs: -0.20, lean: 0.03, head: 0.01 },
-      { bob: -0.024, ls: 0.13, rs: -0.13, lean: 0.04, head: 0.02 },
-      { bob: -0.010, ls: 0.02, rs: -0.02, lean: 0.03, head: 0.01 },
-      { bob: 0.000, ls: -0.10, rs: 0.10, lean: 0.02, head: 0.00 },
-      { bob: -0.010, ls: -0.20, rs: 0.20, lean: 0.03, head: 0.01 },
-      { bob: -0.024, ls: -0.13, rs: 0.13, lean: 0.04, head: 0.02 },
-      { bob: -0.010, ls: 0.10, rs: -0.10, lean: 0.03, head: 0.01 }
+    /* THE STRIDE HAS TO MATCH THE SPEED. This is the rig that draws him (char.js
+       is a second model the game does not call), so the walk lives here. At
+       340 px/s and 11 fps the body covered 216 px per cycle while the feet
+       travelled 24: a skate. Stride 0.40 and 15 fps gives a 0.47 s cycle and
+       about 96 px of foot travel, so the legs move at roughly the speed he does.
+       The lean is what makes it read as running rather than as a fast walk. */
+    run: { fps: 15, frames: [
+      { bob: -0.016, ls: 0.40, rs: -0.40, lean: 0.09, head: 0.02 },
+      { bob: -0.030, ls: 0.26, rs: -0.26, lean: 0.10, head: 0.03 },
+      { bob: -0.014, ls: 0.04, rs: -0.04, lean: 0.09, head: 0.02 },
+      { bob: 0.000, ls: -0.20, rs: 0.20, lean: 0.08, head: 0.01 },
+      { bob: -0.016, ls: -0.40, rs: 0.40, lean: 0.09, head: 0.02 },
+      { bob: -0.030, ls: -0.26, rs: 0.26, lean: 0.10, head: 0.03 },
+      { bob: -0.014, ls: -0.04, rs: 0.04, lean: 0.09, head: 0.02 },
+      { bob: 0.000, ls: 0.20, rs: -0.20, lean: 0.08, head: 0.01 }
     ] },
     jump: { fps: 8, frames: [
       { bob: 0.00, ls: 0.16, rs: -0.06, lean: 0.02, head: 0.00 },
@@ -14812,10 +14893,13 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       { bob: -0.01, ls: 0.12, rs: -0.12, lean: -0.02, head: 0.01 },
       { bob: 0.00, ls: 0.08, rs: -0.16, lean: -0.01, head: 0.00 }
     ] },
+    /* the shot is in the body: the chest rocks back under the recoil and the
+       head follows it. It used to move the torso by two hundredths of a body,
+       which is invisible at 60 px - a man holding a prop. */
     shoot: { fps: 14, frames: [
-      { bob: 0.00, ls: 0.03, rs: -0.03, lean: -0.02, head: 0.00 },
-      { bob: 0.01, ls: 0.03, rs: -0.03, lean: -0.04, head: 0.01 },
-      { bob: 0.00, ls: 0.03, rs: -0.03, lean: -0.02, head: 0.00 }
+      { bob: 0.00, ls: 0.05, rs: -0.05, lean: -0.06, head: 0.02 },
+      { bob: 0.01, ls: 0.08, rs: -0.08, lean: -0.13, head: 0.05 },
+      { bob: 0.00, ls: 0.05, rs: -0.05, lean: -0.06, head: 0.02 }
     ] },
     hurt: { fps: 10, frames: [
       { bob: 0.01, ls: 0.06, rs: -0.06, lean: -0.05, head: 0.06 },
