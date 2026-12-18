@@ -16327,11 +16327,15 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       }
       ctx.restore();
 
-      // a hazy far shore splits the wide flat band into water and distance
-      var shoreY = horizonY + (groundScreen - horizonY) * 0.33;
+      /* A FAR SHORE BELONGS ON THE WATERLINE. This was drawn a third of the way
+         DOWN the water band, so from a camera above the bay it read as a ridge
+         lying under the surface - the thing main saw on corniche and called a
+         blue film over the city. Land does not sit in the middle of the sea: the
+         two hazy layers now stand ON the horizon, one behind the other. */
+      var shoreY = horizonY + 3;
       var parx = cam.x * 0.12;
       for (var sl = 0; sl < 2; sl++) {
-        var sy = shoreY + sl * (groundScreen - horizonY) * 0.16;
+        var sy = shoreY - sl * Math.min(26, (groundScreen - horizonY) * 0.07);
         var sa = 0.34 - sl * 0.13;
         ctx.save();
         var sg2 = ctx.createLinearGradient(0, sy - 28, 0, sy + 34);
