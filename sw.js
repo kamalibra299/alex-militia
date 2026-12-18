@@ -1,7 +1,11 @@
 // App shell cache. Network first, so a new build is never hidden behind a stale
 // cache - the whole point is that he opens it and gets the current game. The
 // cache only answers when the network does not.
-var CACHE = 'alexmilitia-shell-v2';
+/* THE CACHE NAME IS A BUILD MARKER AND ONLY EVER CLIMBS. It went from v33 back
+   to v2 because a zip carried an older copy of this file, which made the marker
+   meaningless next to the history. If you are reading this in a build that is
+   going out, the number here must be higher than the last one published. */
+var CACHE = 'alexmilitia-shell-v34';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
