@@ -1228,6 +1228,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     wp_lmg:     { ar: 'رشاش تقيل', en: 'LMG', ru: 'Пулемёт' },
     wp_launcher: { ar: 'قاذف', en: 'Launcher', ru: 'Гранатомёт' },
     wp_flamer:  { ar: 'نافور', en: 'Flamer', ru: 'Огнемёт' },
+    wp_qahir:   { ar: 'القاهر', en: 'Al-Qahir', ru: 'Аль-Кахир' },
     sk_default: { ar: 'الأساسي', en: 'Standard', ru: 'Базовый' },
     sk_sand:    { ar: 'رملي', en: 'Sand', ru: 'Песок' },
     sk_sea:     { ar: 'بحر', en: 'Sea', ru: 'Море' },
@@ -1628,6 +1629,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     { id: 'lmg', price: 800, dmg: 58, rate: 84, range: 62 },
     { id: 'launcher', price: 1200, dmg: 96, rate: 26, range: 72 },
     { id: 'flamer', price: 1200, dmg: 78, rate: 66, range: 22 }
+    /* القاهر is NOT on the shelf in this build. Its code, its art, its sound and
+       its collapse are all in the tree, but the destruction still reads as the
+       building sinking away rather than failing, so it does not go on sale
+       until that is fixed and I have reported it. */
   ];
 
   // the ten new characters: three free to try, seven at 800
@@ -5403,7 +5408,70 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     ctx.restore();
   };
 
+  /* القاهر. Not a family and not a kit: one weapon drawn by hand in a few
+     bold shapes - a long blued receiver, a heavy shrouded barrel, a big muzzle
+     brake, a deep magazine - with gold inlay as bands and a crest. The gold is
+     kept under the value of a lit window (#ffe2aa), so it reads as metal in
+     shade rather than as a light source. */
+  function drawQahir(ctx, H, out, recoil) {
+    var blued = '#232a33', bluedHi = '#39434f', bluedLo = '#141a20';
+    var gold = '#c9a227', goldHi = '#e0bd52';
+    var k = H / 60;
+    ctx.save();
+    ctx.translate(-(recoil || 0) * H * 0.07, 0);
+    function box(x, y, w, h, fill, edge) {
+      ctx.fillStyle = fill;
+      ctx.fillRect(x * k, y * k, w * k, h * k);
+      if (edge !== false) {
+        ctx.strokeStyle = out || '#141110';
+        ctx.lineWidth = Math.max(1, 1.1 * k);
+        ctx.strokeRect(x * k + 0.5, y * k + 0.5, w * k - 1, h * k - 1);
+      }
+    }
+    // stock and cheek piece
+    box(-30, -1, 14, 7, blued);
+    box(-30, -4, 10, 4, bluedHi);
+    // receiver: the long slab the whole weapon is built around
+    box(-16, -5, 30, 12, blued);
+    box(-16, -5, 30, 3, bluedHi, false);
+    box(-16, 6, 30, 2, bluedLo, false);
+    // gold inlay: three bands and a crest on the receiver
+    box(-12, -3, 2.2, 8, gold);
+    box(-5, -3, 2.2, 8, gold);
+    box(2, -3, 2.2, 8, gold);
+    ctx.fillStyle = goldHi;
+    ctx.beginPath();
+    ctx.moveTo(7 * k, -2 * k); ctx.lineTo(12 * k, 1 * k); ctx.lineTo(7 * k, 4 * k); ctx.lineTo(3 * k, 1 * k);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = out || '#141110'; ctx.lineWidth = Math.max(1, 1 * k); ctx.stroke();
+    // magazine: deep and curved, the biggest shape under the gun
+    ctx.fillStyle = blued;
+    ctx.beginPath();
+    ctx.moveTo(-9 * k, 7 * k); ctx.lineTo(-1 * k, 7 * k);
+    ctx.lineTo(-3 * k, 20 * k); ctx.lineTo(-12 * k, 19 * k);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = out || '#141110'; ctx.stroke();
+    box(-11, 9, 7, 1.6, gold, false);
+    // barrel shroud and the brake
+    box(14, -4, 22, 8, blued);
+    box(14, -4, 22, 2.4, bluedHi, false);
+    for (var i = 0; i < 5; i++) box(16 + i * 4, -1.6, 2.6, 4, bluedLo, false);
+    box(36, -6, 7, 12, blued);
+    box(36, -6, 7, 2.2, gold, false);
+    box(43, -4.5, 3, 9, bluedLo);
+    // optic: a low, wide sight block with a gold ring
+    box(-4, -10, 12, 5, blued);
+    ctx.strokeStyle = goldHi; ctx.lineWidth = Math.max(1.2, 1.4 * k);
+    ctx.beginPath(); ctx.arc(9 * k, -7.5 * k, 2.6 * k, 0, 6.3); ctx.stroke();
+    // grip
+    box(-14, 7, 6, 9, blued);
+    box(-13.4, 8, 4.6, 1.6, gold, false);
+    ctx.restore();
+    return true;
+  }
+
   function draw(ctx, id, H, out, recoil, aim, opts) {
+    if (id === 'qahir') return drawQahir(ctx, H, out, recoil);
     var it = itemOf(opts && opts.item ? opts.item : id);
     var fam = it.fam;
     // a model is drawn by the model builder, not by a family anatomy: the seven
@@ -5995,8 +6063,17 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   var FRIC = 600;
   var JUMP = 700;
   var JET_ACC = 3500;
+  /* THE PACK LIFTS, IT DOES NOT LAUNCH. It used to push with a fixed 3500 and
+     cap the climb at 560 units/s, which is a rocket: one press put the fighter
+     at the top of the frame before the thumb could steer. Now the thrust pulls
+     his vertical speed TOWARD a target instead of adding to it, so the climb
+     ramps, tops out at a speed he can hold, and stops the moment he lets go. */
+  var JET_RISE = 265;      // the vertical speed the pack settles at, full ramp
+  var JET_RESP = 5.0;      // how fast it gets there, per second
   var JET_DRAIN = 44;
   var JET_REGEN = 36;
+  var JET_AIR_REGEN = 14;   // slower than the tank drains, so nobody hovers empty
+  var JET_COOL = 0.45;      // a beat off the button before the pack starts filling
   // the opening seconds: bots fly and track, but cannot damage a human player
   var WARMUP_LIMIT = 8;
   var JET_MAX = 100;
@@ -6027,6 +6104,16 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       barrel: 0.44,
       speed: 1320, spread: 0.155, reserve: 28, auto: false, pellets: 9,
       kick: 8, tracer: '#ffdca0', len: 5, sound: 'shotgun'
+    },
+    /* القاهر: the top of the ladder and the only weapon that brings a building
+       down. One round, slow, enormous, and it does not stop at a wall - it
+       takes the wall with it. */
+    qahir: {
+      id: 'qahir', slot: 1, dmg: 150, interval: 1.5, mag: 6, reload: 2.6,
+      barrel: 0.58,
+      speed: 3600, spread: 0.003, reserve: Infinity, auto: false, pellets: 1,
+      kick: 16, tracer: '#ffd76a', len: 24, sound: 'qahir',
+      pierce: 8, breaks: true, shake: 14
     },
     sniper: {
       id: 'sniper', slot: 1, dmg: 78, interval: 1.15, mag: 5, reload: 2.2,
@@ -6733,13 +6820,14 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         owner: p.id, team: p.team, kind: w.kind || 'bullet',
         knock: p.mods ? p.mods.knockback : 0, slow: p.mods ? p.mods.slow : false,
         life: w.life || (w.kind === 'rocket' ? 4 : 1.6), w: w, tracer: w.tracer, trail: [],
-        pierce: w.pierce || 0, shieldPierce: !!w.shieldPierce
+        pierce: w.pierce || 0, shieldPierce: !!w.shieldPierce, breaks: !!w.breaks
       });
     }
     // small self kick
     p.vx -= Math.cos(p.aim) * w.kick * 5;
     if (!p.onGround) p.vy -= Math.sin(p.aim) * w.kick * 2;
     if (w.id === 'shotgun' || w.id === 'sniper' || w.id === 'br') s.shake = Math.max(s.shake, 5);
+    if (w.shake) s.shake = Math.max(s.shake, w.shake);
   }
 
   function startReload(s, p) {
@@ -6910,7 +6998,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     p.x += p.vx * dt;
     for (var i = 0; i < solids.length; i++) {
       var so = solids[i];
-      if (so.oneWay) continue;
+      if (so.oneWay || so.down) continue;
       if (overlap(p, so)) {
         if (p.vx > 0) p.x = so.x - p.w;
         else if (p.vx < 0) p.x = so.x + so.w;
@@ -6924,6 +7012,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     p.onGround = false;
     for (var j = 0; j < solids.length; j++) {
       var sq = solids[j];
+      if (sq.down) continue;
       if (!overlap(p, sq)) continue;
       if (sq.oneWay) {
         if (p.vy >= 0 && p.y + p.h - p.vy * dt <= sq.y + 2) {
@@ -6975,6 +7064,9 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       if (Math.abs(p.vx) <= f) p.vx = 0; else p.vx -= Math.sign(p.vx) * f;
     }
     // jetpack / jump
+    /* the flame flag is rebuilt every frame: it used to survive a frame with no
+       fuel, so the pack drew a flame that was not pushing */
+    p.jetOn = false;
     if (inp.jet) {
       if (p.onGround && !p.jetLock) {
         // he crouches before he leaves the ground: 80 ms of loading, then the
@@ -6984,17 +7076,19 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         if (p.prep >= 0.08) {
           // a lift-off, not a cannon shot: the old instant 700 threw the fighter
           // out of the frame before the player could steer
-          p.vy = -JUMP * 0.55 * (p.mods ? p.mods.jumpMul : 1); p.onGround = false; p.jetLock = true;
+          /* the lift-off is a step off the ground, not a cannon shot: the pack
+             does the climbing, and this only breaks contact */
+          p.vy = -JUMP * 0.22 * (p.mods ? p.mods.jumpMul : 1); p.onGround = false; p.jetLock = true;
           p.jetRamp = 0; p.prep = 0; p.landT = 0;
           burst(s, p.x + p.w / 2, p.y + p.h, 5, 'rgba(230,220,200,0.6)', 120, 0.3, 3);
           s.events.push({ t: s.time, type: 'jump', by: p.id });
         }
       } else if (!p.onGround && p.jet > 0) {
-        // the thrust builds over a quarter second so a tap is a hop and a hold
-        // is a climb, and it stops climbing at a speed the camera can follow
-        p.jetRamp = Math.min(1, (p.jetRamp || 0) + dt * 4);
-        p.vy -= JET_ACC * (0.45 + 0.55 * p.jetRamp) * dt;
-        p.vy = Math.max(p.vy, -560);
+        /* the ramp is the feel: 0.55 s to full, and the speed he settles at is
+           held rather than overshot, so a climb is a thing he steers */
+        p.jetRamp = Math.min(1, (p.jetRamp || 0) + dt * 1.8);
+        var vt = -JET_RISE * (0.30 + 0.70 * p.jetRamp);
+        p.vy += (vt - p.vy) * Math.min(1, dt * JET_RESP);
         p.jet = Math.max(0, p.jet - JET_DRAIN * dt);
         p.jetOn = true;
         if (Math.random() < 0.7) {
@@ -7011,11 +7105,34 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       p.jetRamp = 0;
       p.prep = 0;
     }
-    if (p.onGround) p.jet = Math.min(JET_MAX, p.jet + JET_REGEN * (p.mods ? p.mods.jetRegen : 1) * dt);
+    /* THE PACK REFILLS WHENEVER IT IS NOT FIRING, in the air as well as on the
+       ground. On the ground only, a fighter who spent the tank fell, landed,
+       and then stood there for nearly three seconds with the button lit before
+       he could leave the ground again - which is what "he only flies one time"
+       looked like from the phone. Refilling between bursts is the rhythm the
+       whole game is built on: hold, burn, drop, catch yourself, hold again. */
+    /* the pause is what stops a dead tank from hovering: without it the refill
+       and the drain alternate frame by frame at zero fuel and the fighter hangs
+       in the air with nothing left in the pack */
+    if (p.jetOn) p.jetCool = JET_COOL;
+    else p.jetCool = Math.max(0, (p.jetCool || 0) - dt);
+    if (!p.jetOn && p.jetCool <= 0) {
+      var regen = (p.onGround ? JET_REGEN : JET_AIR_REGEN) * (p.mods ? p.mods.jetRegen : 1);
+      p.jet = Math.min(JET_MAX, p.jet + regen * dt);
+    }
+    if (p.onGround) {
+      /* the launch lock is per-flight, not per-press: it exists so the loading
+         crouch runs once instead of every frame, and it used to clear only when
+         the button was released. Held down, the fighter flew once and then
+         stood there with the button lit. */
+      if (p.jetLock && p.jet > JET_MAX * 0.15) p.jetLock = false;
+    }
     if (p.mods && p.mods.regen && p.hurt <= 0) p.hp = Math.min(p.maxHp, p.hp + p.mods.regen * dt);
 
-    // gravity
-    p.vy += GRAV * dt;
+    /* gravity. While the pack is firing it owns the vertical speed outright:
+       the thrust ramps him to a climb he can hold, and adding gravity on top of
+       that cancelled the ramp and left him bouncing on the ground. */
+    if (!p.jetOn) p.vy += GRAV * dt;
     p.vy = Math.min(p.vy, MAX_FALL);
     moveBody(s, p, dt);
 
@@ -7046,14 +7163,20 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     // aim. The fighter faces his aim while he is aiming, and faces the way he
     // runs when the aim stick is idle: before this he only ever faced his last
     // aim, so running left kept him looking right.
-    if (inp.aimExplicit !== false && inp.aim !== null && inp.aim !== undefined && !isNaN(inp.aim)) {
+    /* WHICH WAY THE BODY TURNS.
+       Running wins. A phone player's aim thumb is usually on the stick, and
+       while it was the aim that set the facing, the body never turned: the
+       report was "he does not look any way but one". The aim still aims - the
+       arm and the barrel follow it independently, because they are drawn from
+       p.aim - but the shoulders and the head turn the way he runs, and only
+       fall back to the aim when he is standing still. */
+    var running = Math.abs(p.vx) > 40;
+    if (running) {
+      p.face = p.vx > 0 ? 1 : -1;
+      if (inp.aimExplicit !== false && inp.aim !== null && inp.aim !== undefined && !isNaN(inp.aim)) p.aim = inp.aim;
+    } else if (inp.aimExplicit !== false && inp.aim !== null && inp.aim !== undefined && !isNaN(inp.aim)) {
       p.aim = inp.aim;
       faceFor(p);
-    } else if (Math.abs(p.vx) > 40) {
-      // running without aiming: the body turns the way he runs, even while the
-      // fire button is held down. This used to sit behind the fire check, so a
-      // player firing while running left kept facing right the whole time.
-      p.face = p.vx > 0 ? 1 : -1;
     } else if (inp.fire) {
       // firing from the fire button without aiming: the body turns to the
       // bullets, so the gun and the rounds never point opposite ways
@@ -7093,6 +7216,81 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (p.onGround) p.walkPhase += Math.abs(p.vx) * dt * 0.035;
   }
 
+  /* ---------- القاهر: a building fails ----------
+     Half a second of nothing after the hit, which is the beat that makes it
+     read as structural rather than as an explosion, then the collapse: dust
+     from the wound, the whole mass coming down, a rubble pile that is low
+     enough to walk over. The particle budget is fixed, not scaled by frame
+     rate, so the worst case is known before it happens. */
+  var COLLAPSE_QUIET = 0.5;      // seconds of held breath
+  var COLLAPSE_FALL = 1.2;       // the mass coming down
+  var COLLAPSE_BUDGET = 64;      // dust, per building, total
+
+  function startCollapse(s, so, hx, hy) {
+    if (so.breakAt !== undefined) return;
+    so.breakAt = s.time;
+    so.breakX = hx; so.breakY = hy;
+    // the shop signs, awnings and laundry that belong to this wall go with it;
+    // leaving them hanging in the air is what makes a collapse look like a
+    // deletion instead of a failure
+    var pr2 = s.map.props || [];
+    for (var pi = 0; pi < pr2.length; pi++) {
+      var pp = pr2[pi];
+      if (pp.t === 'monument') continue;
+      if (pp.x >= so.x - 40 && pp.x <= so.x + so.w + 40 && pp.y >= so.y - 80 && pp.y <= so.y + so.h + 20) pp.hidden = true;
+    }
+    s.breaks = s.breaks || [];
+    s.breaks.push({ so: so, at: s.time, x: hx, y: hy, dust: 0, fell: false });
+    s.events.push({ t: +s.time.toFixed(2), type: 'building-hit', x: Math.round(hx), y: Math.round(hy) });
+    // the hit itself: a hard crack and a little grit
+    if (globalThis.SFX && SFX.crack) SFX.crack();
+    for (var i = 0; i < 10; i++) {
+      addParticle(s, { x: hx, y: hy, vx: rnd(-140, 140), vy: rnd(-180, 20),
+        life: rnd(0.3, 0.6), max: 0.6, color: i % 3 ? '#c9c2b4' : '#8e877a',
+        size: rnd(1.6, 3.6), grav: 700, kind: 'dust' });
+    }
+    s.shake = Math.max(s.shake, 9);
+    if (globalThis.RENDER && RENDER.clearBake) RENDER.clearBake();
+  }
+
+  function stepCollapse(s, dt) {
+    if (!s.breaks || !s.breaks.length) return;
+    for (var i = s.breaks.length - 1; i >= 0; i--) {
+      var b = s.breaks[i];
+      var so = b.so;
+      var age = s.time - b.at;
+      if (!b.rang && age >= COLLAPSE_QUIET) {
+        b.rang = true;
+        if (globalThis.SFX && SFX.collapse) SFX.collapse();
+        s.shake = Math.max(s.shake, 22);
+        s.events.push({ t: +s.time.toFixed(2), type: 'building-fall', x: Math.round(so.x + so.w / 2) });
+      }
+      // dust, metered: the budget is spent across the fall, never exceeded
+      if (age >= COLLAPSE_QUIET && b.dust < COLLAPSE_BUDGET) {
+        var want = Math.min(COLLAPSE_BUDGET - b.dust, Math.ceil(28 * dt / COLLAPSE_FALL) + 1);
+        for (var k = 0; k < want; k++) {
+          b.dust++;
+          addParticle(s, {
+            x: so.x + rnd(0, so.w), y: so.y + rnd(so.h * 0.15, so.h),
+            vx: rnd(-70, 70), vy: rnd(-40, 60),
+            life: rnd(0.9, 1.9), max: 1.9,
+            color: k % 4 ? '#bdb6a8' : '#8f887c',
+            size: rnd(5, 12), grav: 90, kind: 'dust' });
+        }
+      }
+      if (!b.fell && age >= COLLAPSE_QUIET + COLLAPSE_FALL) {
+        b.fell = true;
+        so.down = true;
+        // rubble you can walk over: a low solid at the building's footprint
+        var rub = { x: so.x, y: so.y + so.h - 26, w: so.w, h: 26, type: 'rubble', oneWay: false };
+        s.map.solids.push(rub);
+        so.rubble = rub;
+        s.events.push({ t: +s.time.toFixed(2), type: 'building-down', x: Math.round(so.x + so.w / 2) });
+        if (globalThis.RENDER && RENDER.clearBake) RENDER.clearBake();
+      }
+    }
+  }
+
   function stepProjectiles(s, dt) {
     var solids = s.map.solids;
     for (var i = s.projectiles.length - 1; i >= 0; i--) {
@@ -7127,6 +7325,22 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       var nx = pr.x + pr.vx * dt, ny = pr.y + pr.vy * dt;
       // terrain
       var th = rayHit(solids, pr.x, pr.y, nx, ny);
+      /* القاهر stops at the first building it meets and takes it down. This has
+         to happen before the pierce shortcut, or the round - which pierces -
+         would sail through the wall it was meant to bring down. */
+      if (th < 1 && pr.breaks) {
+        var bhx = pr.x + (nx - pr.x) * th, bhy = pr.y + (ny - pr.y) * th;
+        var bs = null;
+        for (var si3 = 0; si3 < solids.length; si3++) {
+          var so3 = solids[si3];
+          if (so3.oneWay || so3.down || so3.breakAt !== undefined) continue;
+          if (bhx >= so3.x - 2 && bhx <= so3.x + so3.w + 2 && bhy >= so3.y - 2 && bhy <= so3.y + so3.h + 2) { bs = so3; break; }
+        }
+        if (bs) startCollapse(s, bs, bhx, bhy);
+        else burst(s, bhx, bhy, 4, '#ffd9a0', 160, 0.25, 2.5);
+        s.projectiles.splice(i, 1);
+        continue;
+      }
       if (th < 1 && pr.pierce > 0) {
         // a piercing round goes through the wall instead of stopping at it: it
         // spends one pierce per wall and keeps its damage, which is the promise
@@ -7137,7 +7351,18 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       }
       if (th < 1) {
         var hx = pr.x + (nx - pr.x) * th, hy = pr.y + (ny - pr.y) * th;
-        if (pr.kind === 'rocket' || pr.kind === 'shell') explode(s, hx, hy, pr.w);
+        if (pr.breaks) {
+          // القاهر does not chip a wall: it takes the building down. Find the
+          // solid at the hit and put it on the collapse clock.
+          var bs = null;
+          for (var si2 = 0; si2 < solids.length; si2++) {
+            var so2 = solids[si2];
+            if (so2.oneWay || so2.down || so2.breakAt !== undefined) continue;
+            if (hx >= so2.x - 2 && hx <= so2.x + so2.w + 2 && hy >= so2.y - 2 && hy <= so2.y + so2.h + 2) { bs = so2; break; }
+          }
+          if (bs) startCollapse(s, bs, hx, hy);
+          else burst(s, hx, hy, 4, '#ffd9a0', 160, 0.25, 2.5);
+        } else if (pr.kind === 'rocket' || pr.kind === 'shell') explode(s, hx, hy, pr.w);
         else burst(s, hx, hy, 4, '#ffd9a0', 160, 0.25, 2.5);
         s.projectiles.splice(i, 1);
         continue;
@@ -7831,6 +8056,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       }
     }
     stepProjectiles(s, dt);
+    stepCollapse(s, dt);
     stepHazards(s, dt);
     stepParticles(s, dt);
     stepPickups(s, dt);
@@ -13020,28 +13246,28 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
 
     if (team === 'red') {
       // twin tanks with a real gap between them: at 1x that gap is the team cue
-      part(ctx, function () { rr(ctx, -0.098 * H, -0.150 * H, 0.062 * H, 0.262 * H, 0.030 * H); }, shade(pal.pack, -18), out);
-      part(ctx, function () { rr(ctx, -0.014 * H, -0.166 * H, 0.062 * H, 0.278 * H, 0.030 * H); }, pal.pack, out);
-      part(ctx, function () { rr(ctx, -0.092 * H, 0.092 * H, 0.048 * H, 0.034 * H, 0.010 * H); }, '#3a4048', out * 0.7);
-      part(ctx, function () { rr(ctx, -0.008 * H, 0.092 * H, 0.048 * H, 0.034 * H, 0.010 * H); }, '#3a4048', out * 0.7);
-      part(ctx, function () { rr(ctx, -0.018 * H, -0.128 * H, 0.028 * H, 0.100 * H, 0.008 * H); }, pal.trim, out * 0.5);
+      part(ctx, function () { rr(ctx, -0.168 * H, -0.150 * H, 0.062 * H, 0.262 * H, 0.030 * H); }, shade(pal.pack, -18), out);
+      part(ctx, function () { rr(ctx, -0.086 * H, -0.166 * H, 0.062 * H, 0.278 * H, 0.030 * H); }, pal.pack, out);
+      part(ctx, function () { rr(ctx, -0.162 * H, 0.092 * H, 0.048 * H, 0.034 * H, 0.010 * H); }, '#3a4048', out * 0.7);
+      part(ctx, function () { rr(ctx, -0.078 * H, 0.092 * H, 0.048 * H, 0.034 * H, 0.010 * H); }, '#3a4048', out * 0.7);
+      part(ctx, function () { rr(ctx, -0.088 * H, -0.128 * H, 0.028 * H, 0.100 * H, 0.008 * H); }, pal.trim, out * 0.5);
     } else if (team === 'gold') {
       // one tank plus a stub wing that breaks the shoulder line
-      part(ctx, function () { rr(ctx, -0.082 * H, -0.150 * H, 0.124 * H, 0.262 * H, 0.034 * H); }, pal.pack, out);
+      part(ctx, function () { rr(ctx, -0.164 * H, -0.150 * H, 0.124 * H, 0.262 * H, 0.034 * H); }, pal.pack, out);
       part(ctx, function () {
-        ctx.moveTo(0.032 * H, -0.140 * H);
-        ctx.lineTo(0.122 * H, -0.070 * H);
-        ctx.lineTo(0.032 * H, -0.004 * H);
+        ctx.moveTo(-0.030 * H, -0.140 * H);
+        ctx.lineTo(-0.140 * H, -0.070 * H);
+        ctx.lineTo(-0.030 * H, -0.004 * H);
         ctx.closePath();
       }, shade(pal.pack, 30), out * 0.85);
-      part(ctx, function () { rr(ctx, -0.062 * H, 0.090 * H, 0.084 * H, 0.034 * H, 0.010 * H); }, '#3a4048', out * 0.7);
-      part(ctx, function () { rr(ctx, -0.062 * H, -0.118 * H, 0.084 * H, 0.036 * H, 0.008 * H); }, pal.trim, out * 0.5);
+      part(ctx, function () { rr(ctx, -0.144 * H, 0.090 * H, 0.084 * H, 0.034 * H, 0.010 * H); }, '#3a4048', out * 0.7);
+      part(ctx, function () { rr(ctx, -0.144 * H, -0.118 * H, 0.084 * H, 0.036 * H, 0.008 * H); }, pal.trim, out * 0.5);
     } else {
       // one wide slab, rounded, with two nozzle cups
-      part(ctx, function () { rr(ctx, -0.086 * H, -0.156 * H, 0.140 * H, 0.252 * H, 0.030 * H); }, pal.pack, out);
-      part(ctx, function () { rr(ctx, -0.074 * H, 0.078 * H, 0.050 * H, 0.036 * H, 0.012 * H); }, '#3a4048', out * 0.7);
-      part(ctx, function () { rr(ctx, -0.016 * H, 0.078 * H, 0.050 * H, 0.036 * H, 0.012 * H); }, '#3a4048', out * 0.7);
-      part(ctx, function () { rr(ctx, -0.074 * H, -0.126 * H, 0.114 * H, 0.038 * H, 0.008 * H); }, pal.trim, out * 0.5);
+      part(ctx, function () { rr(ctx, -0.176 * H, -0.156 * H, 0.156 * H, 0.252 * H, 0.030 * H); }, pal.pack, out);
+      part(ctx, function () { rr(ctx, -0.164 * H, 0.078 * H, 0.050 * H, 0.036 * H, 0.012 * H); }, '#3a4048', out * 0.7);
+      part(ctx, function () { rr(ctx, -0.100 * H, 0.078 * H, 0.050 * H, 0.036 * H, 0.012 * H); }, '#3a4048', out * 0.7);
+      part(ctx, function () { rr(ctx, -0.164 * H, -0.126 * H, 0.130 * H, 0.038 * H, 0.008 * H); }, pal.trim, out * 0.5);
     }
     ctx.restore();
   }
@@ -13216,11 +13442,20 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     // neck
     part(ctx, function () { rr(ctx, -0.040 * H, R * 0.58, 0.080 * H, 0.075 * H, 0.016 * H); }, skinD, out * 0.65);
 
-    // ear on the near side
-    part(ctx, function () { ctx.ellipse(-R * 0.02, R * 0.12, R * 0.19, R * 0.24, 0, 0, 6.3); }, shade(skin, -18), out * 0.6);
+    /* WHICH WAY HE LOOKS. The body is drawn in a side view, so the head has to
+       say "front" on its own: the ear sits at the BACK of the skull, a nose
+       breaks the front edge, and a visor band runs across the front half of the
+       face. Before this the head was a circle with a centred ear, so a mirrored
+       fighter was the same picture and turning around was invisible at match
+       size - the whole reason the body looked like it only ever faced right. */
+    part(ctx, function () { ctx.ellipse(-R * 0.52, R * 0.10, R * 0.18, R * 0.23, 0, 0, 6.3); }, shade(skin, -22), out * 0.6);
+    part(ctx, function () { ctx.ellipse(R * 0.86, R * 0.16, R * 0.17, R * 0.13, 0, 0, 6.3); }, shade(skin, 10), out * 0.55);
 
     // skull
     part(ctx, function () { ctx.arc(0, 0, R, 0, 6.3); }, cel(ctx, -R, R, shade(skin, 26), skin, 0.40), out * 1.05);
+
+    // the visor band, on the front half only
+    part(ctx, function () { rr(ctx, R * 0.02, -R * 0.30, R * 0.80, R * 0.28, R * 0.10); }, 'rgba(26,28,32,0.86)', out * 0.5);
 
     // cheek shadow, clipped to the skull
     ctx.save();
@@ -14071,7 +14306,13 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       }
       ctx.rotate(dAng * ddir);
     }
-    if (face < 0) ctx.scale(-1, 1);
+    /* ONE owner for the flip. It used to be here, inside the body draw, and
+       the body came out identical whichever way he faced: the pose is built
+       from the aim, the aim was mirrored for the flip, and the two cancelled.
+       The render now mirrors the whole fighter in world space (opts.noFlip)
+       and this path leaves the aim alone, so the barrel and the body turn
+       together. */
+    if (face < 0 && !opts.noFlip) ctx.scale(-1, 1);
     var aim = face < 0 ? Math.PI - p.aim : p.aim;
     /* a dead man's arm lies along him. The arm is placed from the aim, so on a
        body rotated on to its side any forward component of the aim points at
@@ -15128,6 +15369,42 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     // transparent PNG swallows anything standing on the terrace in front of it
     bench: 1, stall: 1, scooter: 1, bollard: 1, bin: 1, planter: 1 };   // the bus draws over the bake, so a container behind it stays behind it
 
+  /* the pile a building leaves: a low, broken mass with a few slabs standing
+     out of it, in the building's own stone, dark at the base. Drawn into the
+     bake because it never changes once the dust has settled. */
+  function drawRubble(ctx, so, theme) {
+    var th = (globalThis.ART && ART.THEMES && ART.THEMES[theme]) || {};
+    var base = so.y + so.h;
+    var h = Math.min(so.h, 30);
+    ctx.save();
+    ctx.fillStyle = th.far || '#a99a86';
+    ctx.beginPath();
+    ctx.moveTo(so.x, base);
+    for (var i = 0; i <= 8; i++) {
+      var u = i / 8;
+      var y = base - h * (0.45 + 0.55 * Math.abs(Math.sin(u * 5.2 + so.x * 0.01)));
+      ctx.lineTo(so.x + so.w * u, y);
+    }
+    ctx.lineTo(so.x + so.w, base);
+    ctx.closePath();
+    ctx.fill();
+    // broken slabs and rebar sticking out of the pile
+    ctx.fillStyle = 'rgba(240,228,206,0.55)';
+    for (var k = 0; k < 7; k++) {
+      var bx = so.x + so.w * ((k * 0.137 + 0.06) % 1);
+      var bw = 8 + ((k * 37) % 14);
+      var bh = 3 + ((k * 13) % 5);
+      ctx.save();
+      ctx.translate(bx, base - h * (0.3 + (k % 3) * 0.18));
+      ctx.rotate(((k % 5) - 2) * 0.12);
+      ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+      ctx.restore();
+    }
+    ctx.fillStyle = 'rgba(30,26,22,0.35)';
+    ctx.fillRect(so.x, base - 5, so.w, 5);
+    ctx.restore();
+  }
+
   function bakeKey(s, opts) {
     return s.mapId + '|' + (opts.brand || 'private') + '|' + (opts.lang || 'ar');
   }
@@ -15146,13 +15423,23 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     var i, p;
     for (i = 0; i < props.length; i++) {
       p = props[i];
-      if (ANIMATED_PROPS[p.t]) continue;
+      if (p.hidden || ANIMATED_PROPS[p.t]) continue;
       if (p.t === 'billboard' || p.t === 'sign' || p.t === 'tram') ART.drawProp(c2, p, theme, brand, 0, lang);
     }
-    for (i = 0; i < s.map.solids.length; i++) ART.drawSolid(c2, s.map.solids[i], theme, 0);
+    for (i = 0; i < s.map.solids.length; i++) {
+      var bs = s.map.solids[i];
+      // a building on the collapse clock, or one already down, is not part of
+      // the static bake: it is drawn live while it falls, and its rubble is
+      // drawn here once it has
+      if (bs.breakAt !== undefined) {
+        if (bs.down) drawRubble(c2, bs, theme);
+        continue;
+      }
+      ART.drawSolid(c2, bs, theme, 0);
+    }
     for (i = 0; i < props.length; i++) {
       p = props[i];
-      if (ANIMATED_PROPS[p.t]) continue;
+      if (p.hidden || ANIMATED_PROPS[p.t]) continue;
       if (p.t === 'billboard' || p.t === 'sign' || p.t === 'tram') continue;
       ART.drawProp(c2, p, theme, brand, 0, lang);
     }
@@ -15268,6 +15555,23 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
   }
 
   function drawWorld(ctx, s, cam, t, opts) {
+  /* The fighter turns around here, once, for everything he is made of: the
+     body, the arm, the gun, the muzzle, the pack. Mirroring the canvas about
+     his own centre is the only version of this that cannot disagree with
+     itself, because the pose inside is built from the aim. */
+  function drawFacing(ctx, pl, look, t, opts) {
+    var cx = pl.x + pl.w / 2;
+    var f = pl.face || 1;
+    if (f >= 0) { ART.drawFighter(ctx, pl, look, t, opts); return; }
+    var o2 = { band: opts.band, teamIdx: opts.teamIdx, noFlip: true };
+    ctx.save();
+    ctx.translate(cx, 0);
+    ctx.scale(-1, 1);
+    ctx.translate(-cx, 0);
+    ART.drawFighter(ctx, pl, look, t, o2);
+    ctx.restore();
+  }
+
     opts = opts || {};
     var theme = s.map.theme;
     var lang = opts.lang || 'ar';
@@ -15480,13 +15784,59 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       for (var m0 = 0; m0 < props0.length; m0++) ART.drawProp(ctx, props0[m0], theme, brand, t, lang);
     }
 
+    // a building on its way down: dust first, then the mass sinking and
+    // shearing as it goes, drawn live because the bake cannot move
+    var breaking = s.map.solids || [];
+    for (var bi = 0; bi < breaking.length; bi++) {
+      var bso = breaking[bi];
+      if (bso.breakAt === undefined || bso.down) continue;
+      var bage = s.time - bso.breakAt;
+      var q = Math.max(0, bage - 0.5) / 1.2;
+      q = Math.max(0, Math.min(1, q));
+      // the shudder before it goes, then a fall that accelerates
+      var shud = bage < 0.5 ? Math.sin(bage * 60) * (1 - bage / 0.5) * 3 : 0;
+      /* the base stays and the mass above it tips and comes down, which reads
+         as a structure failing. One rigid sink reads as a deletion. */
+      var drop = q * q * (bso.h * 0.72);
+      var tilt = q * 0.34;
+      var seam = bso.y + bso.h * 0.62;
+      // the base: holds, settles a little
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(bso.x - 6, seam, bso.w + 12, bso.h * 0.38 + 8);
+      ctx.clip();
+      ctx.translate(shud, q * q * bso.h * 0.10);
+      ART.drawSolid(ctx, { x: bso.x, y: bso.y, w: bso.w, h: bso.h, type: bso.type }, theme, t);
+      ctx.restore();
+      // the mass above the seam: tips away from the wound and drops
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(bso.x - 6, bso.y - 14, bso.w + 12, seam - bso.y + 14);
+      ctx.clip();
+      ctx.translate(bso.x + bso.w / 2 + shud, seam);
+      ctx.rotate(tilt * ((bso.breakX || bso.x + bso.w / 2) > bso.x + bso.w / 2 ? 1 : -1));
+      ctx.translate(-(bso.x + bso.w / 2), -seam);
+      ART.drawSolid(ctx, { x: bso.x, y: bso.y + drop, w: bso.w, h: bso.h, type: bso.type }, theme, t);
+      ctx.restore();
+      // the wound: a dark gash where the round went in, for the half second
+      if (bage < 0.6) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - bage / 0.6) * 0.8;
+        ctx.fillStyle = '#1a1614';
+        ctx.beginPath();
+        ctx.ellipse(bso.breakX || (bso.x + bso.w / 2), bso.breakY || bso.y, 10, 8, 0, 0, 6.3);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
     // props that move, on top of the bake. The bus is here rather than in the
     // bake so that it stands in front of whatever the bake put behind it, and
     // so it can be lit for the hour it is actually being drawn at.
     var props = s.map.props || [];
     var env = { night: (globalThis.NIGHT ? NIGHT.darkness(s) : 0) };
     for (var j = 0; j < props.length; j++) {
-      if (ANIMATED_PROPS[props[j].t]) ART.drawProp(ctx, props[j], theme, brand, t, lang, env);
+      if (!props[j].hidden && ANIMATED_PROPS[props[j].t]) ART.drawProp(ctx, props[j], theme, brand, t, lang, env);
     }
 
     // arena barrier (world space, behind the fighters so it never hides them)
@@ -15669,10 +16019,10 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         ctx.translate(pl.x + pl.w / 2, pl.y + pl.h);
         ctx.rotate(downA);
         ctx.translate(-(pl.x + pl.w / 2), -(pl.y + pl.h));
-        ART.drawFighter(ctx, pl, look, t, { band: band, teamIdx: teamIdx });
+        drawFacing(ctx, pl, look, t, { band: band, teamIdx: teamIdx });
         ctx.restore();
       } else {
-        ART.drawFighter(ctx, pl, look, t, { band: band, teamIdx: teamIdx });
+        drawFacing(ctx, pl, look, t, { band: band, teamIdx: teamIdx });
       }
       ctx.globalAlpha = 1;
       // a shield you can see: a bubble around the whole fighter, so a player
@@ -18220,7 +18570,8 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       minigun: { f: 940, d: 0.05, g: 0.26, hp: 1500 },
       flame: { f: 260, d: 0.26, g: 0.26, hp: 120 },
       melee: { f: 1900, d: 0.16, g: 0.30, hp: 900 },
-      slipper: { f: 190, d: 0.09, g: 0.62, hp: 200 }
+      slipper: { f: 190, d: 0.09, g: 0.62, hp: 200 },
+      qahir: { f: 150, d: 0.42, g: 0.85, hp: 220 }
     }[kind] || { f: 600, d: 0.1, g: 0.4, hp: 900 };
 
     var src = ctx.createBufferSource();
@@ -18320,11 +18671,78 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
   function death() { blip(220, 0.25, 'sawtooth', 0.16); setTimeout(function () { blip(140, 0.3, 'sawtooth', 0.12); }, 120); }
   function jetTick() { blip(120 + Math.random() * 40, 0.03, 'sine', 0.05); }
 
+  /* القاهر. The crack is the round arriving; the collapse is two seconds of
+     the ground going, and it is synthesised rather than sampled, so there is no
+     licence to record and no file to fetch. */
+  function crack() {
+    if (!enabled || !ensure()) return;
+    var t = ctx.currentTime;
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(0.18);
+    var hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(1800, t);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.85, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    src.connect(hp); hp.connect(g); g.connect(master);
+    src.start(t); src.stop(t + 0.2);
+  }
+
+  function collapse() {
+    if (!enabled || !ensure()) return;
+    var t = ctx.currentTime;
+    // the mass: a long low rumble that starts under the feet and stays there
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(2.4);
+    var lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(320, t);
+    lp.frequency.exponentialRampToValueAtTime(70, t + 1.8);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(1.0, t + 0.12);
+    g.gain.exponentialRampToValueAtTime(0.18, t + 1.6);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 2.3);
+    src.connect(lp); lp.connect(g); g.connect(master);
+    src.start(t); src.stop(t + 2.4);
+    // the sub that makes it felt rather than heard
+    var o = ctx.createOscillator();
+    var og = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(46, t);
+    o.frequency.exponentialRampToValueAtTime(28, t + 1.4);
+    og.gain.setValueAtTime(0.55, t);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
+    o.connect(og); og.connect(master);
+    o.start(t); o.stop(t + 1.55);
+    // debris: three dry clatters as the pieces land
+    for (var i = 0; i < 3; i++) {
+      (function (delay) {
+        setTimeout(function () {
+          if (!enabled || !ctx) return;
+          var tt = ctx.currentTime;
+          var s2 = ctx.createBufferSource();
+          s2.buffer = noiseBuffer(0.12);
+          var bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 900 + Math.random() * 900;
+          var gg = ctx.createGain();
+          gg.gain.setValueAtTime(0.22, tt);
+          gg.gain.exponentialRampToValueAtTime(0.001, tt + 0.12);
+          s2.connect(bp); bp.connect(gg); gg.connect(master);
+          s2.start(tt); s2.stop(tt + 0.14);
+        }, delay);
+      })(260 + i * 380 + Math.random() * 120);
+    }
+  }
+
   function setEnabled(v) { enabled = !!v; }
 
   globalThis.SFX = {
     resume: resume, shot: shot, boom: boom, hit: hit, reload: reload,
     pickup: pickup, death: death, jetTick: jetTick, setEnabled: setEnabled,
+    crack: crack, collapse: collapse,
     // test hook: what the audio context is actually doing. A silent game on iOS
     // is silent with no error anywhere, so the state has to be readable from
     // outside - see test/audio.mjs.
@@ -20237,7 +20655,20 @@ module.exports = QRCode;
     var bar = c.indexOf('|');
     if (bar < 2 || bar > 4) return false;
     var body = c.slice(bar + 1);
-    if (c.charAt(1) === 'm') return /^[A-Za-z0-9+/=~._-]+$/.test(body);
+    if (c.charAt(1) === 'm') {
+      /* The mini form has no magic number to test, so it is checked by its
+         shape instead: seven tilde-separated fields (ufrag, pwd, fingerprint,
+         setup, mid, port, candidates) with the first six non-empty. A link cut
+         short loses the tail fields, which is exactly what this catches. */
+      // the mini form carries candidates as addr,port,typ,raddr,rport - so
+      // commas, colons and semicolons are part of a valid code
+      if (!/^[A-Za-z0-9+/=~._,:;-]+$/.test(body)) return false;
+      var f = body.split('~');
+      if (f.length < 7) return false;
+      if (!f[0] || !f[1] || !f[2] || !f[4] || !f[5]) return false;
+      if (f[0].length < 4 || f[1].length < 12 || f[2].length < 12) return false;
+      return true;
+    }
     if (!/^[A-Za-z0-9_-]+$/.test(body)) return false;
     // a 'z' code is gzip: the payload has to start with 1f 8b. A link that was
     // cut short still looks like base64, so the magic number is the only cheap
@@ -20326,7 +20757,6 @@ module.exports = QRCode;
 
   function start() {
     apply();
-    patchCopy();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
@@ -25226,7 +25656,13 @@ module.exports = QRCode;
       });
 
       document.getElementById('btn-rtc-copy').addEventListener('click', function () {
-        copyText(rtcBox.value || '', function (ok) { rtcSay(ok ? I18N.t('copied') : I18N.t('copyManual'), !ok); });
+        /* One press, one clipboard write, and it is the LINK. It used to write
+           the raw code and a second handler wrote the link, so the clipboard
+           ended up holding whichever ran last - the code - and the host sent a
+           paste-me blob instead of a tap-me link. */
+        var raw = String(rtcBox.value || '').trim();
+        var text = (globalThis.JOIN && JOIN.looksValid(raw)) ? JOIN.link(raw) : raw;
+        copyText(text, function (ok) { rtcSay(ok ? I18N.t('copied') : I18N.t('copyManual'), !ok); });
       });
       document.getElementById('btn-rtc-paste').addEventListener('click', function () {
         if (navigator.clipboard && navigator.clipboard.readText) {
