@@ -985,6 +985,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     level: { ar: 'المستوى', en: 'Level', ru: 'Уровень' },
     toNext: { ar: 'للمستوى الجاي', en: 'to next level', ru: 'до след. уровня' },
     shMore: { ar: 'شوف أكتر', en: 'show more', ru: 'показать ещё' },
+    shQahirTag: { ar: 'تدمير', en: 'demolition', ru: 'разрушение' },
     xpGain: { ar: 'خبرة النهارده', en: 'experience', ru: 'опыт' },
     controlsScheme: { ar: 'طريقة التحكم', en: 'Control scheme', ru: 'Схема управления' },
     schemePubg: { ar: 'بابجي', en: 'PUBG style', ru: 'Как в PUBG' },
@@ -1639,12 +1640,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     { id: 'smg', price: 500, dmg: 40, rate: 92, range: 44 },
     { id: 'lmg', price: 800, dmg: 58, rate: 84, range: 62 },
     { id: 'launcher', price: 1200, dmg: 96, rate: 26, range: 72 },
-    { id: 'flamer', price: 1200, dmg: 78, rate: 66, range: 22 }
-    /* القاهر is NOT on the shelf in this build. Its code, its art, its sound and
-       its collapse are all in the tree, but the destruction still reads as the
-       building sinking away rather than failing, so it does not go on sale
-       until that is fixed and I have reported it. */
+    { id: 'flamer', price: 1200, dmg: 78, rate: 66, range: 22 },
+    /* القاهر: the one weapon in the shop that is not a variant of anything. One
+       build, one price, and the highest price in the game. It is not in the
+       thousand-model shelf list because it is not one of the thousand. */
+    { id: 'qahir', price: 9000, dmg: 100, rate: 12, range: 88, clsAr: 'تدمير' }
   ];
+  var QAHIR = WEAPONS[WEAPONS.length - 1];
 
   // the ten new characters: three free to try, seven at 800
   var NEW_CHARS = [
@@ -2065,6 +2067,11 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     grid.appendChild(famRow);
 
     var row = el('div', 'wgrid');
+    /* القاهر is NOT on the shelf. Its code, its art, its sound and its collapse
+       are all in the tree and it can be bought from the card builder, but the
+       pile still reads as a wall with boxes on it, so it does not go on sale
+       until that passes. To put it back: render the card above this row at
+       QAHIR.price, as the first card on the unfiltered shelf. */
     list.slice(0, WSHOWN).forEach(function (w) {
       var card = itemCard('weapon', w.id, w.name, w.price, w);
       // what class it is and how many builds it has, on the card and before the
@@ -5523,12 +5530,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   function cardPic(id, w, h, k) {
     var it = itemOf(id);
     var isModel = !!(it.shape && it.shape.recv);
-    if (!it.fam && !isModel) return null;
+    var qid = (id && typeof id === 'object') ? id.id : id;
+    if (!it.fam && !isModel && qid !== 'qahir') return null;
     k = k || 1.5;
     var T = 560, tmp = document.createElement('canvas'); tmp.width = T; tmp.height = 200;
     var c = tmp.getContext('2d');
     c.save(); c.translate(T * 0.5, 100); c.scale(2.2, 2.2);
-    draw(c, id, 60, 1.4, 0, 0, { item: it });
+    draw(c, qid || id, 60, 1.4, 0, 0, { item: it });
     c.restore();
     var d = c.getImageData(0, 0, T, 200).data;
     var x0 = T, x1 = 0, y0 = 200, y1 = 0;
@@ -5554,7 +5562,8 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     var it = itemOf(id);
     var fam = it.fam;
     var isModel = !!(it.shape && it.shape.recv);
-    if (!fam && !isModel) return null;
+    var qid = (id && typeof id === 'object') ? id.id : id;
+    if (!fam && !isModel && qid !== 'qahir') return null;
     var T = 480, H = 60, OUT = 1.4;
     var tmp = document.createElement('canvas');
     tmp.width = T; tmp.height = T;
@@ -5562,7 +5571,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     c.save();
     c.translate(T * 0.18, T * 0.5);
     c.scale(2.2, 2.2);
-    draw(c, id, H, OUT, 0, 0, { item: it });
+    draw(c, qid || id, H, OUT, 0, 0, { item: it });
     c.restore();
     var d = c.getImageData(0, 0, T, T).data;
     var x0 = T, y0 = T, x1 = 0, y1 = 0;
@@ -7249,6 +7258,38 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   var COLLAPSE_BUDGET = 64;      // dust, per building, total
   var CHUNK_N = 18;              // falling pieces, per building, fixed
 
+  /* THE SHAPE OF THE PILE. One profile, made when the building goes down, kept
+     on the solid: the bake draws the heap from it and the falling pieces are
+     dropped onto it, so the top of the rubble in the picture is the top of the
+     rubble a slab lands on. A smooth dome read as a sand dune; a flat top read
+     as a container. This is a lumpy mound with two deep notches in it. */
+  function pileProfile(x0, w, H) {
+    var seed = Math.abs(Math.floor(x0 * 7.3)) % 9973;
+    var pts = [];
+    var N = 14;
+    for (var i = 0; i <= N; i++) {
+      var u = i / N;
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      var r = (seed % 10000) / 10000;
+      var dome = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u))), 0.5);
+      var notch = 1;
+      if (Math.abs(u - 0.30) < 0.05) notch = 0.26;
+      else if (Math.abs(u - 0.66) < 0.045) notch = 0.34;
+      var hh = H * dome * (0.58 + 0.52 * r) * notch;
+      pts.push({ u: u, h: Math.max(H * 0.10, Math.min(H, hh)) });
+    }
+    // the ends taper into the street rather than ending on a cliff
+    pts[0].h = H * 0.12; pts[N].h = H * 0.12;
+    return { h: H, pts: pts };
+  }
+  function pileTop(so, x) {
+    if (!so.pile) return 0;
+    var p = so.pile.pts, n = p.length - 1;
+    var u = Math.max(0, Math.min(1, (x - so.x) / so.w));
+    var f = u * n, i0 = Math.floor(f), i1 = Math.min(n, i0 + 1), fr = f - i0;
+    return p[i0].h * (1 - fr) + p[i1].h * fr;
+  }
+
   function startCollapse(s, so, hx, hy) {
     if (so.breakAt !== undefined) return;
     so.breakAt = s.time;
@@ -7279,17 +7320,37 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         vx: rnd(-170, 170) + (hx < so.x + so.w / 2 ? 90 : -90),
         vy: rnd(-260, -40),
         rot: rnd(-0.4, 0.4), spin: rnd(-3.4, 3.4),
+        // its own tone and its own ragged outline: eighteen identical cream
+        // rectangles read as packing crates, not as a building coming apart
+        tone: ci % 7, jag: [rnd(0.75, 1.15), rnd(0.75, 1.15), rnd(0.75, 1.15), rnd(0.75, 1.15)],
         live: false, landed: false, delay: rnd(0, COLLAPSE_FALL * 0.8)
       });
     }
     s.breaks.push({ so: so, at: s.time, x: hx, y: hy, dust: 0, fell: false, chunks: chunks, chunkT: 0 });
     s.events.push({ t: +s.time.toFixed(2), type: 'building-hit', x: Math.round(hx), y: Math.round(hy) });
-    // the hit itself: a hard crack and a little grit
+    /* THE HIT ITSELF. Ten 2-pixel specks at 0.3 s read as nothing: the strip at
+       the moment of impact showed an untouched shutter. A demolition round
+       landing has to throw a real cloud off the wall, throw sparks, and drop
+       grit, in the first frame it touches. */
     if (globalThis.SFX && SFX.crack) SFX.crack();
-    for (var i = 0; i < 10; i++) {
-      addParticle(s, { x: hx, y: hy, vx: rnd(-140, 140), vy: rnd(-180, 20),
-        life: rnd(0.3, 0.6), max: 0.6, color: i % 3 ? '#c9c2b4' : '#8e877a',
-        size: rnd(1.6, 3.6), grav: 700, kind: 'dust' });
+    for (var i = 0; i < 12; i++) {
+      var sp = rnd(0, 6.28);
+      var sv = rnd(70, 210);
+      addParticle(s, { x: hx + rnd(-8, 8), y: hy + rnd(-8, 8),
+        vx: Math.cos(sp) * sv, vy: Math.sin(sp) * sv * 0.8 - 30,
+        life: rnd(0.40, 0.85), max: 0.85, color: i % 3 ? '#c9c2b4' : '#a89f8e',
+        size: rnd(4.5, 9), grav: 240, kind: 'dust' });
+    }
+    for (var i2 = 0; i2 < 12; i2++) {
+      var sa = rnd(-Math.PI, 0);
+      addParticle(s, { x: hx, y: hy, vx: Math.cos(sa) * rnd(160, 420), vy: Math.sin(sa) * rnd(120, 380),
+        life: rnd(0.10, 0.26), max: 0.26, color: i2 % 3 ? '#ffe9b0' : '#fff8e0',
+        size: rnd(2.5, 4.5), grav: 900, kind: 'spark' });
+    }
+    for (var i3 = 0; i3 < 7; i3++) {
+      addParticle(s, { x: hx + rnd(-12, 12), y: hy + rnd(-12, 12), vx: rnd(-190, 190), vy: rnd(-320, -90),
+        life: rnd(0.7, 1.2), max: 1.2, color: i3 % 2 ? '#a8957c' : '#8d7c66',
+        size: rnd(3, 6), grav: 900, kind: 'debris' });
     }
     s.shake = Math.max(s.shake, 9);
     if (globalThis.RENDER && RENDER.clearBake) RENDER.clearBake();
@@ -7348,10 +7409,38 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
         // rubble you can walk over: a low solid at the building's footprint
         /* tall enough to read as a heap at the footprint. At 26 units it was a
            kerb: the strip showed an empty lot where a building had been. */
-        var rubH = Math.min(so.h * 0.42, 74);
+        var rubH = Math.min(so.h * 0.42, 88);
+        so.pileH = rubH;
+        so.pile = pileProfile(so.x, so.w, rubH);
         var rub = { x: so.x, y: so.y + so.h - rubH, w: so.w, h: rubH, type: 'rubble', oneWay: false };
         s.map.solids.push(rub);
         so.rubble = rub;
+        /* THE AIR DOES NOT CLEAR AT ONCE. By 4 s the old pile had no dust left
+           in the frame, and a demolition that is already clean reads as a
+           tidy-up, not as something that just happened. These are long, slow,
+           wide, and they hang. */
+        for (var dl = 0; dl < 6; dl++) {
+          addParticle(s, {
+            x: so.x + rnd(so.w * 0.10, so.w * 0.90), y: so.y + so.h - rnd(0, rubH * 0.9),
+            vx: rnd(-10, 10), vy: rnd(-12, -2),
+            life: rnd(2.2, 4.2), max: 4.2,
+            color: dl % 3 ? '#b8b0a2' : '#9a9285',
+            size: rnd(11, 18), grav: 2, kind: 'fog' });
+        }
+        /* the pieces come to rest ON the heap, pulled in from the edges, not in
+           a flat row on the street in front of it */
+        if (b.chunks) {
+          var pileBase = so.y + so.h;
+          for (var cj2 = 0; cj2 < b.chunks.length; cj2++) {
+            var c4 = b.chunks[cj2];
+            c4.live = true;
+            var u4 = Math.max(0.10, Math.min(0.90, (c4.x - so.x) / so.w));
+            u4 = 0.5 + (u4 - 0.5) * 0.72;
+            c4.x = so.x + so.w * u4;
+            c4.y = pileBase - pileTop(so, c4.x) - c4.h * 0.42;
+            c4.vy = 0; c4.vx = 0; c4.spin = 0; c4.rot *= 0.45; c4.landed = true;
+          }
+        }
         s.events.push({ t: +s.time.toFixed(2), type: 'building-down', x: Math.round(so.x + so.w / 2) });
         if (globalThis.RENDER && RENDER.clearBake) RENDER.clearBake();
       }
@@ -15455,53 +15544,244 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     // transparent PNG swallows anything standing on the terrace in front of it
     bench: 1, stall: 1, scooter: 1, bollard: 1, bin: 1, planter: 1 };   // the bus draws over the bake, so a container behind it stays behind it
 
-  /* the pile a building leaves: a low, broken mass with a few slabs standing
-     out of it, in the building's own stone, dark at the base. Drawn into the
-     bake because it never changes once the dust has settled. */
+  /* THE PILE. A collapsed building, not a wall with boxes on it. The rules it
+     has to hold, from the frame review: no regular courses (a ruin does not
+     keep a neat brick pattern), mixed tones and sizes (broken brick, grey
+     concrete, dark interior mass, a few pieces much bigger than the rest),
+     darker than the facade it came from, a hollow and a shadow under it so it
+     sits in a ruin instead of on a lit pavement, bent beams, and dust still in
+     the air long after it has settled. The shape comes from the sim's profile,
+     so the pieces land where the drawing says the top of the heap is. */
   function drawRubble(ctx, so, theme) {
-    var th = (globalThis.ART && ART.THEMES && ART.THEMES[theme]) || {};
     var base = so.y + so.h;
-    var h = Math.min(so.h * 0.42, 74);
-    ctx.save();
-    ctx.fillStyle = th.far || '#a99a86';
-    ctx.beginPath();
-    ctx.moveTo(so.x, base);
-    for (var i = 0; i <= 8; i++) {
-      var u = i / 8;
-      var y = base - h * (0.45 + 0.55 * Math.abs(Math.sin(u * 5.2 + so.x * 0.01)));
-      ctx.lineTo(so.x + so.w * u, y);
+    var w = so.w, x0 = so.x;
+    var pile = so.pile;
+    var H = pile ? pile.h : Math.min(so.h * 0.42, 88);
+    var pts = (pile && pile.pts) ? pile.pts : [{ u: 0, h: H * 0.18 }, { u: 0.5, h: H }, { u: 1, h: H * 0.18 }];
+    var i;
+    var seed = Math.abs(Math.floor(x0 * 7.3)) % 9973;
+    function rnd2() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed % 10000) / 10000; }
+    // the rubble palette: the facade's own stone, a shade down, plus the grey
+    // concrete and the dark interior mass that a fallen building is made of
+    var TONE = ['#8a7660', '#7d7166', '#6d6155', '#8b6047', '#5d5245', '#9c8b73', '#726a5e'];
+    function tone() { return TONE[Math.floor(rnd2() * TONE.length) % TONE.length]; }
+    function outline() {
+      ctx.beginPath();
+      ctx.moveTo(x0 - w * 0.04, base);
+      for (var k = 0; k < pts.length; k++) ctx.lineTo(x0 + w * pts[k].u, base - pts[k].h);
+      ctx.lineTo(x0 + w * 1.04, base);
+      ctx.closePath();
     }
-    ctx.lineTo(so.x + so.w, base);
+    function topAt(u) {
+      var n = pts.length - 1, f = Math.max(0, Math.min(1, u)) * n, i0 = Math.floor(f), i1 = Math.min(n, i0 + 1), fr = f - i0;
+      return pts[i0].h * (1 - fr) + pts[i1].h * fr;
+    }
+    ctx.save();
+    // the shadow it throws, and the hollow underneath: the dark gap is what
+    // makes it read as a ruin rather than a stack standing in the open
+    /* the contact shadow follows the heap's own outline: four stacked copies of
+       the silhouette, each pushed down and spread a little, each faint. A single
+       filled ellipse under it read as an oil stain. */
+    for (var shl = 3; shl >= 0; shl--) {
+      ctx.save();
+      ctx.globalAlpha = 0.13 + shl * 0.03;
+      ctx.fillStyle = '#171310';
+      ctx.translate(x0 + w * 0.5, base + 1);
+      ctx.scale(1 + shl * 0.035, 1);
+      ctx.translate(-(x0 + w * 0.5), -base);
+      ctx.beginPath();
+      ctx.moveTo(x0 - w * 0.04, base + shl * 2.2);
+      for (var shk = 0; shk < pts.length; shk++) ctx.lineTo(x0 + w * pts[shk].u, base - pts[shk].h * 0.10 + shl * 2.2);
+      ctx.lineTo(x0 + w * 1.04, base + shl * 2.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    var hollow = ctx.createLinearGradient(x0, base - H * 0.24, x0, base + 3);
+    hollow.addColorStop(0, 'rgba(12,10,8,0)');
+    hollow.addColorStop(0.6, 'rgba(12,10,8,0.30)');
+    hollow.addColorStop(1, 'rgba(10,8,6,0.55)');
+    ctx.fillStyle = hollow;
+    ctx.beginPath();
+    ctx.ellipse(x0 + w * 0.5, base - 1, w * 0.44, H * 0.13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // the mass, in its own stone gone dark and dirty
+    outline();
+    var g = ctx.createLinearGradient(x0, base - H, x0, base);
+    g.addColorStop(0, '#8d7a63'); g.addColorStop(0.40, '#77674f'); g.addColorStop(1, '#54483a');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.save();
+    outline();
+    ctx.clip();
+    // fractures, not courses: short, kinked, at their own angles, following the
+    // material where it broke rather than ruling lines across it
+    ctx.strokeStyle = 'rgba(38,31,25,0.55)';
+    for (i = 0; i < 14; i++) {
+      var fx = x0 + w * rnd2(), fy = base - H * (0.10 + 0.85 * rnd2());
+      var fa = -0.9 + rnd2() * 1.8, fl = H * (0.10 + 0.30 * rnd2());
+      ctx.lineWidth = 0.8 + rnd2() * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx + Math.cos(fa) * fl * 0.6, fy + Math.sin(fa) * fl * 0.6);
+      ctx.lineTo(fx + Math.cos(fa + 0.5) * fl, fy + Math.sin(fa + 0.5) * fl);
+      ctx.stroke();
+    }
+    // the dark of the interior showing through the heap, just under its top
+    // edge, where the mass has not filled in
+    ctx.fillStyle = 'rgba(22,18,14,0.42)';
+    ctx.beginPath();
+    ctx.moveTo(x0 - w * 0.04, base);
+    for (i = 0; i < pts.length; i++) ctx.lineTo(x0 + w * pts[i].u, base - pts[i].h + H * 0.20);
+    ctx.lineTo(x0 + w * 1.04, base);
     ctx.closePath();
     ctx.fill();
-    // a few slabs standing up out of the heap, so the pile has a silhouette and
-    // not just a top edge
-    ctx.fillStyle = th.near || '#b7a894';
-    for (var st = 0; st < 5; st++) {
-      var sx2 = so.x + so.w * (0.10 + 0.20 * st);
-      var sh2 = h * (0.45 + 0.22 * ((st * 7) % 3));
+    // light from the upper left, weaker than the facade's: it is a ruin, not a
+    // showroom
+    ctx.fillStyle = 'rgba(255,246,228,0.10)';
+    ctx.beginPath();
+    ctx.moveTo(x0 - w * 0.04, base);
+    ctx.lineTo(x0 + w * 0.20, base);
+    ctx.lineTo(x0 + w * 0.28, base - H);
+    ctx.lineTo(x0 - w * 0.04, base - H);
+    ctx.closePath();
+    ctx.fill();
+    /* THE MASS IS ANGULAR. A smooth dark mound reads as earth, or an animal
+       lying down. These are the planes of it: big flat faces, some turned to
+       the light, some away, each with its own edge, laid across the heap so the
+       dark shape is a mass of broken structure and not a blob. */
+    for (i = 0; i < 11; i++) {
+      var fu = -0.02 + 1.04 * rnd2();
+      var fv = 0.10 + 0.80 * rnd2();
+      var fw = w * (0.10 + 0.16 * rnd2());
+      var fh = H * (0.12 + 0.20 * rnd2());
+      var fcx = x0 + w * fu, fcy = base - H * fv;
+      var lit = rnd2() > 0.45;
+      ctx.beginPath();
+      ctx.moveTo(fcx - fw * 0.5, fcy + fh * (0.2 + 0.3 * rnd2()));
+      ctx.lineTo(fcx - fw * 0.2 + fw * 0.25 * rnd2(), fcy - fh * (0.3 + 0.3 * rnd2()));
+      ctx.lineTo(fcx + fw * (0.3 + 0.2 * rnd2()), fcy - fh * (0.1 + 0.4 * rnd2()));
+      ctx.lineTo(fcx + fw * 0.5, fcy + fh * (0.1 + 0.4 * rnd2()));
+      ctx.closePath();
+      ctx.fillStyle = lit ? 'rgba(146,128,105,0.55)' : 'rgba(30,25,20,0.45)';
+      ctx.fill();
+      ctx.strokeStyle = lit ? 'rgba(196,176,148,0.30)' : 'rgba(12,10,8,0.40)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    // pieces of it lying in the face of the heap: mixed tone, mixed size, some
+    // of them much bigger than the rest
+    for (i = 0; i < 26; i++) {
+      var dx2 = x0 + w * (-0.02 + 1.04 * rnd2());
+      var dy2 = base - H * (0.04 + 0.92 * rnd2());
+      var big = rnd2() > 0.84;
+      var bw2 = w * (big ? 0.10 + 0.09 * rnd2() : 0.022 + 0.05 * rnd2());
+      var bh2 = H * (big ? 0.15 + 0.18 * rnd2() : 0.04 + 0.10 * rnd2());
+      var th2 = 0.6 + 0.7 * rnd2();          // not every piece is the same slab
       ctx.save();
-      ctx.translate(sx2, base - h * 0.35);
-      ctx.rotate(((st % 3) - 1) * 0.22);
-      ctx.fillRect(-so.w * 0.035, -sh2, so.w * 0.07, sh2);
-      ctx.strokeStyle = 'rgba(20,17,15,0.5)'; ctx.lineWidth = 1;
-      ctx.strokeRect(-so.w * 0.035, -sh2, so.w * 0.07, sh2);
+      ctx.translate(dx2, dy2);
+      ctx.rotate((rnd2() - 0.5) * 0.9);
+      var pc = tone();
+      // a broken stone is a ragged quad, not a clean rectangle
+      ctx.beginPath();
+      ctx.moveTo(-bw2 / 2 * (0.85 + 0.3 * rnd2()), -bh2 / 2 * th2);
+      ctx.lineTo(bw2 / 2 * (0.85 + 0.3 * rnd2()), -bh2 / 2 * th2 * (0.7 + 0.6 * rnd2()));
+      ctx.lineTo(bw2 / 2 * (0.80 + 0.35 * rnd2()), bh2 / 2 * th2);
+      ctx.lineTo(-bw2 / 2 * (0.80 + 0.35 * rnd2()), bh2 / 2 * th2 * (0.7 + 0.6 * rnd2()));
+      ctx.closePath();
+      ctx.fillStyle = pc;
+      ctx.fill();
+      // the freshly broken face: a different colour from the weathered one
+      if (rnd2() > 0.55) {
+        ctx.globalAlpha = 0.55;
+        ctx.fillStyle = ['#b9a68b', '#9b8570', '#7a6a58'][Math.floor(rnd2() * 3) % 3];
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = 'rgba(255,246,228,0.10)';
+      ctx.fillRect(-bw2 / 2, -bh2 / 2 * th2, bw2, Math.max(1, bh2 * 0.16));
+      ctx.fillStyle = 'rgba(16,13,10,0.34)';
+      ctx.fillRect(-bw2 / 2, bh2 / 2 * th2 - Math.max(1, bh2 * 0.18), bw2, Math.max(1, bh2 * 0.18));
       ctx.restore();
     }
-    // broken slabs and rebar sticking out of the pile
-    ctx.fillStyle = 'rgba(240,228,206,0.55)';
-    for (var k = 0; k < 7; k++) {
-      var bx = so.x + so.w * ((k * 0.137 + 0.06) % 1);
-      var bw = 8 + ((k * 37) % 14);
-      var bh = 3 + ((k * 13) % 5);
+    ctx.restore();
+    // broken blocks along the top edge, so the silhouette is rubble and not a
+    // smooth hill. Tones and sizes mixed; nothing lines up into a band.
+    for (i = 0; i < pts.length - 1; i++) {
+      var u0 = pts[i].u, u1 = pts[i + 1].u;
+      var y0 = base - pts[i].h, y1 = base - pts[i + 1].h;
+      var segw = (u1 - u0) * w, segx = x0 + w * (u0 + u1) / 2, segy = (y0 + y1) / 2;
+      var ang = Math.atan2(y1 - y0, (u1 - u0) * w);
+      var bw = segw * (0.40 + 0.55 * rnd2()), bh = H * (0.06 + 0.24 * rnd2());
+      var jy = (rnd2() - 0.5) * H * 0.22;
       ctx.save();
-      ctx.translate(bx, base - h * (0.3 + (k % 3) * 0.18));
-      ctx.rotate(((k % 5) - 2) * 0.12);
-      ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+      ctx.translate(segx, segy + jy);
+      ctx.rotate(ang * 0.8 + (rnd2() - 0.5) * 0.42);
+      ctx.fillStyle = tone();
+      ctx.fillRect(-bw / 2, -bh * 0.55, bw, bh);
+      ctx.fillStyle = 'rgba(255,246,228,0.12)';
+      ctx.fillRect(-bw / 2, -bh * 0.55, bw * (0.20 + 0.22 * rnd2()), bh);
+      ctx.fillStyle = 'rgba(16,13,10,0.30)';
+      ctx.fillRect(-bw / 2, bh * 0.45 - 1, bw, Math.max(1, bh * 0.16));
       ctx.restore();
     }
-    ctx.fillStyle = 'rgba(30,26,22,0.35)';
-    ctx.fillRect(so.x, base - 5, so.w, 5);
+    // slabs still standing out of the heap
+    for (i = 0; i < 4; i++) {
+      var su = 0.15 + 0.22 * i + 0.05 * rnd2();
+      var sw = w * (0.04 + 0.035 * rnd2());
+      var standOn = topAt(su) / H;
+      var sh = H * (0.18 + 0.24 * rnd2()) * Math.min(1, 0.45 + standOn);
+      ctx.save();
+      ctx.translate(x0 + w * su, base - topAt(su) + H * 0.06);
+      ctx.rotate((rnd2() - 0.5) * 0.7);
+      ctx.fillStyle = tone();
+      ctx.fillRect(-sw / 2, -sh, sw, sh);
+      ctx.fillStyle = 'rgba(255,246,228,0.12)';
+      ctx.fillRect(-sw / 2, -sh, sw * 0.32, sh);
+      ctx.strokeStyle = 'rgba(24,19,15,0.50)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-sw / 2, -sh, sw, sh);
+      ctx.restore();
+    }
+    // BEAMS. A demolition leaves bent steel: they are thick, they are curved,
+    // and they come out of the heap at their own angles, not as two twigs.
+    ctx.lineCap = 'round';
+    for (i = 0; i < 7; i++) {
+      var bu = 0.08 + 0.13 * i + 0.03 * rnd2();
+      var bx = x0 + w * bu, by = base - topAt(bu) + H * 0.14;
+      // short, thick and mostly along the heap: a bent beam, not an antenna
+      var bl = H * (0.16 + 0.24 * rnd2());
+      var ba = -0.55 + rnd2() * 1.0;
+      var bend = (rnd2() - 0.5) * bl * 0.55;
+      ctx.strokeStyle = i % 3 ? 'rgba(52,42,34,0.88)' : 'rgba(74,60,48,0.85)';
+      ctx.lineWidth = 3.2 + rnd2() * 2.6;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(bx + Math.cos(ba) * bl * 0.5 + bend, by + Math.sin(ba) * bl * 0.5 - bl * 0.25,
+        bx + Math.cos(ba) * bl, by + Math.sin(ba) * bl - bl * 0.35);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(150,132,110,0.35)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(bx, by - 1);
+      ctx.quadraticCurveTo(bx + Math.cos(ba) * bl * 0.5 + bend, by + Math.sin(ba) * bl * 0.5 - bl * 0.25 - 1,
+        bx + Math.cos(ba) * bl, by + Math.sin(ba) * bl - bl * 0.35 - 1);
+      ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+    // debris spilled past the footprint, on the street
+    for (i = 0; i < 16; i++) {
+      var ddx = x0 + w * (-0.10 + 1.20 * rnd2());
+      var ddw = 5 + 15 * rnd2(), ddh = 3 + 6 * rnd2();
+      ctx.save();
+      ctx.translate(ddx, base - ddh * 0.5 - 1);
+      ctx.rotate((rnd2() - 0.5) * 0.9);
+      ctx.fillStyle = tone();
+      ctx.fillRect(-ddw / 2, -ddh / 2, ddw, ddh);
+      ctx.fillStyle = 'rgba(255,246,228,0.10)';
+      ctx.fillRect(-ddw / 2, -ddh / 2, ddw, Math.max(1, ddh * 0.28));
+      ctx.restore();
+    }
     ctx.restore();
   }
 
@@ -15531,6 +15811,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       // a building on the collapse clock, or one already down, is not part of
       // the static bake: it is drawn live while it falls, and its rubble is
       // drawn here once it has
+      if (bs.type === 'rubble') continue;   // collision only: the pile is drawn at the building's slot
       if (bs.breakAt !== undefined) {
         if (bs.down) drawRubble(c2, bs, theme);
         continue;
@@ -15880,7 +16161,12 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       ctx.drawImage(bake, 0, 0, bake.width, bake.height, 0, 0, s.map.world.w, s.map.world.h);
     } else {
       var props0 = s.map.props || [];
-      for (var k0 = 0; k0 < s.map.solids.length; k0++) ART.drawSolid(ctx, s.map.solids[k0], theme, t);
+      for (var k0 = 0; k0 < s.map.solids.length; k0++) {
+        var so0 = s.map.solids[k0];
+        if (so0.type === 'rubble') continue;
+        if (so0.breakAt !== undefined && so0.down) { drawRubble(ctx, so0, theme); continue; }
+        ART.drawSolid(ctx, so0, theme, t);
+      }
       for (var m0 = 0; m0 < props0.length; m0++) ART.drawProp(ctx, props0[m0], theme, brand, t, lang);
     }
 
@@ -15897,7 +16183,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       var shud = bage < 0.5 ? Math.sin(bage * 60) * (1 - bage / 0.5) * 3 : 0;
       /* the base stays and the mass above it tips and comes down, which reads
          as a structure failing. One rigid sink reads as a deletion. */
-      var drop = q * q * (bso.h * 0.72);
+      var drop = q * q * (bso.h * 0.98);
       var tilt = q * 0.34;
       var seam = bso.y + bso.h * 0.62;
       // the base: holds, settles a little
@@ -15918,14 +16204,73 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       ctx.translate(-(bso.x + bso.w / 2), -seam);
       ART.drawSolid(ctx, { x: bso.x, y: bso.y + drop, w: bso.w, h: bso.h, type: bso.type }, theme, t);
       ctx.restore();
-      // the wound: a dark gash where the round went in, for the half second
-      if (bage < 0.6) {
+      /* THE WOUND. A 10-unit dark dot on a grey shutter was invisible at the
+         moment of the hit, and a soft round gradient read as a smoke cloud.
+         This is a punched hole: a jagged black opening, a broken rim, cracks
+         running out of it into the wall, and a white flash for the first tenth
+         of a second while the round's energy is still on the surface. Clipped
+         to the wall, because the round lands on the face, not past its edge. */
+      var wx = bso.breakX !== undefined ? bso.breakX : bso.x + bso.w / 2;
+      var wy = bso.breakY !== undefined ? bso.breakY : bso.y + bso.h * 0.6;
+      var wrx = bso.w * 0.075, wry = bso.h * 0.085;
+      var wfade = 1 - Math.max(0, Math.min(1, (bage - 0.45) / 0.9));
+      if (wfade > 0.02) {
         ctx.save();
-        ctx.globalAlpha = Math.max(0, 1 - bage / 0.6) * 0.8;
-        ctx.fillStyle = '#1a1614';
         ctx.beginPath();
-        ctx.ellipse(bso.breakX || (bso.x + bso.w / 2), bso.breakY || bso.y, 10, 8, 0, 0, 6.3);
+        ctx.rect(bso.x, bso.y, bso.w, bso.h);
+        ctx.clip();
+        ctx.translate(shud, q * q * bso.h * 0.10);
+        ctx.globalAlpha = wfade;
+        // cracks first, under the hole, running out into the render
+        /* a crack has a direction, a taper and a kink: it runs where the
+           material gave way, not straight across it like a pen line */
+        for (var wk = 0; wk < 5; wk++) {
+          var wa = -2.2 + wk * 0.9 + (wk % 2) * 0.18;
+          var wl = wrx * (1.3 + 1.3 * ((wk * 37) % 7) / 7);
+          var kx = wx + Math.cos(wa) * wrx * 0.75, ky = wy + Math.sin(wa) * wry * 0.75;
+          var mx = kx + Math.cos(wa + 0.22) * wl * 0.55, my = ky + Math.sin(wa + 0.22) * wl * 0.55;
+          var ex = mx + Math.cos(wa - 0.30) * wl * 0.45, ey = my + Math.sin(wa - 0.30) * wl * 0.45;
+          ctx.strokeStyle = 'rgba(34,27,21,0.72)';
+          ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(mx, my); ctx.stroke();
+          ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(34,27,21,0.45)';
+          ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(wa + 0.9) * wl * 0.22, my + Math.sin(wa + 0.9) * wl * 0.22); ctx.stroke();
+        }
+        // the hole: an irregular opening, not a disc
+        var wp = [];
+        for (var wj = 0; wj < 9; wj++) {
+          var wang = (wj / 9) * 6.283;
+          var wrr = 0.72 + 0.42 * (((wj * 53 + 11) % 13) / 13);
+          wp.push([wx + Math.cos(wang) * wrx * wrr, wy + Math.sin(wang) * wry * wrr]);
+        }
+        ctx.beginPath();
+        ctx.moveTo(wp[0][0], wp[0][1]);
+        for (var wj2 = 1; wj2 < wp.length; wj2++) ctx.lineTo(wp[wj2][0], wp[wj2][1]);
+        ctx.closePath();
+        var wg = ctx.createRadialGradient(wx, wy, 1, wx, wy, wrx * 1.05);
+        wg.addColorStop(0, 'rgba(6,5,4,1)');
+        wg.addColorStop(0.7, 'rgba(18,14,11,0.99)');
+        wg.addColorStop(1, 'rgba(46,36,27,0.96)');
+        ctx.fillStyle = wg;
         ctx.fill();
+        // the broken rim: light stone where the render tore away
+        ctx.strokeStyle = 'rgba(206,188,160,0.75)';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        // the flash, for the first tenth of a second
+        if (bage < 0.09) {
+          var fa = 1 - bage / 0.09;
+          ctx.globalAlpha = fa * 0.8;
+          ctx.fillStyle = '#fff6d8';
+          ctx.beginPath();
+          ctx.ellipse(wx, wy, wrx * 0.8, wry * 0.8, 0, 0, 6.3);
+          ctx.fill();
+          ctx.globalAlpha = fa * 0.28;
+          ctx.fillStyle = 'rgba(255,226,150,0.9)';
+          ctx.beginPath();
+          ctx.ellipse(wx, wy, wrx * 1.7, wry * 1.6, 0, 0, 6.3);
+          ctx.fill();
+        }
         ctx.restore();
       }
     }
@@ -16224,16 +16569,27 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         for (var cj = 0; cj < bk.chunks.length; cj++) {
           var ck = bk.chunks[cj];
           if (!ck.live) continue;
+          var CH_TONE = ['#8a7660', '#7d7166', '#6d6155', '#8b6047', '#5d5245', '#9c8b73', '#726a5e'];
+          var jg = ck.jag || [1, 1, 1, 1];
           ctx.save();
           ctx.translate(ck.x, ck.y);
           ctx.rotate(ck.rot);
-          ctx.fillStyle = thB.stone || thB.near || '#9c8f7c';
-          ctx.fillRect(-ck.w / 2, -ck.h / 2, ck.w, ck.h);
+          // a falling piece is a ragged stone, not a clean rectangle
+          ctx.beginPath();
+          ctx.moveTo(-ck.w / 2 * jg[0], -ck.h / 2);
+          ctx.lineTo(ck.w / 2 * jg[1], -ck.h / 2 * 0.92);
+          ctx.lineTo(ck.w / 2 * jg[2], ck.h / 2);
+          ctx.lineTo(-ck.w / 2 * jg[3], ck.h / 2 * 0.94);
+          ctx.closePath();
+          ctx.fillStyle = CH_TONE[(ck.tone || 0) % CH_TONE.length];
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,246,228,0.12)';
+          ctx.fillRect(-ck.w / 2, -ck.h / 2, ck.w, Math.max(1, ck.h * 0.20));
           ctx.fillStyle = 'rgba(0,0,0,0.30)';
           ctx.fillRect(-ck.w / 2, ck.h / 2 - Math.max(1.5, ck.h * 0.22), ck.w, Math.max(1.5, ck.h * 0.22));
           ctx.strokeStyle = 'rgba(20,17,15,0.55)';
           ctx.lineWidth = 1;
-          ctx.strokeRect(-ck.w / 2, -ck.h / 2, ck.w, ck.h);
+          ctx.stroke();
           ctx.restore();
         }
       }
@@ -16264,9 +16620,12 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       var a = Math.max(0, pt.life / pt.max);
       ctx.globalAlpha = pt.kind === 'smoke' ? a * 0.55 : a;
       ctx.fillStyle = pt.color;
-      if (pt.kind === 'dust') {
+      if (pt.kind === 'dust' || pt.kind === 'fog') {
         var dsp = getDustSprite();
-        ctx.globalAlpha = a * 0.68;
+        // dust belongs to the collapse, not to the camera: the long-lived puffs
+        // are drawn at a third of the density so the road and the sky keep
+        // their contrast while the air over the heap is still not clear
+        ctx.globalAlpha = a * (pt.kind === 'fog' ? 0.24 : 0.68);
         ctx.drawImage(dsp, pt.x - pt.size, pt.y - pt.size * 0.72, pt.size * 2, pt.size * 1.44);
       } else if (pt.kind === 'smoke') {
         ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, 6.3); ctx.fill();
@@ -24345,10 +24704,18 @@ module.exports = QRCode;
     var mine = CAST.get(S.opts.castId);
     // the weapon he bought is the weapon he spawns with
     var eqW = (globalThis.SHOP && SHOP.equippedWeapon) ? SHOP.equippedWeapon() : null;
+    /* THE GUN IN HIS HANDS AND THE GUN IN THE SIM ARE THE SAME GUN. The equipped
+       model's id is not a sim weapon, so the sim fell back to a pistol: he drew
+       a rifle and the HUD said مسدس, and he shot pistol rounds out of it. The
+       model decides the art; its class decides the family the sim runs. */
+    var CLS_SIM = { rifle: 'rifle', smg: 'smg', shotgun: 'shotgun', sniper: 'sniper',
+      lmg: 'lmg', pistol: 'pistol', special: 'br' };
+    var startFam = eqW ? (CLS_SIM[eqW.cls] || (eqW.sim || 'rifle')) : null;
     var players = [{
       name: mine.name[S.opts.lang] || mine.name.ar,
       castId: mine.id, team: 0, bot: false,
-      weapon: eqW ? eqW.id : null
+      weapon: eqW ? eqW.id : null,
+      startWeapon: startFam
     }];
     var pool = CAST.LIST.filter(function (c) { return c.id !== mine.id; });
     // shuffle
