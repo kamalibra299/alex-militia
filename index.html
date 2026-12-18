@@ -13790,14 +13790,20 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       hipF = { x: hip.x - 0.020 * H, y: hip.y + 0.014 * H };
     }
 
-    function legJoints(hipJ, s, back) {
+    function legJoints(hipJ, s, back, liftH) {
       var planted = (back ? st.footFar : st.footNear) || 0;
+      /* A FOOT HAS TO LEAVE THE GROUND. The pose used to move the legs only
+         horizontally, so both ankles sat at the same height on every frame and
+         the feet scissored along the floor: measured, the planted foot travelled
+         119 px across a contact. liftH raises the swinging foot (and half of it
+         the knee) so the leg actually steps. */
+      var liftPx = (liftH || 0) * H;
       var kneeX = hipJ.x + (st.kneeOff * s * H * stride) + (back ? -0.014 * H : 0.014 * H)
                 + planted * 0.35 * H + (st.kneeFwd || 0) * H;
-      var kneeY = st.kneeY * H - lift * 0.5;
+      var kneeY = st.kneeY * H - lift * 0.5 - liftPx * 0.55;
       var ankleX = hipJ.x + (st.ankleOff * s * H * stride) + (back ? -0.024 * H : 0.024 * H)
                 + planted * H;
-      var ankleY = st.ankleY * H - lift * (back ? 0.3 : 0.6);
+      var ankleY = st.ankleY * H - lift * (back ? 0.3 : 0.6) - liftPx;
       if (st.crouchLegs) {
         kneeX = hipJ.x + (0.120 + 0.26 * s) * H;
         ankleX = hipJ.x + (0.060 + 0.22 * s) * H;
@@ -13812,8 +13818,8 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
       return { knee: { x: kneeX, y: kneeY }, ankle: { x: ankleX, y: ankleY } };
     }
 
-    var legN = legJoints(hipN, ls, false);
-    var legF = legJoints(hipF, rs, true);
+    var legN = legJoints(hipN, ls, false, pose.liftN);
+    var legF = legJoints(hipF, rs, true, pose.liftF);
 
     var aim = o.aim || 0;
     var hand, elbow, farHand, farElbow;
@@ -14473,6 +14479,40 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     prone: [P(0.10, -0.14, 0.01, 0.01, 0.000), P(-0.14, 0.10, 0.03, 0.03, -0.010), P(0.02, -0.02, 0.01, 0.01, 0.000)]
   };
 
+  /* THE RUN CYCLE, GENERATED SO THE PLANTED FOOT DOES NOT SLIDE.
+     Twelve frames, the four beats of a run: contact, down, pass, up. The planted
+     foot's offset travels backwards at exactly the speed the body travels
+     forwards, so in world space it stands still; the swinging foot lifts and
+     carries forward. The old table moved the legs only horizontally, so both
+     ankles stayed at the same height and the planted foot slid 119 px across a
+     contact - that slide is what read as artificial.
+     Numbers: cycle 0.6 s at 20 fps, each foot planted 34 percent of the cycle,
+     ground speed 340 px/s, leg reach 1.05 H. Measured by test/footplant.mjs. */
+  (function buildRunCycle() {
+    var N = 12, CONTACT = 0.34, H = 60, V = 340, ANKLE = 1.05, CYCLE = 0.6;
+    var S = V * (CONTACT * CYCLE) / (2 * ANKLE * H);
+    function legState(u) {
+      if (u < CONTACT) {
+        var k = u / CONTACT;
+        return { s: S - 2 * S * k, lift: 0 };      // planted: slides back under him
+      }
+      var w = (u - CONTACT) / (1 - CONTACT);
+      var e = w * w * (3 - 2 * w);                 // ease out of the plant, into the next
+      return { s: -S + 2 * S * e, lift: 0.09 * Math.sin(Math.PI * w) };
+    }
+    var frames = [];
+    for (var i = 0; i < N; i++) {
+      var t = i / N;
+      var a = legState(t), b = legState((t + 0.5) % 1);
+      var dip = -0.020 * Math.max(0, Math.sin(Math.PI * Math.min(1, (t % 0.5) / 0.5)));
+      frames.push({ ls: a.s, rs: b.s, lean: 0.10, headTilt: 0.02, bob: dip,
+                    farSwing: -a.s * 0.12, liftN: a.lift, liftF: b.lift });
+    }
+    POSES.run = frames;
+    ANIM.run.frames = N;
+    ANIM.run.fps = 20;
+  })();
+
   // what the simulation says about thrust, not what the button says
   function thrustOf(p) {
     // test hook: a forced thrust value, so the flame can be measured against
@@ -14564,6 +14604,27 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     return list[f % list.length];
   }
 
+  /* POSE BETWEEN FRAMES, not on them. Snapping to whole pose frames makes the
+     feet jump three times a frame at 60 Hz, which is the same slide seen from
+     the other side: the body moves continuously and the pose does not. Blending
+     the two neighbouring frames by the phase fixes it, and it is what makes the
+     planted foot stand still instead of creeping. */
+  function poseBlend(state, t) {
+    var list = POSES[state] || POSES.idle;
+    var def = ANIM[state] || ANIM.idle;
+    var ph = t * def.fps;
+    var i0 = Math.floor(ph), k = ph - i0;
+    var a = list[((i0 % list.length) + list.length) % list.length];
+    var b = list[(((i0 + 1) % list.length) + list.length) % list.length];
+    var out = {}, keys = ['ls', 'rs', 'lean', 'headTilt', 'bob', 'farSwing', 'liftN', 'liftF'];
+    for (var i = 0; i < keys.length; i++) {
+      var kk = keys[i];
+      var av = a[kk] || 0, bv = b[kk] || 0;
+      out[kk] = av + (bv - av) * k;
+    }
+    return out;
+  }
+
   function stanceAt(state) {
     if (state === 'crouch') return 'crouch';
     if (state === 'prone') return 'prone';
@@ -14583,7 +14644,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
 
   globalThis.CHAR = {
     draw: draw, skeleton: skeleton, PALETTES: PALETTES, STANCE: STANCE, shade: shade,
-    ANIM: ANIM, POSES: POSES, tick: tick, tickPlayer: tickPlayer, animOf: animOf,
+    ANIM: ANIM, POSES: POSES, tick: tick, tickPlayer: tickPlayer, animOf: animOf, poseBlend: poseBlend,
     pickState: pickState, poseAt: poseAt, stanceAt: stanceAt, thrustOf: thrustOf
   };
 })();
@@ -15014,7 +15075,9 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     var animFrame = opts.forceState ? (opts.frame || 0) : ((A && A.frame) || 0);
     var stance = (globalThis.CHAR && CHAR.stanceAt) ? CHAR.stanceAt(animState) : 'stand';
     if (p.stance && !opts.forceState) stance = p.stance;
-    var pose = (globalThis.CHAR && CHAR.poseAt) ? CHAR.poseAt(animState, animFrame) : poseFor(p, t);
+    var pose = (globalThis.CHAR && CHAR.poseBlend)
+      ? CHAR.poseBlend(animState, t)
+      : ((globalThis.CHAR && CHAR.poseAt) ? CHAR.poseAt(animState, animFrame) : poseFor(p, t));
     /* ---- the death, on its own clock, in beats ----
        0.00-0.10 the blow lands, 0.10-0.28 the knees give, 0.28-0.55 he falls,
        0.55-0.70 the body hits the road, 0.70-1.00 it settles, and after 1.00
