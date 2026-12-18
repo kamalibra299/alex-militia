@@ -4009,7 +4009,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       /* a rail at each quay edge over the harbour water. Both edges are one
          step wide at the water line, and a step into them fell past the death
          line, so the player could walk off and die with no warning. */
-      R(1188, 1252, 112, 10, 'rail', { rx0: 1048, rx1: 1200 }), R(1852, 1252, 162, 10, 'rail', { rx0: 1900, rx1: 2014 })
+      R(1188, 1252, 112, 10, 'rail', { rx0: 1048, rx1: 1200 }), R(1852, 1252, 48, 10, 'quayblock', { rx0: 1852, rx1: 1900 })
     ],
     spawns: [
       { x: 200, y: 1300 }, { x: 700, y: 1300 }, { x: 1000, y: 1300 },
@@ -10660,6 +10660,34 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     ctx.fillRect(x0, topY, x1 - x0, 2);
     ctx.fillStyle = 'rgba(0,0,0,0.30)';
     ctx.fillRect(x0, topY + barH - 2, x1 - x0, 2);
+  };
+
+  /* The bay at Abu Qir is 60 wide: too narrow for a railing to read as one. It
+     is a low block of quay stone with a bollard on it instead, which is what a
+     harbour has at a water edge and what belongs in a space that short. */
+  EXTRA.quayblock = function (ctx, s) {
+    var x0 = (s.rx0 === undefined) ? s.x : s.rx0;
+    var x1 = (s.rx1 === undefined) ? s.x + s.w : s.rx1;
+    var topY = s.y, baseY = topY + 48;
+    var g = ctx.createLinearGradient(0, topY, 0, baseY);
+    g.addColorStop(0, '#cbb28b');
+    g.addColorStop(1, '#9a8262');
+    ctx.fillStyle = g;
+    ctx.fillRect(x0, topY, x1 - x0, baseY - topY);
+    ctx.fillStyle = '#e2cdaa';
+    ctx.fillRect(x0, topY, x1 - x0, 6);
+    ctx.fillStyle = 'rgba(90,70,45,0.35)';
+    ctx.fillRect(x0 + (x1 - x0) * 0.55, topY + 6, 2, baseY - topY - 6);
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    ctx.fillRect(x0, baseY - 3, x1 - x0, 3);
+    var bx = x0 + (x1 - x0) / 2 - 5;
+    ctx.fillStyle = '#3a3a3c';
+    ctx.fillRect(bx, topY - 24, 10, 24);
+    ctx.beginPath();
+    ctx.arc(bx + 5, topY - 24, 7, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillRect(bx, topY - 24, 3, 24);
   };
 
   ART.drawSolid = function (ctx, s, theme, t) {
