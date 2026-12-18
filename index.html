@@ -6689,36 +6689,47 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
   // fifth of the body height; the shot used to start 26 units from the middle of
   // the chest, which is where the funny-looking bullets came from.
   function muzzlePoint(p) {
+    /* THE MUZZLE IS SYMMETRIC OR THE AIM IS A LIE.
+       The body is drawn in the model's own space and then mirrored when he faces
+       left, so the hand, the barrel and the sideways mount all have to be
+       worked out in that same space and mirrored with it. This used to mix the
+       two: the hand came from the world aim while the mount was asked for the
+       world aim and the world face, which pushed the barrel six units out in
+       one direction and pulled it six back in the other. Measured from the
+       chest, the muzzle sat 51 units ahead facing right and 39 facing left -
+       12 units of asymmetry, and the round left from a different place
+       depending on which way he stood. */
     var H = p.h;
     var face = p.face || (Math.cos(p.aim) >= 0 ? 1 : -1);
-    var hx = 0.06 * H * face + Math.cos(p.aim) * 0.34 * H;
-    var hy = -0.66 * H + Math.sin(p.aim) * 0.34 * H;
+    var aL = face < 0 ? Math.PI - p.aim : p.aim;      // the aim in the model's space
+    var cx = p.x + p.w / 2, cy = p.y + p.h;
+    var hx = 0.06 * H + Math.cos(aL) * 0.34 * H;      // the near shoulder, then the hand
+    var hy = -0.66 * H + Math.sin(aL) * 0.34 * H;
     // the five long-gun families own their barrel length: the tip of the shape
     // that was actually drawn, so flash and round leave the same point
     var item = globalThis.ARSENAL && ARSENAL.byId && ARSENAL.byId[p.weapon];
     var artName = item ? (item.art || item.fam) : p.weapon;
     var fam = globalThis.GUNART ? (GUNART.FAMILY[artName] ? artName : GUNART.familyOf(artName)) : null;
     var mul = (item && item.shape) ? item.shape.len : 1;
-    // a model is drawn by the model builder, so its muzzle is the builder's
-    // muzzle, not a family's: measuring a family here put the flash 100 px off
+    var bx, by;
     if (item && item.shape && item.shape.recv && GUNART && GUNART.modelMuzzle) {
       var mm = GUNART.modelMuzzle(H, item.shape);
-      var mq = GUNART.mount(p.aim, face, H);
-      return { x: p.x + face * Math.cos(p.aim) * mm.x - Math.sin(p.aim) * mm.y + mq.x,
-               y: p.y + Math.sin(p.aim) * mm.x + Math.cos(p.aim) * mm.y + mq.y };
+      bx = Math.cos(aL) * mm.x - Math.sin(aL) * mm.y;
+      by = Math.sin(aL) * mm.x + Math.cos(aL) * mm.y;
+    } else {
+      var bar = fam ? GUNART.muzzleOffset(fam, H, mul)
+        : ((WEAPONS[p.weapon] && WEAPONS[p.weapon].barrel) || 0.20);
+      var lx = bar * H, ly = 0;
+      if (fam) { var ml = GUNART.muzzleLocal(fam, H, mul); lx = ml.x; ly = ml.y; }
+      bx = hx + Math.cos(aL) * lx - Math.sin(aL) * ly;
+      by = hy + Math.sin(aL) * lx + Math.cos(aL) * ly;
     }
-    var bar = fam ? GUNART.muzzleOffset(fam, H, mul)
-      : ((WEAPONS[p.weapon] && WEAPONS[p.weapon].barrel) || 0.20);
-    var lx = bar * H, ly = 0;
-    if (fam) { var ml = GUNART.muzzleLocal(fam, H, mul); lx = ml.x; ly = ml.y; }
-    var bx = hx + Math.cos(p.aim) * lx - Math.sin(p.aim) * ly;
-    var by = hy + Math.sin(p.aim) * lx + Math.cos(p.aim) * ly;
-    // the same sideways mount the draw uses, so the flash stays on the barrel
+    // the same sideways mount the draw uses, asked in the model's own space
     if (globalThis.GUNART) {
-      var mo = GUNART.mount(p.aim, face, H);
+      var mo = GUNART.mount(aL, 1, H);
       bx += mo.x; by += mo.y;
     }
-    return { x: p.x + p.w / 2 + bx, y: p.y + p.h + by };
+    return { x: cx + face * bx, y: cy + by };
   }
 
   globalThis.SIM_MUZZLE = muzzlePoint;   // tests read the same muzzle the flash uses
@@ -17925,8 +17936,13 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
     drawStick(ctx, input.stickL, L.stickL, '#8fd3ff');
     if (L.scheme !== 'pubg') drawStick(ctx, input.stickR, L.stickR, '#ffd166');
     else if (me) {
-      // free aim: a reticle where the shot will go, and a short line from the gun
-      var ax = me.x + me.w / 2, ay = me.y + me.h * 0.42;
+      /* free aim: a reticle on the line the round actually takes. It used to be
+         drawn from the middle of the chest, while the round leaves the barrel
+         about 50 units ahead and 7 above it - so the dot sat below and behind
+         the path, and at close range he hit over what he aimed at. The reticle
+         now starts at the muzzle, which is the point sim.js fires from. */
+      var mp = (globalThis.SIM && SIM.muzzlePoint) ? SIM.muzzlePoint(me) : null;
+      var ax = mp ? mp.x : me.x + me.w / 2, ay = mp ? mp.y : me.y + me.h * 0.42;
       var camx = (typeof opts.cam === 'object' && opts.cam) ? opts.cam : null;
       if (camx) {
         var sx = (ax - camx.x) / camx.w * w, sy = (ay - camx.y) / camx.h * h;
