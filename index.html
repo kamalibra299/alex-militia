@@ -1072,6 +1072,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     netCut: { ar: 'الاتصال اتقطع', en: 'Connection dropped', ru: 'Связь прервалась' },
     netOn: { ar: 'متوصلين. اضغط ابدأ لما الكل يدخل.', en: 'Connected. Press start when everyone is in.', ru: 'Подключено. Нажмите старт, когда все зайдут.' },
     netChecking: { ar: 'بندور على بعض في الشبكة... استنى شوية', en: 'Looking for each other on the network...', ru: 'Ищем друг друга в сети...' },
+    rtcFailed: { ar: 'مقدرتش أوصل. جربوا على نفس الواي فاي، أو خلوا حد يعمل هوت سبوت والتاني يتوصل عليه.', en: 'Could not connect. Try the same Wi-Fi, or have one of you start a hotspot and the other join it.', ru: 'Не удалось соединиться. Попробуйте один Wi-Fi или точку доступа с одного телефона.' },
     netNoLink: { ar: 'مش قادرين نوصل بين الجهازين. جرّبوا الاتنين على نفس الواي فاي، أو جرّبوا داتا الموبايل بدل الواي فاي. اللعب عن بعد بين شبكتين مختلفتين محتاج إعداد بسيط لسه مش متفعّل.', en: 'Cannot reach the other phone. Try both on the same Wi-Fi, or try mobile data instead of Wi-Fi. Playing across two different networks needs a small setup that is not enabled yet.', ru: 'Не удаётся соединить телефоны. Попробуйте оба на одном Wi-Fi или мобильные данные. Игра между разными сетями требует настройки, которая пока не включена.' },
     codesReady: { ar: 'الأكواد جاهزة. ابعت كود كل واحد لصاحبه. لما يبعتلك الكود اللي رجع، الصقه فوق واضغط "ادخل بكود".', en: 'Codes ready. Send one to each friend. When they send a code back, paste it above and press join.', ru: 'Коды готовы. Отправьте каждому. Ответный код вставьте выше.' },
     makingCodes: { ar: 'بنجهز الأكواد...', en: 'Making the codes...', ru: 'Готовим коды...' },
@@ -22406,6 +22407,27 @@ module.exports = QRCode;
   /* Which kind of route actually carried the match. This is the number that
      says what share of players need the relay at all, so it is kept and shown
      rather than guessed at. */
+  /* The connection state, reported as a state the UI can act on. Without this
+     the only thing that ever told a player the attempt had died was a ten
+     second timer guessing from iceConnectionState - it fired whether or not
+     the connection had failed, said nothing about what to do, and said nothing
+     at all if the failure came later than ten seconds. */
+  function watchConn(pc, api) {
+    function state() {
+      /* only the failure is new here: 'open' and 'closed' are already reported
+         by the data channel, and 'disconnected' is often a few seconds of
+         silence that heals itself. */
+      var cs = pc.connectionState, ics = pc.iceConnectionState;
+      if (api.failed) return;
+      if (cs === 'failed' || ics === 'failed') {
+        api.failed = true;
+        if (api.onstate) api.onstate('failed');
+      }
+    }
+    pc.addEventListener('connectionstatechange', state);
+    pc.addEventListener('iceconnectionstatechange', state);
+  }
+
   function watchIce(pc) {
     pc.addEventListener('icecandidate', function (e) {
       if (!e.candidate) return;
@@ -22498,7 +22520,10 @@ module.exports = QRCode;
       else if (l.indexOf('a=sctp-port:') === 0) port = l.slice(12);
       else if (l.indexOf('a=candidate:') === 0) {
         var f = l.slice(12).split(' ');
-        if (f.length >= 8 && (f[2] || '').toLowerCase() === 'udp') {
+        /* udp and tcp both: a provider reached on turns:443 answers with tcp
+           candidates, and they are the ones that survive a network that drops
+           udp entirely. */
+        if (f.length >= 8 && /^(udp|tcp)$/i.test(f[2] || '')) {
           var typ = f[7];
           var raddr = '', rport = '';
           for (var k = 8; k < f.length - 1; k++) {
@@ -22513,11 +22538,21 @@ module.exports = QRCode;
              and repeated pairs cost QR density for nothing. */
           var addr = String(f[4] || '');
           if (/^fe80:/i.test(addr)) continue;              // IPv6 link-local only
-          if (typ !== 'host' && typ !== 'srflx' && typ !== 'prflx') continue;
-          var key = addr + ',' + f[5];
+          /* relay is kept too. It is the whole point of a TURN provider: the
+             address the relay hands out is the only route two strict NATs can
+             share. Dropping it here was silent - gathering looked fine, the
+             code carried no relay, and the match failed with nothing in the
+             logs to say why. */
+          if (typ !== 'host' && typ !== 'srflx' && typ !== 'prflx' && typ !== 'relay') continue;
+          var key = addr + ',' + f[5] + ',' + f[2];
           if (seen[key]) continue;
           seen[key] = 1;
-          cands.push([addr, f[5], typ, raddr, rport].join(','));
+          /* the transport travels with the candidate: a provider reached over
+             turns:443 hands out tcp candidates, and rebuilding every line as
+             udp would turn the one route that gets out of a UDP-blocked
+             network into a dead address. Last field, so an older build reading
+             this code still parses the five fields it knows. */
+          cands.push([addr, f[5], typ, raddr, rport, String(f[2] || 'udp').toLowerCase()].join(','));
         }
       }
     }
@@ -22554,7 +22589,8 @@ module.exports = QRCode;
     ];
     for (var i = 0; i < cands.length; i++) {
       var c = cands[i].split(',');
-      var line = 'a=candidate:1 1 udp ' + (100 - i) + ' ' + c[0] + ' ' + c[1] + ' typ ' + c[2];
+      var proto = (c[5] || 'udp').toLowerCase();
+      var line = 'a=candidate:' + (i + 1) + ' 1 ' + proto + ' ' + (100 - i) + ' ' + c[0] + ' ' + c[1] + ' typ ' + c[2];
       if (c[3]) line += ' raddr ' + c[3] + ' rport ' + c[4];
       out.push(line);
     }
@@ -22594,10 +22630,21 @@ module.exports = QRCode;
     return p.then(function (sdp) { return { kind: kind, slot: slot, sdp: sdp }; });
   }
 
+  /* Is a relay configured at all? With none, waiting for a relay candidate is
+     waiting for something that cannot arrive, and the fast path below stays. */
+  function haveTurn() {
+    for (var i = 0; i < ICE.iceServers.length; i++) {
+      var u = [].concat(ICE.iceServers[i].urls || []);
+      for (var j = 0; j < u.length; j++) if (/^turns?:/i.test(String(u[j]))) return true;
+    }
+    return false;
+  }
+
   function waitIce(pc) {
     return new Promise(function (resolve) {
       if (pc.iceGatheringState === 'complete') return resolve();
       var done = false;
+      var wantRelay = haveTurn();
       function finish() { if (!done) { done = true; resolve(); } }
       pc.addEventListener('icegatheringstatechange', function () {
         if (pc.iceGatheringState === 'complete') finish();
@@ -22610,13 +22657,25 @@ module.exports = QRCode;
       var settle = null;
       pc.addEventListener('icecandidate', function (e) {
         if (!e.candidate) return;
-        if (/typ host/.test(e.candidate.candidate || '')) {
+        var line = e.candidate.candidate || '';
+        if (/typ relay/.test(line)) {
+          /* the relay is the candidate the code is waiting for; give a second
+             one 400 ms to land (udp and tcp often arrive together), then go */
+          if (settle) clearTimeout(settle);
+          settle = setTimeout(finish, 400);
+          return;
+        }
+        if (wantRelay) return;   // host and srflx are always early; the relay is not
+        if (/typ host/.test(line)) {
           if (settle) clearTimeout(settle);
           settle = setTimeout(finish, 700);
         }
       });
-      // do not wait forever for the last candidate
-      setTimeout(finish, 3500);
+      /* A relay allocation is a round trip to a server, sometimes through TLS,
+         and it can take seconds. Waiting 3.5 s would build a code with no relay
+         in it and fail exactly where the relay was needed. Nine seconds when a
+         relay is configured, the old 3.5 s when none is. */
+      setTimeout(finish, wantRelay ? 9000 : 3500);
     });
   }
 
@@ -22659,6 +22718,7 @@ module.exports = QRCode;
     attachVoice(pc);
     var dc = pc.createDataChannel('am', { ordered: true });
     var api = { pc: pc, dc: dc, connected: false, onmessage: null, onstate: null };
+    watchConn(pc, api);
     dc.onopen = function () {
       api.connected = true;
       if (api.onstate) api.onstate('open');
@@ -22697,6 +22757,7 @@ module.exports = QRCode;
     watchIce(pc);
     attachVoice(pc);
     var api = { pc: pc, dc: null, connected: false, onmessage: null, onstate: null };
+    watchConn(pc, api);
     pc.ondatachannel = function (e) {
       var dc = e.channel;
       api.dc = dc;
@@ -22742,6 +22803,10 @@ module.exports = QRCode;
       var pc = new RTCPeerConnection(ICE);
       var dc = pc.createDataChannel('am', { ordered: true });
       var slot = { i: idx, pc: pc, dc: dc, connected: false };
+      // the slot's own reporter: watchConn speaks in the slot's voice, and the
+      // slot passes it up with its index so the host knows which friend died
+      slot.onstate = function (st) { if (api.onstate) api.onstate(st, idx); };
+      watchConn(pc, slot);
       dc.onopen = function () { slot.connected = true; if (api.onstate) api.onstate('open', idx); };
       dc.onclose = function () { slot.connected = false; if (api.onstate) api.onstate('closed', idx); };
       dc.onmessage = function (e) {
@@ -23152,6 +23217,10 @@ module.exports = QRCode;
       handle(m);
     };
     api.onstate = function (st, slot) {
+      if (st === 'failed') {
+        if (NET.onSlotFail) NET.onSlotFail(slot);
+        return;
+      }
       if (st === 'closed') {
         for (var i = roster.length - 1; i >= 0; i--) if (roster[i].id === slot + 1) roster.splice(i, 1);
         api.sendAll({ t: 'roster', roster: roster });
@@ -27731,6 +27800,13 @@ module.exports = QRCode;
         if (rtcCodes) renderCodes(rtcCodes);
         if (open) rtcJoined(true);
       };
+      // one friend's link died before it opened: the host is the one who has to
+      // tell that friend what to do, so the message lands on the host's screen
+      NET.onSlotFail = function (slot) {
+        rtcSlots[slot] = 'code';
+        if (rtcCodes) renderCodes(rtcCodes);
+        rtcSay(I18N.t('rtcFailed') + ' (' + (slot + 1) + ')', true);
+      };
     }
     function rtcJoined(isHost) {
       if (rtcDone) return;
@@ -27748,7 +27824,11 @@ module.exports = QRCode;
         var pc = rtcGuest && rtcGuest.pc;
         var state = pc ? pc.iceConnectionState : '';
         rtcShowFix(true);
-        rtcSay(state === 'checking' ? I18N.t('netChecking') : I18N.t('netNoLink'), true);
+        /* A browser that never reaches 'failed' (a pair that keeps being
+           retried, or a state that never leaves 'new') still has to tell the
+           player something useful after ten seconds. Same words as the state
+           handler, so the advice is the same whichever path fires. */
+        rtcSay(I18N.t('rtcFailed'), true);
       }, 10000);
     }
     // ---- QR for pairing -------------------------------------------------
@@ -27886,6 +27966,14 @@ module.exports = QRCode;
         rtcDone = false;
         rtcGuest = NETRTC.guest();
         rtcGuest.onstate = function (st) {
+          if (st === 'failed') {
+            // ICE gave up: say it now, and say what to do about it
+            if (rtcWait) { clearTimeout(rtcWait); rtcWait = null; }
+            rtcDone = true;
+            rtcShowFix(true);
+            rtcSay(I18N.t('rtcFailed'), true);
+            return;
+          }
           if (st !== 'open') return;
           rtcWireNet(false);
           NET.connectRTC(rtcGuest, { name: myName(), cast: S.opts.castId, host: false });
