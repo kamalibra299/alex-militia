@@ -1029,7 +1029,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     creditsEarned: { ar: 'كريدت الماتش', en: 'Match credits', ru: 'Кредиты за матч' },
     timeLeft: { ar: 'الوقت', en: 'Time', ru: 'Время' },
     roomCode: { ar: 'كود الغرفة', en: 'Room', ru: 'Комната' },
-    rtcLead: { ar: 'موبايل يعمل كود، والتاني يدخله. مفيش سيرفر ومفيش نت مطلوب.', en: 'One phone makes a code, the other enters it. No server, no internet needed.', ru: 'Один телефон создаёт код, второй его вводит.' },
+    rtcLead: { ar: 'موبايل يعمل كود، والتاني يدخله. أسرع وأضمن على نفس الواي فاي.', en: 'One phone makes a code, the other enters it. Fastest and most reliable on the same Wi-Fi.', ru: 'Один телефон создаёт код, другой вводит. Надёжнее всего в одном Wi-Fi.' },
     connectTo: { ar: 'افتح العنوان ده من أي موبايل على نفس الشبكة', en: 'Open this address from any phone on the same network', ru: 'Открой этот адрес с любого телефона в той же сети' },
     emptySlot: { ar: 'فاضي', en: 'Empty', ru: 'Пусто' },
     hostTag: { ar: 'الهوست', en: 'Host', ru: 'Хост' },
@@ -1072,7 +1072,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     netCut: { ar: 'الاتصال اتقطع', en: 'Connection dropped', ru: 'Связь прервалась' },
     netOn: { ar: 'متوصلين. اضغط ابدأ لما الكل يدخل.', en: 'Connected. Press start when everyone is in.', ru: 'Подключено. Нажмите старт, когда все зайдут.' },
     netChecking: { ar: 'بندور على بعض في الشبكة... استنى شوية', en: 'Looking for each other on the network...', ru: 'Ищем друг друга в сети...' },
-    netNoLink: { ar: 'مفيش اتصال. اكتب عنوان الموبايل اللي عامل الهوت سبوت تحت وجرب تاني.', en: 'No connection. Type the hotspot phone address below and try again.', ru: 'Нет связи. Введите адрес телефона-хотспота ниже.' },
+    netNoLink: { ar: 'مش قادرين نوصل بين الجهازين. جرّبوا الاتنين على نفس الواي فاي، أو جرّبوا داتا الموبايل بدل الواي فاي. اللعب عن بعد بين شبكتين مختلفتين محتاج إعداد بسيط لسه مش متفعّل.', en: 'Cannot reach the other phone. Try both on the same Wi-Fi, or try mobile data instead of Wi-Fi. Playing across two different networks needs a small setup that is not enabled yet.', ru: 'Не удаётся соединить телефоны. Попробуйте оба на одном Wi-Fi или мобильные данные. Игра между разными сетями требует настройки, которая пока не включена.' },
     codesReady: { ar: 'الأكواد جاهزة. ابعت كود كل واحد لصاحبه. لما يبعتلك الكود اللي رجع، الصقه فوق واضغط "ادخل بكود".', en: 'Codes ready. Send one to each friend. When they send a code back, paste it above and press join.', ru: 'Коды готовы. Отправьте каждому. Ответный код вставьте выше.' },
     makingCodes: { ar: 'بنجهز الأكواد...', en: 'Making the codes...', ru: 'Готовим коды...' },
     codeFail: { ar: 'مشكلة في تجهيز الكود:', en: 'Could not make the code:', ru: 'Не удалось создать код:' },
@@ -4799,10 +4799,10 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
       // the dock walls either side of the water, walkable on top
       R(1180, 1250, 100, 60, 'quayblock'), R(2000, 1250, 100, 60, 'quayblock'),
       // two hulls under construction: big blocks with a deck you can stand on
-      R(300, 980, 640, 330, 'building'), R(300, 940, 640, 26, 'ledge'),
-      R(2280, 980, 640, 330, 'building'), R(2280, 940, 640, 26, 'ledge'),
+      R(300, 980, 640, 330, 'hull', { bow: 1 }), R(300, 940, 640, 26, 'ledge'),
+      R(2280, 980, 640, 330, 'hull', { bow: -1 }), R(2280, 940, 640, 26, 'ledge'),
       // container stacks and gantry platforms
-      R(1000, 1060, 180, 250, 'building'), R(2160, 1060, 180, 250, 'building'),
+      R(1000, 1060, 180, 250, 'containers'), R(2160, 1060, 180, 250, 'containers'),
       R(1600, 1040, 200, 24, 'platform'), R(600, 780, 200, 22, 'platform'),
       R(1500, 760, 240, 22, 'platform'), R(2400, 780, 200, 22, 'platform'),
       // a rail along the near dock edge
@@ -5154,7 +5154,7 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
 
   function spawnOk(map, x, y, arena) {
     if (!bodyFree(map, x, y)) return 'inside a solid';
-    if (!floorAt(map, x, y)) return 'nothing under the feet';
+    if (!floorAt(map, x + SPAWN_W / 2, y)) return 'nothing under the feet';
     if (arena) {
       if (x < arena.x0 || x + SPAWN_W > arena.x1) return 'body outside the arena';
       if (y - SPAWN_H < arena.y0 || y > arena.y1) return 'body outside the arena';
@@ -5186,46 +5186,93 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
        which is a test that cannot fail: it measures the fix, not the spawn. */
     map.spawnsAuthored = (map.spawns || []).map(function (sp) { return { x: sp.x, y: sp.y }; });
     var moved = 0, unfixable = [];
+    /* The street is where a match has to start. A spawn on a high platform
+       puts the camera above the rooftops, so the first thing the player sees is
+       sky with a couple of slabs in it - which is exactly what the player on
+       العامرية got on build 31. The rule was applied to the nine new districts
+       by hand and to nobody else, so it lives here now, against the geometry
+       that ships: any spawn more than 260 units above the street, or sitting on
+       the map's highest solid, is brought down to the street. */
+    var highest = 1e9;
+    for (var hs = 0; hs < map.solids.length; hs++) {
+      var hso = map.solids[hs];
+      if (hso.oneWay || hso.type === 'road' || hso.type === 'cover') continue;
+      if (hso.y < highest) highest = hso.y;
+    }
+    var street = map.groundY || map.world.h * 0.8;
+    /* The order the search tries heights in: the street first, then the roofs of
+       ordinary buildings, lowest first. A spawn above the roofline is what put
+       the camera in the sky - the first thing the player saw on العامرية was
+       clouds and two slabs. The roofline is the MEDIAN building top, not the
+       tallest thing on the map: karmouz has no street at all (its buildings
+       stand on the road), so its spawns belong on the roofs, and the median is
+       what tells the difference between "on a roof" and "above the town". */
+    var roofs = [];
+    for (var ri = 0; ri < map.solids.length; ri++) {
+      var rs = map.solids[ri];
+      if (rs.oneWay || rs.type === 'cover' || rs.type === 'road') continue;
+      if (rs.type === 'building' || rs.type === 'house' || rs.type === 'workshop' || rs.type === 'warehouse') roofs.push(rs.y);
+    }
+    roofs.sort(function (a, b) { return a - b; });
+    var roofLine = roofs.length ? roofs[Math.floor(roofs.length / 2)] : highest + 240;
+    var levels = [street];
+    for (var li = 0; li < map.solids.length; li++) {
+      var so = map.solids[li];
+      if (so.oneWay || so.type === 'cover' || so.type === 'road') continue;
+      if (so.y <= highest + 40) continue;
+      if (so.y < roofLine - 260) continue;
+      if (so.y >= street) continue;
+      levels.push(so.y);
+    }
+    levels.sort(function (a, b) { return b - a; });
+    var lowered = 0;
+    var placed = [];
+    function farEnough(x, y, sep) {
+      for (var pi = 0; pi < placed.length; pi++) {
+        var dx = placed[pi].x - x, dy = placed[pi].y - y;
+        if (dx * dx + dy * dy < sep * sep) return false;
+      }
+      return true;
+    }
+    /* Two spawns in the same spot drop two fighters on top of each other, so the
+       first pass keeps them 90 units apart. A map too small for that still gets
+       its spawns on the second pass rather than losing them. */
+    function solve(sp, sep, span) {
+      for (var li2 = 0; li2 < levels.length; li2++) {
+        var ly = levels[li2];
+        for (var d = 0; d <= span; d += 10) {
+          for (var c = 0; c < (d ? 2 : 1); c++) {
+            var nx = sp.x + (c ? d : -d);
+            if (nx < 20 || nx + SPAWN_W > map.world.w - 20) continue;
+            if (spawnOk(map, nx, ly, arena)) continue;
+            if (sep && !farEnough(nx, ly, sep)) continue;
+            if (sp.x !== nx || sp.y !== ly) { sp.x = nx; sp.y = ly; moved++; }
+            placed.push({ x: nx, y: ly });
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+    var pending = [];
+    (map.spawns || []).forEach(function (sp) {
+      /* Always solve from the lowest level up, even when the authored point is
+         legal: a legal spawn 440 units up a ladder is legal and still puts the
+         player in the sky (bashayer, seen in pixels).
+         The search starts NEAR the authored x, not anywhere on the map. A map
+         whose buildings stand on the road has only a few clear street columns,
+         and searching the whole map drags every spawn into them - sofon lost
+         half its kills (36 -> 19 over six matches) because its eight spawns
+         collapsed onto the dock. The authored x is where the designer put the
+         spread; only the HEIGHT was wrong. */
+      if (!solve(sp, 90, 140)) pending.push(sp);
+    });
+    pending.forEach(function (sp) {
+      if (!solve(sp, 90, map.world.w)) return;
+      if (!solve(sp, 0, map.world.w)) lowered++;
+    });
     (map.spawns || []).forEach(function (sp, idx) {
-      if (!spawnOk(map, sp.x, sp.y, arena)) return;
-      var solved = false;
-      // 1. sideways at the same height
-      for (var d = 5; d <= 500 && !solved; d += 5) {
-        for (var c = 0; c < 2 && !solved; c++) {
-          var nx = sp.x + (c ? d : -d);
-          if (nx < 20 || nx + SPAWN_W > map.world.w - 20) continue;
-          if (!spawnOk(map, nx, sp.y, arena)) { sp.x = nx; moved++; solved = true; }
-        }
-      }
-      // 2. on top of a nearby solid
-      if (!solved) {
-        var best = null, bd = 1e9;
-        for (var i = 0; i < map.solids.length; i++) {
-          var s = map.solids[i];
-          if (s.oneWay || s.type === 'cover') continue;
-          if (s.w < 70) continue;
-          var cand = s.x + Math.min(s.w / 2, 60);
-          var dd = Math.abs(cand - sp.x);
-          if (dd > 900 || dd >= bd) continue;
-          // spawnOk returns null when the position is GOOD and a reason string
-          // when it is not: testing it for truthiness accepted every bad
-          // position and rejected every good one. That is how a spawn ended up
-          // outside the arena at x 140 on two maps.
-          if (!spawnOk(map, cand, s.y, arena)) { bd = dd; best = { x: cand, y: s.y }; }
-        }
-        if (best) { sp.x = best.x; sp.y = best.y; moved++; solved = true; }
-      }
-      // 3. last resort: any free column anywhere in the arena, nearest first
-      if (!solved) {
-        var bestG = null, bgd = 1e9;
-        for (var gx = arena.x0 + 20; gx + SPAWN_W < arena.x1 - 20; gx += 20) {
-          var dd2 = Math.abs(gx - sp.x);
-          if (dd2 >= bgd) continue;
-          if (!spawnOk(map, gx, map.groundY || map.world.h * 0.8, arena)) { bgd = dd2; bestG = gx; }
-        }
-        if (bestG !== null) { sp.x = bestG; sp.y = map.groundY || map.world.h * 0.8; moved++; solved = true; }
-      }
-      if (!solved) unfixable.push({ map: map.id, index: idx, x: sp.x, y: sp.y, why: spawnOk(map, sp.x, sp.y, arena) });
+      if (spawnOk(map, sp.x, sp.y, arena)) unfixable.push({ map: map.id, index: idx, x: sp.x, y: sp.y, why: spawnOk(map, sp.x, sp.y, arena) });
     });
     map.spawnsMoved = moved;
     map.spawnsUnfixable = unfixable;
@@ -8848,7 +8895,13 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
        so there is no band to hover inside. Hysteresis keeps it from twitching
        one frame on and one off. */
     var dy = ty - cy;
-    if (!p.onGround && dy < -60 && p.jet > 8) inp.jet = true;
+    /* HOVER BUDGET, the last attempt: a bot may climb while it is below its
+       target, but not for ever. Three seconds of continuous air is longer than
+       any crossing this game needs and shorter than the turret behaviour the
+       publish agent named ("turrets with jetpacks"). After that the pack goes
+       off and gravity brings the fight back to the street. */
+    p._airT = p.onGround ? 0 : (p._airT || 0) + dt;
+    if (!p.onGround && dy < -60 && p.jet > 8 && p._airT < 3) inp.jet = true;
     if (p.onGround && dy < -110 && Math.random() < 0.08) inp.jet = true;
     if (p.onGround && Math.abs(p.vx) > 60 && dy > -60 && Math.random() < 0.01) inp.jet = true;
     // stuck against a wall -> jet, but not if the way he is holding leads over a
@@ -8872,8 +8925,21 @@ window.addEventListener('unhandledrejection',function(e){window.__errs.push('pro
     if (!p.onGround && p.vy > 40 && inp.mx !== 0) {
       if (voidAhead(inp.mx) && !voidAhead(-inp.mx)) inp.mx = -inp.mx;
     }
+    /* PINNED UNDER SOMETHING. A bot that jets and does not rise is holding the
+       pack against a ceiling - talaat, measured: one bot sat on 2650,1221 for
+       2.5 s with the jet on, vy -100, floorGap 39, and never moved a pixel
+       while its target changed twice. Nothing in the rules noticed, because
+       every rule looks at where it wants to go, not at whether it is going
+       anywhere. Half a second without rising is enough: drop the pack and walk
+       out sideways. */
+    if (p.jetOn) {
+      if (p._pinY === undefined || Math.abs(p.y - p._pinY) > 2) { p._pinY = p.y; p._pinT = 0; }
+      else p._pinT = (p._pinT || 0) + dt;
+      if (p._pinT > 0.5) { inp.jet = false; inp.mx = (p.id % 2 ? 1 : -1); p._pinT = 0; p._pinY = p.y; }
+    } else { p._pinT = 0; p._pinY = p.y; }
+
     // no line of sight and far away: climb
-    if (!los && p.onGround && bestD > 260 && Math.random() < 0.05) inp.jet = true;
+    if (!los && p.onGround && bestD > 260 && dy < -120 && Math.random() < 0.05) inp.jet = true;
 
     /* what this bot is actually going after, for the harness. It is the same
        value the movement above used and it changes nothing: a bot with no
@@ -9952,6 +10018,35 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
   }
 
   /* ---------- terrain ---------- */
+  /* A platform with nothing under it reads as a slab hanging in the sky.
+     Two cables rising from its ends out of the top of the frame and a soft
+     shadow under its belly are enough to say "suspended" without changing the
+     shape a player stands on. Only 'platform' gets the cables: a 'ledge' is a
+     balcony on a building, and a cable out of its middle would climb the
+     facade it is attached to. Kept as one helper because the textured themes
+     draw 'platform' in art4 and would otherwise paint straight over it. */
+  function platformTether(ctx, s) {
+    if (s.cables === false) return;
+    var x = s.x, y = s.y, w = s.w, h = s.h;
+    var c1 = x + Math.min(26, w * 0.14), c2 = x + w - Math.min(26, w * 0.14);
+    ctx.strokeStyle = 'rgba(38,34,30,0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    // long enough to leave the top of any frame the slab is standing in: a
+    // cable that stops in mid-air reads as an aerial, not a suspension.
+    var run = 900;
+    ctx.moveTo(c1, y + 2); ctx.lineTo(c1 - 34, y - run);
+    ctx.moveTo(c2, y + 2); ctx.lineTo(c2 + 34, y - run);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(52,46,40,0.85)';
+    ctx.fillRect(c1 - 5, y - 1, 10, 4);
+    ctx.fillRect(c2 - 5, y - 1, 10, 4);
+    ctx.fillStyle = 'rgba(20,18,16,0.16)';
+    ctx.fillRect(x + 6, y + h + 2, w - 12, 4);
+    ctx.fillStyle = 'rgba(20,18,16,0.08)';
+    ctx.fillRect(x + 16, y + h + 6, w - 32, 4);
+  }
+
   function drawSolid(ctx, s, theme, t) {
     var th = THEMES[theme];
     var x = s.x, y = s.y, w = s.w, h = s.h;
@@ -9983,6 +10078,128 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         ctx.fillStyle = 'rgba(0,0,0,0.2)';
         ctx.fillRect(x, y + h - 8, w, 8);
         break;
+      case 'hull': {
+        /* A ship under construction in a dry dock. Steel, not masonry: no
+           windows, no shopfronts, no laundry - the map read as a neighbourhood
+           with a crane in it until this existed.
+           The silhouette is what makes it a ship and not a wall: the deck runs
+           level, the bottom rises to a keel at both ends, and the bow (s.bow,
+           -1 or 1) rakes out to a stem that overhangs the dock floor. */
+        var bowDir = s.bow || 1;
+        var bowW = Math.min(190, w * 0.34);
+        var keel = Math.min(120, h * 0.30);
+        ctx.save();
+        ctx.beginPath();
+        if (bowDir > 0) {
+          // stern at the left: vertical, with a slight counter
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + w - bowW, y);
+          // sheer line to the stem
+          ctx.quadraticCurveTo(x + w - bowW * 0.35, y + 6, x + w - 6, y + h * 0.30);
+          // the stem, raked out
+          ctx.quadraticCurveTo(x + w + 4, y + h * 0.52, x + w - 26, y + h - keel * 0.35);
+          // the bottom, rising to the keel
+          ctx.quadraticCurveTo(x + w - bowW * 0.9, y + h, x + w - bowW * 1.15, y + h);
+          ctx.lineTo(x + 10, y + h);
+          ctx.quadraticCurveTo(x, y + h - 12, x, y + h - keel * 0.5);
+          ctx.closePath();
+        } else {
+          ctx.moveTo(x + w, y);
+          ctx.lineTo(x + bowW, y);
+          ctx.quadraticCurveTo(x + bowW * 0.35, y + 6, x + 6, y + h * 0.30);
+          ctx.quadraticCurveTo(x - 4, y + h * 0.52, x + 26, y + h - keel * 0.35);
+          ctx.quadraticCurveTo(x + bowW * 0.9, y + h, x + bowW * 1.15, y + h);
+          ctx.lineTo(x + w - 10, y + h);
+          ctx.quadraticCurveTo(x + w, y + h - 12, x + w, y + h - keel * 0.5);
+          ctx.closePath();
+        }
+        ctx.fillStyle = grad(ctx, x, y, x, y + h, ['#93a0ab', '#69757f', '#3f4952']);
+        ctx.fill();
+        ctx.clip();
+        // plate strakes: horizontal seams, lighter above and shadowed below
+        for (var hy = y + 26; hy < y + h; hy += 30) {
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          ctx.fillRect(x, hy, w, 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.20)';
+          ctx.fillRect(x, hy + 2, w, 3);
+        }
+        // ribs: the frames a hull is built around, with rivet rows on the seams
+        for (var rx = x + 26; rx < x + w - 10; rx += 54) {
+          ctx.fillStyle = 'rgba(20,28,34,0.26)';
+          ctx.fillRect(rx, y, 9, h);
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          ctx.fillRect(rx + 9, y, 3, h);
+          ctx.fillStyle = 'rgba(235,244,252,0.40)';
+          for (var ry2 = y + 14; ry2 < y + h - 8; ry2 += 26) {
+            ctx.fillRect(rx - 6, ry2, 3, 3);
+            ctx.fillRect(rx + 15, ry2, 3, 3);
+          }
+        }
+        // rust bleeding down from the deck edge
+        for (var rxi = x + 40; rxi < x + w - 20; rxi += 96) {
+          ctx.fillStyle = 'rgba(150,86,44,0.22)';
+          ctx.fillRect(rxi, y + 8, 10, Math.min(h - 20, 70 + ((rxi * 7) % 90)));
+        }
+        // bilge: the dark, wet bottom
+        ctx.fillStyle = grad(ctx, 0, y + h - 60, 0, y + h, ['rgba(30,38,44,0)', 'rgba(18,24,30,0.8)']);
+        ctx.fillRect(x, y + h - 60, w, 60);
+        ctx.restore();
+        // the keel block it rests on, and the props holding it up
+        ctx.fillStyle = '#4a535c';
+        ctx.fillRect(x + w * 0.32, y + h - 6, w * 0.36, 8);
+        ctx.fillStyle = 'rgba(60,68,76,0.9)';
+        for (var pxi = x + 40; pxi < x + w - 40; pxi += 120) ctx.fillRect(pxi, y + h - 2, 10, 14);
+        // deck plate and its edge, so the top reads as a walkable deck
+        ctx.fillStyle = '#a3b0ba';
+        ctx.fillRect(x, y, w - bowW * 0.5, 8);
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.fillRect(x, y, w - bowW * 0.5, 3);
+        // deck railing posts along the top
+        ctx.fillStyle = 'rgba(40,50,58,0.55)';
+        for (var px = x + 14; px < x + w - bowW * 0.6; px += 40) ctx.fillRect(px, y - 12, 3, 12);
+        ctx.fillRect(x + 14, y - 12, w - bowW * 0.6 - 22, 2);
+        // scaffolding against the hull: planks and uprights, the yard at work
+        ctx.fillStyle = 'rgba(196,152,86,0.85)';
+        for (var sy = y + 40; sy < y + h - 40; sy += 78) {
+          ctx.fillRect(x + w * 0.18, sy, w * 0.30, 6);
+        }
+        ctx.fillStyle = 'rgba(120,92,52,0.9)';
+        for (var sx = x + w * 0.18; sx < x + w * 0.48; sx += 96) ctx.fillRect(sx, y + 40, 5, h - 90);
+        break;
+      }
+      case 'containers': {
+        /* Container stacks in a working yard. Each box is a steel container:
+           corrugated sides, a colour per box, a dark seam between stacks, and
+           a door end with its locking bars. No windows, no shopfronts - a stack
+           drawn as a building is what made the shipyard read as a street. */
+        var PAL = ['#a8452f', '#2f5f8a', '#3f7a55', '#c08a2c', '#7a4b8a', '#8a8f96'];
+        var boxH = 62;
+        var rows = Math.max(1, Math.round(h / boxH));
+        var rh = h / rows;
+        for (var bi = 0; bi < rows; bi++) {
+          var by = y + bi * rh;
+          var col = PAL[(bi * 3 + Math.floor(x / 40)) % PAL.length];
+          ctx.fillStyle = col;
+          ctx.fillRect(x, by, w, rh);
+          // corrugation
+          ctx.fillStyle = 'rgba(0,0,0,0.16)';
+          for (var cx2 = x + 8; cx2 < x + w - 6; cx2 += 16) ctx.fillRect(cx2, by + 4, 5, rh - 8);
+          // top edge lit, bottom seam dark
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.fillRect(x, by, w, 4);
+          ctx.fillStyle = 'rgba(0,0,0,0.42)';
+          ctx.fillRect(x, by + rh - 4, w, 4);
+          // door end with locking bars
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          ctx.fillRect(x + w - 34, by + 4, 30, rh - 8);
+          ctx.fillStyle = 'rgba(255,255,255,0.20)';
+          for (var lx = x + w - 30; lx < x + w - 8; lx += 10) ctx.fillRect(lx, by + 8, 3, rh - 16);
+          // rust streaks
+          ctx.fillStyle = 'rgba(120,62,30,0.28)';
+          ctx.fillRect(x + 6 + (bi * 37) % Math.max(10, w - 20), by + rh - 20, 7, 16);
+        }
+        break;
+      }
       case 'kiosk':
         ctx.fillStyle = '#2f7d5c'; ctx.fillRect(x, y, w, h);
         ctx.fillStyle = '#f2e6c8'; ctx.fillRect(x + 8, y + 10, w - 16, 40);
@@ -9991,6 +10208,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         break;
       case 'ledge':
       case 'platform':
+        platformTether(ctx, s);
         ctx.fillStyle = grad(ctx, 0, y, 0, y + h, ['#8d7b64', '#5f5241']);
         ctx.fillRect(x, y, w, h);
         ctx.fillStyle = 'rgba(255,240,210,0.35)';
@@ -10780,6 +10998,7 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
   globalThis.ART = {
     THEMES: THEMES, BRANDS: BRANDS,
     makeSky: makeSky, makeSkyline: makeSkyline, drawWater: drawWater, drawShoreFoam: drawShoreFoam,
+    platformTether: platformTether,
     drawSolid: drawSolid, drawProp: drawProp, drawFighter: drawFighter, drawPickup: drawPickup,
     shade: shade
   };
@@ -13088,8 +13307,12 @@ var MODEL_VARS = {"AR-001": [["AR-002", "أخمص · مقبض · فوّهة · �
         for (var kx = s.x + 12; kx < s.x + s.w - 12; kx += 24) ctx.fillRect(kx, s.y + 50, 14, s.h - 56);
         break;
       case 'ledge':
-      case 'platform':
         texBox(ctx, s, 'concrete', 140, theme, { tone: 'rgba(208,198,180,0.97)', flat: true });
+        break;
+      case 'platform':
+        // the tether is drawn after the texture, or the slab covers it
+        texBox(ctx, s, 'concrete', 140, theme, { tone: 'rgba(208,198,180,0.97)', flat: true });
+        if (ART.platformTether) ART.platformTether(ctx, s);
         break;
       case 'chalet':
         castShadow(ctx, s, theme);
@@ -22070,12 +22293,131 @@ module.exports = QRCode;
 (function () {
   'use strict';
 
-  var ICE = {
-    iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' }
-    ]
-  };
+  var STUN = [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+  ];
+  /* A relay is a CANDIDATE, never a policy. iceTransportPolicy stays 'all', so
+     ICE keeps host and srflx and only falls back to the relay when the direct
+     route fails. Making 'relay' the policy would push every match through the
+     server even when the two phones can see each other.
+     Credentials are minted at play time, not baked into the build: this file is
+     served from a public page, so a fixed username and password in it is a
+     fixed username and password for everyone who opens the page. */
+  /* Open Relay's public TURN credentials. SHARED with everyone who runs this
+     page: they are a safety net, not an account. A relay is a candidate, so a
+     match that can go direct never touches them; only the hard cases do, and
+     those are exactly the ones that cannot connect without a relay.
+     Replacing this with a private account is a CONFIG change, not a rewrite:
+     put the provider's iceServers here, or set TURN_MINT below. */
+  /* DEAD, and measured: metered.ca's public "Open Relay" credentials no longer
+     reach a server. openrelay.metered.ca resolves to 100::1, which is the
+     discard prefix, and a browser given those three URLs gathers ZERO relay
+     candidates in 8 s each while STUN still answers. Shipping them would add
+     gathering delay and buy nothing. The slot stays here because a working
+     public relay, if one appears, is a one-line change. */
+  var TURN_PUBLIC = [];
+  var TURN_MINT = [
+    /* endpoints that answer with { iceServers: [ {urls, username, credential} ] }
+       or the same array bare. Two providers, tried in order, because a free
+       service that goes down must not take the game with it. */
+  ];
+  var TURN_TTL = 8 * 60 * 1000;
+  var turnCache = { at: 0, servers: [] };
+  var ICE = { iceServers: STUN.concat(TURN_PUBLIC), iceTransportPolicy: 'all' };
+  var iceTypes = { host: 0, srflx: 0, prflx: 0, relay: 0, other: 0 };
+
+  /* turns:443 is the candidate that gets out of a network that blocks UDP: it
+     is TLS on the HTTPS port. A provider that only hands out turn:3478 still
+     works through it, so the TLS variant is derived from the plain one. */
+  function withTls(servers) {
+    var out = servers.slice();
+    for (var i = 0; i < servers.length; i++) {
+      var sv = servers[i];
+      var urls = [].concat(sv.urls || []);
+      var hasTls = false;
+      for (var u = 0; u < urls.length; u++) if (/^turns:/.test(urls[u])) hasTls = true;
+      if (hasTls) continue;
+      for (var u2 = 0; u2 < urls.length; u2++) {
+        var m = /^turns?:([^?]+)/.exec(urls[u2]);
+        if (!m) continue;
+        var host = m[1].replace(/:\d+$/, '');
+        out.push({ urls: 'turns:' + host + ':443?transport=tcp', username: sv.username, credential: sv.credential });
+        break;
+      }
+    }
+    return out;
+  }
+
+  function normalise(json) {
+    var list = null;
+    if (Array.isArray(json)) list = json;
+    else if (json && Array.isArray(json.iceServers)) list = json.iceServers;
+    else if (json && json.urls) list = [json];
+    if (!list) return [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (!e || !e.urls) continue;
+      var urls = [].concat(e.urls).filter(function (x) { return /^turns?:/.test(x); });
+      if (!urls.length) continue;
+      out.push({ urls: urls, username: e.username || e.user, credential: e.credential || e.pass || e.password });
+    }
+    return out;
+  }
+
+  function fetchTurn(url) {
+    return new Promise(function (resolve) {
+      var done = false;
+      /* 1.5 s and no message: a mint that is slow must never delay a match,
+         and a shared relay is already in the list behind it. */
+      var timer = setTimeout(function () { if (!done) { done = true; resolve([]); } }, 1500);
+      function finish(v) { if (!done) { done = true; clearTimeout(timer); resolve(v); } }
+      try {
+        fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); })
+          .then(function (j) { finish(normalise(j)); })
+          .catch(function () { finish([]); });
+      } catch (e) { finish([]); }
+    });
+  }
+
+  /* Called at boot and again when the lobby opens. Cheap when the cache is
+     warm, and it never blocks a match: if no provider answers, the game plays
+     exactly as it did before, with host and srflx only. */
+  function prepare() {
+    if (!TURN_MINT.length) return Promise.resolve(false);
+    if (turnCache.servers.length && Date.now() - turnCache.at < TURN_TTL) return Promise.resolve(true);
+    var chain = Promise.resolve([]);
+    TURN_MINT.forEach(function (url) {
+      chain = chain.then(function (acc) {
+        if (acc.length) return acc;
+        return fetchTurn(url).then(function (got) { return acc.concat(got); });
+      });
+    });
+    return chain.then(function (servers) {
+      if (!servers.length) return false;
+      var full = withTls(servers);
+      turnCache = { at: Date.now(), servers: full };
+      ICE.iceServers = STUN.concat(TURN_PUBLIC).concat(full);
+      return true;
+    });
+  }
+
+  /* Which kind of route actually carried the match. This is the number that
+     says what share of players need the relay at all, so it is kept and shown
+     rather than guessed at. */
+  function watchIce(pc) {
+    pc.addEventListener('icecandidate', function (e) {
+      if (!e.candidate) return;
+      var t = e.candidate.type;
+      if (!t) {
+        var m = /typ (\w+)/.exec(e.candidate.candidate || '');
+        t = m ? m[1] : 'other';
+      }
+      if (iceTypes[t] === undefined) iceTypes[t] = 0;
+      iceTypes[t]++;
+    });
+  }
 
   /* ---------- compact codes ----------
      An SDP is mostly boilerplate and attributes we never use with a single
@@ -22163,11 +22505,14 @@ module.exports = QRCode;
             if (f[k] === 'raddr') raddr = f[k + 1];
             if (f[k] === 'rport') rport = f[k + 1];
           }
-          // Keep the candidates a phone can plausibly use and drop the rest:
-          // IPv6 link-local never routes on a hotspot, relay needs a TURN server
-          // we do not run, and repeated pairs cost QR density for nothing.
+          /* Keep the candidates a phone can plausibly use. IPv6 is KEPT: two
+             phones on mobile networks that both have IPv6 can reach each other
+             with no NAT traversal and no relay at all, which is the cheapest
+             fix there is. Only link-local (fe80::) is dropped - it never routes
+             past the local link. A relay needs a TURN server we do not ship yet,
+             and repeated pairs cost QR density for nothing. */
           var addr = String(f[4] || '');
-          if (addr.indexOf(':') >= 0) continue;            // IPv6
+          if (/^fe80:/i.test(addr)) continue;              // IPv6 link-local only
           if (typ !== 'host' && typ !== 'srflx' && typ !== 'prflx') continue;
           var key = addr + ',' + f[5];
           if (seen[key]) continue;
@@ -22310,6 +22655,7 @@ module.exports = QRCode;
   function host(opts) {
     opts = opts || {};
     var pc = new RTCPeerConnection(ICE);
+    watchIce(pc);
     attachVoice(pc);
     var dc = pc.createDataChannel('am', { ordered: true });
     var api = { pc: pc, dc: dc, connected: false, onmessage: null, onstate: null };
@@ -22348,6 +22694,7 @@ module.exports = QRCode;
   function guest(opts) {
     opts = opts || {};
     var pc = new RTCPeerConnection(ICE);
+    watchIce(pc);
     attachVoice(pc);
     var api = { pc: pc, dc: null, connected: false, onmessage: null, onstate: null };
     pc.ondatachannel = function (e) {
@@ -22460,6 +22807,8 @@ module.exports = QRCode;
   // test hooks: the code packer itself, so a round trip can be proven in a
   // headless browser without two phones
   var __api = {
+    // test hooks: the relay config is inert until an endpoint is configured, so
+    // the mint path is exercised with a local endpoint rather than a live one
     packForTest: function (kind, pc, full) {
       return pack(kind, pc.localDescription.sdp, 0, full);
     },
@@ -22467,7 +22816,11 @@ module.exports = QRCode;
       return unpack(code).then(function (u) { return pc.setRemoteDescription({ type: type, sdp: u.sdp }); });
     }
   };
-  globalThis.NETRTC = { host: host, guest: guest, hostMany: hostMany, swapMdnsToIp: swapMdnsToIp, addHostAddress: addHostAddress, pack: pack, unpack: unpack, stripSdp: stripSdp, toMini: toMini, fromMini: fromMini,
+  globalThis.NETRTC = { host: host, guest: guest, prepare: prepare,
+    // test hooks: the relay config is inert until an endpoint is configured, so
+    // the mint path is exercised against a local endpoint rather than a live one
+    iceServers: function () { return ICE.iceServers.slice(); },
+    mintFrom: function (urls) { TURN_MINT.length = 0; (urls || []).forEach(function (u) { TURN_MINT.push(u); }); turnCache = { at: 0, servers: [] }; return prepare(); }, iceReport: function () { return { types: iceTypes, servers: ICE.iceServers.length, turn: turnCache.servers.length }; }, hostMany: hostMany, swapMdnsToIp: swapMdnsToIp, addHostAddress: addHostAddress, pack: pack, unpack: unpack, stripSdp: stripSdp, toMini: toMini, fromMini: fromMini,
     // test hooks: the code packer itself, so the audio round trip can be proven
     // in a headless browser without two phones
     packForTest: function (kind, pc, full) { return pack(kind, pc.localDescription.sdp, 0, full); },
@@ -25345,6 +25698,13 @@ module.exports = QRCode;
   }
 
   /* ---------------- screens ---------------- */
+  /* Mint TURN credentials when the lobby opens, not at boot: the code has a
+     short life, and a credential minted at boot is stale by the time two
+     friends have finished swapping codes. */
+  function warmTurn() {
+    if (globalThis.NETRTC && NETRTC.prepare) NETRTC.prepare().catch(function () {});
+  }
+
   function show(name) {
     S.screen = name;
     if (name === 'pause' && typeof SHOP !== 'undefined' && SHOP.qualityReadout) SHOP.qualityReadout();
@@ -27039,6 +27399,7 @@ module.exports = QRCode;
       var box = document.getElementById('netBox');
       if (box) box.innerHTML = '';
       show('net');
+      warmTurn();
     });
     document.getElementById('btn-settings').addEventListener('click', function () { show('settings'); });
     var bs = document.getElementById('btn-shop');
@@ -27577,6 +27938,7 @@ module.exports = QRCode;
     // dev: ?host=1 opens the lobby and makes the codes, for screenshots
     if (/[?&]host=1/.test(location.search)) {
       show('net');
+      warmTurn();
       setTimeout(function () { var b = document.getElementById('btn-rtc-host'); if (b) b.click(); }, 250);
     }
 

@@ -5,7 +5,7 @@
    to v2 because a zip carried an older copy of this file, which made the marker
    meaningless next to the history. If you are reading this in a build that is
    going out, the number here must be higher than the last one published. */
-var CACHE = 'alexmilitia-shell-v34';
+var CACHE = 'alexmilitia-shell-v35';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
